@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>가상온천 모락 NEXT</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@@include style.css
+</style>
+</head>
+<body>
+@@include body.html
+<script type="module">
+try{const m=await import('../trystero.mjs');window.__joinRoom=m.joinRoom;}catch(e){window.__joinRoom=null;}
+window.dispatchEvent(new Event('net-ready'));
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(function(){
+@@include core.js
+@@include nx-load.js
+@@include pools.js
+@@include building.js
+@@include sauna-outdoor.js
+@@include avatar.js
+@@include nx-avatar.js
+@@include me-bubble.js
+@@include audio.js
+@@include player.js
+@@include ui.js
+@@include kiosk.js
+@@include gyul.js
+@@include online.js
+@@include newbaths.js
+@@include elevator.js
+@@include roof.js
+@@include play.js
+@@include frame-extra.js
+@@include v4.js
+@@include loop.js
+@@include perf.js
+})();
+</script>
+</body>
+</html>

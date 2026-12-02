@@ -1,0 +1,185 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'Noto Sans KR',sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{display:block;width:100vw;height:100vh}
+.ov{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s}
+#soak{background:radial-gradient(ellipse at center,rgba(255,190,140,0) 40%,rgba(255,170,120,.2) 72%,rgba(255,240,228,.55) 100%)}
+#steamOv{background:radial-gradient(ellipse at center,rgba(240,246,250,.35) 0%,rgba(235,242,246,.7) 70%,rgba(250,252,255,.9) 100%)}
+#tint{transition:opacity 1s,background 1s}
+#net{position:fixed;top:14px;left:14px;background:rgba(18,20,38,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px;font-size:12px;pointer-events:none}
+#net:empty{display:none}
+#hud{position:fixed;top:16px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6);width:60vw}
+#place{font-family:'Gowun Batang',serif;font-size:23px;font-weight:700;letter-spacing:.04em}
+#sub{font-size:13px;opacity:.9;margin-top:3px}
+#bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw;z-index:3}
+.btn{background:rgba(18,20,38,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:10px 16px;font:500 14px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap;transition:background .3s,transform .1s}
+.btn:active{transform:scale(.95)}
+.btn.hi{background:rgba(232,128,70,.82);border-color:rgba(255,220,190,.8)}
+.btn.off{opacity:.45}
+.ctx{display:none}.ctx.show{display:inline-block}
+#top{position:fixed;top:12px;right:12px;display:flex;gap:6px;flex-direction:column;align-items:flex-end}
+#top .btn{padding:7px 12px;font-size:12px}
+#joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;display:none}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.5)}
+.pop{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);font-family:'Gowun Batang',serif;font-size:24px;font-weight:700;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.5);animation:pop 2.8s ease-out forwards;white-space:nowrap;z-index:5}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-90px) scale(1.05)}}
+#drink{position:fixed;left:50%;bottom:-310px;width:110px;margin-left:-55px;pointer-events:none;transform-origin:50% 25%;z-index:5}
+#drink.go{animation:drink 2.6s ease-in-out forwards}
+@keyframes drink{0%{transform:translateY(0) rotate(0)}22%{transform:translateY(-370px) rotate(-8deg)}40%{transform:translateY(-430px) rotate(-130deg)}78%{transform:translateY(-430px) rotate(-155deg)}100%{transform:translateY(0) rotate(0)}}
+#drink.eat{animation:eat 2.3s ease-in-out forwards;transform-origin:50% 50%}
+@keyframes eat{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-400px) scale(1)}45%{transform:translateY(-410px) scale(.8) rotate(-12deg)}65%{transform:translateY(-410px) scale(.5) rotate(10deg)}85%{transform:translateY(-410px) scale(.15)}100%{transform:translateY(-410px) scale(0)}}
+#drink .liq{transform-box:fill-box;transform-origin:50% 100%}
+#drink.go .liq{animation:liq 2.6s linear forwards}
+@keyframes liq{0%,38%{transform:scaleY(1)}78%,100%{transform:scaleY(0)}}
+#drink .stm{animation:stm 1.6s ease-in-out infinite}
+@keyframes stm{0%,100%{opacity:.2}50%{opacity:.8}}
+#tagfx{position:fixed;left:50%;bottom:130px;width:240px;margin-left:-120px;pointer-events:none;opacity:0;z-index:5}
+#tagfx.go{animation:tagin 1.3s ease-in-out forwards}
+@keyframes tagin{0%{opacity:0;transform:translateY(30px)}15%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:0}}
+#tagfx.go .band{animation:bandmv 1.3s ease-in-out forwards}
+@keyframes bandmv{0%{transform:translateX(-80px)}35%,70%{transform:translateX(0)}100%{transform:translateX(-60px)}}
+#tagfx .led{fill:#d33}
+#tagfx.go .led{animation:led 1.3s steps(1) forwards}
+@keyframes led{0%{fill:#d33}35%{fill:#3c3}100%{fill:#3c3}}
+#tagfx .beep{opacity:0}
+#tagfx.go .beep{animation:beepT 1.3s forwards}
+@keyframes beepT{0%,34%{opacity:0}36%,80%{opacity:1}100%{opacity:0}}
+#menu{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(250,244,232,.97);color:#3a2a20;border-radius:18px;padding:14px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.35);width:min(380px,92vw);max-height:62vh;overflow-y:auto;z-index:6}
+#menu.show{display:block}
+#menu h3{margin:0 0 4px;font-family:'Gowun Batang',serif;font-size:18px;display:flex;justify-content:space-between}
+#menu h3 span{cursor:pointer;opacity:.6;font-family:'Noto Sans KR'}
+#menu .note{font-size:11px;opacity:.6;margin-bottom:4px}
+#menu .sec{font-size:12px;font-weight:700;opacity:.65;margin:10px 2px 5px}
+#menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#menu button{border:0;border-radius:12px;padding:10px 8px;font:500 14px 'Noto Sans KR';cursor:pointer;color:#3a2a20;background:#efe6d6}
+#menu button small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+#help{position:fixed;right:12px;top:150px;width:min(300px,80vw);background:rgba(18,20,38,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.65;display:none;max-height:60vh;overflow-y:auto;z-index:6}
+#help.show{display:block}
+#help b{font-family:'Gowun Batang',serif;font-size:15px}
+#notice{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.96);width:max-content;max-width:min(560px,86vw);background:rgba(20,18,30,.85);border:2px solid rgba(255,214,150,.7);border-radius:18px;padding:18px 24px;text-align:center;font-family:'Gowun Batang',serif;font-size:20px;font-weight:700;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;white-space:pre-line;z-index:7}
+#notice.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#notice.juice{background:rgba(255,136,30,.9);border-color:#ffe0b0;font-size:26px}
+#notice.love{background:rgba(190,24,60,.88);border-color:#ffb0c0}
+#notice.full{background:rgba(40,62,96,.9);border-color:#a8d0ff}
+#notice.red{background:rgba(150,20,20,.9);border-color:#ff9a9a}
+#ask{position:fixed;left:50%;top:60%;transform:translateX(-50%);background:rgba(250,244,232,.97);color:#3a2a20;border-radius:16px;padding:14px 18px;text-align:center;display:none;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#ask.show{display:block}
+#askQ{font-family:'Gowun Batang',serif;font-weight:700;font-size:18px;margin-bottom:10px}
+#askBtns{display:flex;gap:8px;justify-content:center}
+#askBtns button{border:0;border-radius:999px;padding:10px 16px;font:500 14px 'Noto Sans KR';cursor:pointer;background:#e9dcc6;color:#3a2a20}
+#askBtns button.go{background:#e88046;color:#fff}
+#subtitle{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 16px;border-radius:8px;font-size:17px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:6}
+#subtitle.show{opacity:1}
+#upd{position:fixed;top:74px;left:50%;transform:translateX(-50%);background:rgba(232,128,70,.95);border-radius:999px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;font-size:13px;z-index:8;white-space:nowrap}
+#upd.show{display:flex}
+#upd .btn{padding:6px 12px;font-size:12px;background:rgba(0,0,0,.25)}
+#ver{position:fixed;right:12px;bottom:8px;font-size:11px;opacity:.6;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.7);z-index:2}
+#chatBtn{position:fixed;left:14px;top:52px;padding:7px 12px;font-size:12px;display:none;z-index:4}
+#chat{position:fixed;left:12px;bottom:78px;width:min(320px,72vw);background:rgba(18,20,38,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:14px;display:none;flex-direction:column;z-index:4}
+#chat.show{display:flex}
+#chatHead{display:flex;justify-content:space-between;padding:8px 12px 4px;font-size:12px;opacity:.85}
+#chatX{cursor:pointer}
+#chatLog{max-height:24vh;min-height:40px;overflow-y:auto;padding:0 12px;font-size:13px;line-height:1.55}
+#chatLog .me{color:#e8e2ff;font-style:italic}
+#chatLog .warn{color:#ff6b6b;font-weight:700}
+#chatLog .sys{opacity:.55;font-size:12px}
+#chatForm{display:flex;gap:6px;padding:8px}
+#chatIn{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:8px 12px;font:14px 'Noto Sans KR',sans-serif;outline:none;-webkit-user-select:text;user-select:text}
+#chatForm .btn{padding:8px 12px;font-size:13px}
+#peelBox{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(380px,90vw);background:radial-gradient(circle at 50% 45%,rgba(255,220,170,.22),rgba(20,18,30,.6) 72%);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:10px;display:none;z-index:6;touch-action:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#peelBox.show{display:block}
+#peelTop{text-align:center;font-size:13px;min-height:18px;margin-bottom:4px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#peelCv{display:block;width:100%;cursor:grab;touch-action:none}
+#peelBtns{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+#peelBtns button{border:0;border-radius:999px;padding:7px 12px;font:500 12px 'Noto Sans KR',sans-serif;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+#peelSkip{visibility:hidden}
+body.peeling #bar{display:none}
+#intro{position:fixed;inset:0;z-index:10;overflow:hidden}
+.noren{position:absolute;top:0;height:62%;width:50%;background:linear-gradient(#1c2856,#18224a);display:flex;align-items:center;justify-content:center;transition:transform 1.4s cubic-bezier(.6,0,.2,1);box-shadow:inset 0 -14px 0 rgba(0,0,0,.18)}
+.noren span{font-family:'Gowun Batang',serif;font-size:min(22vw,180px);color:#f3efe6}
+.noren.l{left:0;border-right:2px solid #0c1230}.noren.r{right:0;border-left:2px solid #0c1230}
+#intro.open .noren.l{transform:translateX(-102%)}#intro.open .noren.r{transform:translateX(102%)}
+#introBg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#5a3a3a,#141834 70%);transition:opacity 1.2s}
+#intro.open #introBg{opacity:0}
+#introBox{position:absolute;left:0;right:0;top:64%;text-align:center;transition:opacity .6s}
+#intro.open #introBox{opacity:0}
+.logo{font-family:'Gowun Batang',serif;font-size:42px;font-weight:700;letter-spacing:.2em}
+.tag{opacity:.8;margin:4px 0 16px}
+.big{font-size:17px;padding:12px 30px}
+.hint{font-size:12px;opacity:.6;margin-top:14px;line-height:1.6}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:20;background:#141834}
+#kiosk{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(10,12,30,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#kiosk.show{display:flex;animation:kIn .5s ease-out}
+@keyframes kIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk #net,body.kiosk #top{visibility:hidden}
+.kDev{width:min(940px,96vw);height:min(680px,94vh);height:min(680px,94dvh);background:linear-gradient(160deg,#f7f8fa,#d9dee5);border-radius:28px;padding:10px 14px 0;display:flex;flex-direction:column;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 2px 0 #fff;position:relative;color:#2a2a33;font-family:'Noto Sans KR',sans-serif}
+.kBrand{display:flex;align-items:center;justify-content:space-between;padding:0 8px 8px;font:700 11px 'Noto Sans KR';letter-spacing:.18em;color:#8a909a}
+.kBrand .cam{width:9px;height:9px;border-radius:50%;background:#2a2f3a;box-shadow:inset 0 0 0 2px #556}
+.kBrand .grill{width:46px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#9aa0aa 0 3px,transparent 3px 6px)}
+.kScr{flex:1;min-height:0;background:#fff;border-radius:14px;border:7px solid #1b2030;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.kHead{background:#1d2a58;color:#fff;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kHead b{font:700 15px 'Gowun Batang',serif;letter-spacing:.06em}.kHead small{opacity:.7;font-size:11px;margin-left:6px}
+#kClose{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:999px;padding:5px 12px;font:500 12px 'Noto Sans KR';cursor:pointer}
+#kSteps{display:flex;gap:5px;padding:8px 10px;overflow-x:auto;background:#f1f3f6;border-bottom:1px solid #e3e6ea;scrollbar-width:none}
+#kSteps button{flex:1 0 auto;border:0;border-radius:999px;padding:6px 10px;font:600 12px 'Noto Sans KR';background:#e3e6ea;color:#6a7080;cursor:pointer}
+#kSteps button.on{background:#e88046;color:#fff}#kSteps button.done{background:#ffe1cf;color:#a34d1c}
+.kBody{flex:1;min-height:0;display:flex}
+.kPrev{width:40%;position:relative;background:radial-gradient(ellipse at 50% 88%,#fde3cc,#f7efe6 55%,#eef1f6)}
+#kCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#kTag{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1d2a58;color:#fff;border-radius:999px;padding:4px 14px;font:700 13px 'Noto Sans KR';white-space:nowrap;pointer-events:none}
+#kTag.empty{opacity:.35}
+.kPrevTip{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:#a09080;pointer-events:none}
+#kOpt{flex:1;overflow-y:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch}
+#kOpt h3{margin:2px 0 10px;font-size:16px;color:#1d2a58}#kOpt h4{margin:14px 0 7px;font-size:12px;color:#7a8090;font-weight:700}
+.kGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:7px}
+.kt{border:2px solid #e3e6ea;border-radius:12px;padding:8px 4px 7px;background:#f6f7f9;text-align:center;font:500 12px 'Noto Sans KR';color:#3a3f4a;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.25}
+.kt .ki{font-size:24px;line-height:1.1}
+.kt.on{border-color:#e88046;background:#fff3ea;color:#a34d1c;font-weight:700}
+.kt:active,.ks:active{transform:scale(.94)}
+.kSw{display:flex;flex-wrap:wrap;gap:8px}
+.ks{width:32px;height:32px;border-radius:50%;border:2px solid rgba(0,0,0,.12);cursor:pointer;position:relative;padding:0}
+.ks.on{box-shadow:0 0 0 3px #fff,0 0 0 5px #e88046}
+.ks.cus{display:flex;align-items:center;justify-content:center;font-size:15px;background:conic-gradient(#f44,#fd4,#4d4,#4dd,#44f,#d4d,#f44);overflow:hidden}
+.ks.cus input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+.kName{display:flex;gap:8px}
+#kNick{flex:1;min-width:0;border:2px solid #d6dae0;border-radius:12px;padding:12px 14px;font:700 18px 'Noto Sans KR';color:#1d2a58;outline:none;-webkit-user-select:text;user-select:text}
+#kNick:focus{border-color:#e88046}
+#kDice{border:0;border-radius:12px;padding:0 14px;background:#1d2a58;color:#fff;font:700 14px 'Noto Sans KR';cursor:pointer}
+.kHint{font-size:12px;color:#8a909a;margin-top:8px}
+.kHint.bad{color:#d33;font-weight:700;animation:kShake .4s}
+@keyframes kShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.kQuick{display:block;width:100%;margin-top:16px;border:2px dashed #e88046;background:#fff7f0;color:#c25a20;border-radius:12px;padding:12px;font:700 14px 'Noto Sans KR';cursor:pointer}
+.kNote{margin-top:22px;font-size:12px;color:#a0a6b0;line-height:1.7;border-top:1px dashed #e3e6ea;padding-top:12px}
+.kSum{width:100%;border-collapse:collapse;font-size:14px}
+.kSum th{text-align:left;color:#7a8090;font-weight:500;padding:8px 6px;width:5.5em;border-bottom:1px solid #eef0f3;vertical-align:top}
+.kSum td{padding:8px 6px;border-bottom:1px solid #eef0f3;font-weight:500}
+.kSum .fee td{color:#c25a20;font-weight:700}.kSum small{color:#a0a6b0;font-weight:400}
+.kChip{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);vertical-align:-1px}
+.kFoot{display:flex;gap:10px;padding:10px 12px;border-top:1px solid #e3e6ea;background:#fafbfc}
+.kFoot button{border:0;border-radius:12px;padding:14px;font:700 16px 'Noto Sans KR';cursor:pointer}
+#kPrevB{background:#e3e6ea;color:#556;flex:0 0 32%}#kNext{flex:1;background:#e88046;color:#fff;box-shadow:0 3px 0 #b85a24}
+#kNext:active{transform:translateY(2px);box-shadow:0 1px 0 #b85a24}
+.kBottom{height:46px;display:flex;align-items:center;justify-content:center;gap:28px;flex:none}
+.kSlot{width:150px;height:6px;border-radius:3px;background:#1b2030;box-shadow:inset 0 2px 2px #000}
+.kReader{width:64px;height:26px;border-radius:7px;background:#2a2f3a;color:#9ad0ff;font:700 9px sans-serif;display:flex;align-items:center;justify-content:center;letter-spacing:.1em}
+.kBottom span{font-size:10px;color:#8a909a;margin-left:6px}
+#kRcpt{position:absolute;inset:0;background:rgba(20,24,48,.55);display:none;align-items:flex-start;justify-content:center;z-index:3}
+#kRcpt.show{display:flex}
+.kPaper{margin-top:0;width:min(250px,80%);background:#fffdf8;color:#333;font:13px/1.7 ui-monospace,Menlo,monospace;padding:16px 18px 14px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.35);clip-path:inset(0 0 100% 0);border-radius:0 0 4px 4px}
+#kRcpt.go .kPaper{animation:kPrint 1.4s steps(14) forwards}
+@keyframes kPrint{to{clip-path:inset(0 0 0 0)}}
+.kPaper b{font:700 16px 'Gowun Batang',serif}.kPaper .dash{border-top:1px dashed #bbb;margin:7px 0}.kPaper .bar{letter-spacing:-1px;font-size:18px}
+#kEnterB{margin-top:12px;width:100%;border:0;border-radius:10px;padding:12px;background:#e88046;color:#fff;font:700 15px 'Noto Sans KR';cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#kRcpt.go #kEnterB{animation:kBtn .01s 1.4s forwards}
+@keyframes kBtn{to{opacity:1;pointer-events:auto}}
+@media (max-width:720px),(max-aspect-ratio:4/5){.kBody{flex-direction:column}.kPrev{width:100%;height:34%;flex:none}.kDev{padding:8px 8px 0;border-radius:20px}.kBottom{height:30px}.kSlot{width:100px}.kReader{display:none}.kt .ki{font-size:20px}.kGrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}}
+@media (max-width:600px){
+#net{top:12px;left:12px;font-size:11px;padding:6px 10px;max-width:calc(100vw - 140px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatBtn{left:12px;top:46px}
+#top{top:10px;right:10px;gap:5px}#top .btn{padding:6px 10px;font-size:11px}
+#hud{top:86px;left:14px;transform:none;text-align:left;width:calc(100vw - 140px)}
+#place{font-size:18px}#sub{font-size:11.5px;line-height:1.45}
+.pop{font-size:19px;white-space:normal;width:max-content;max-width:90vw;text-align:center}
+#subtitle{white-space:normal;width:max-content;max-width:90vw;text-align:center;font-size:15px}
+#upd{top:auto;bottom:150px;font-size:12px}
+}
+#fpsBox{position:fixed;left:50%;top:4px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#9f9;font:11px ui-monospace,monospace;padding:3px 8px;border-radius:6px;z-index:30;pointer-events:none;white-space:nowrap}
+#vign{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(20,10,30,.28) 100%);z-index:1}

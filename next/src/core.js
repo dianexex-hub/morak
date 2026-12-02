@@ -1,0 +1,66 @@
+if(!window.THREE){document.getElementById('err').style.display='flex';return;}
+const VERSION='4.0',BUILD_TIME='2026.11.19 02:35';
+const $=id=>document.getElementById(id);
+const coarse=matchMedia('(pointer:coarse)').matches;
+$('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>탈의실에서 시작해요 · 소리를 켜면 더 좋아요';
+document.querySelectorAll('.vtxt').forEach(e=>e.textContent=`NEXT 시험판 · v${VERSION} 기반`);
+$('ver').textContent=`모락 NEXT`;
+
+// ================= renderer / scene =================
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,800);
+scene.fog=new THREE.Fog(0x1b2244,30,220);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
+const shared={t:{value:0},lite:{value:1}};
+const circles=[];   // {x,z,r,lv}
+const boxes=[];     // {x0,x1,z0,z1,lv}  lv: number or array
+const blockers=[];  // camera blockers
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}return t;}
+function lam(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));}
+function solid(x0,x1,y0,y1,z0,z1,mat,block,lv){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);scene.add(m);if(block)blockers.push(m);if(lv!==undefined)boxes.push({x0,x1,z0,z1,lv});return m;}
+function signTex(txt,bg,fg,w=512,h=128,fs=70){return canvasTex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`bold ${fs}px serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+4);});}
+function plane(w,h,mat,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m);return m;}
+function signMat(txt,bg,fg,w,h,fs){return lam(0xffffff,{map:signTex(txt,bg,fg,w,h,fs)});}
+
+// ================= sky =================
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,.75,.5)},moonDir:{value:new THREE.Vector3(-.3,.6,-.7).normalize()},night:{value:0}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,
+vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform vec3 top,hor,sunCol,sunDir,moonDir;uniform float night;varying vec3 vD;
+float hash(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}
+void main(){vec3 d=normalize(vD);float h=d.y;
+vec3 c=mix(hor,top,pow(clamp(h,0.,1.),.5));
+if(h<0.)c=mix(hor,hor*.45,clamp(-h*5.,0.,1.));
+float s=max(dot(d,normalize(sunDir)),0.);
+c+=sunCol*(smoothstep(.9985,.9995,s)*2.+pow(s,10.)*.35)*(1.-night);
+float m=max(dot(d,moonDir),0.);
+c+=vec3(.95,.95,1.)*(smoothstep(.9993,.9997,m)*1.1+pow(m,60.)*.12)*night;
+float st=step(.9978,hash(floor(d*280.)))*night*smoothstep(.04,.3,h);
+c+=vec3(st*.9);
+gl_FragColor=vec4(c,1.);}`}));
+scene.add(sky);
+
+// ================= lights =================
+const hemi=new THREE.HemisphereLight(0xbfd4ff,0x3a3028,.6);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe0c0,.8);scene.add(sun);scene.add(sun.target);
+const lanterns=[];
+const lampMat=new THREE.MeshBasicMaterial({color:0xffc070});
+const glowM=new THREE.MeshBasicMaterial({color:0xffd9a0});
+
+// ================= ground (soft flagstones) =================
+const groundTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#45423e';g.fillRect(0,0,w,h);
+ const cell=64;for(let gy=-1;gy<=8;gy++)for(let gx=-1;gx<=8;gx++){const jx=rnd(-10,10),jy=rnd(-10,10),sw=rnd(44,62),sh=rnd(40,58),v=92+Math.random()*16|0;
+  const x=gx*cell+(gy%2?cell/2:0)+jx,y=gy*cell+jy;g.fillStyle=`rgb(${v},${v-3},${v-7})`;g.beginPath();const r=12;
+  if(g.roundRect)g.roundRect(x,y,sw,sh,r);else g.rect(x,y,sw,sh);g.fill();
+  for(let k=0;k<10;k++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},0,${Math.random()*.035})`;g.beginPath();g.arc(x+Math.random()*sw,y+Math.random()*sh,rnd(2,7),0,7);g.fill();}}},[12,12*73/90]);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,73,45,36),lam(0xffffff,{map:groundTex}));
+ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-8.5);scene.add(ground);
+const grassMat=lam(0x1d2a1f);
+const BBX0=-24,BBX1=24,BBZ0=28,BBZ1=52; // basement extents
+[[-700,700,-700,27.7],[-700,700,44,700],[-700,-12,27.7,44],[12,700,27.7,44]].forEach(r=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(r[1]-r[0],r[3]-r[2]),grassMat);m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[1])/2,-.03,(r[2]+r[3])/2);scene.add(m);});
+

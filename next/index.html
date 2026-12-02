@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 자동 생성 파일: next/build.py가 next/src/를 합쳐 만듦. 여기 말고 next/src/를 고칠 것 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -342,8 +343,6 @@ ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-8.5);scene.add(ground);
 const grassMat=lam(0x1d2a1f);
 const BBX0=-24,BBX1=24,BBZ0=28,BBZ1=52; // basement extents
 [[-700,700,-700,27.7],[-700,700,44,700],[-700,-12,27.7,44],[12,700,27.7,44]].forEach(r=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(r[1]-r[0],r[3]-r[2]),grassMat);m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[1])/2,-.03,(r[2]+r[3])/2);scene.add(m);});
-
-// >>> src/nx-load.js (build.py가 끼워 넣음 — 여기 말고 src/nx-load.js를 고칠 것)
 // ===== 모락 NEXT: Blender 모형 =====
 // ?v4 를 붙이면 예전(코드) 모습으로 비교. 불러오기에 실패하면 예전 모습으로 돌아감.
 const NX={old:/[?&]v4\b/.test(location.search)||!THREE.GLTFLoader,loaded:[]};
@@ -477,7 +476,6 @@ if(!NX.old){
   NX.loaded.push('nature.glb');
  },undefined,e=>{console.warn('NEXT 나무·석등 불러오기 실패',e);back();});
 }
-// <<< src/nx-load.js
 // ================= pools =================
 const pools=[
  {name:'노천탕',temp:'40℃',type:'circle',x:0,z:-7,r:7,desc:'하늘이 지붕인 큰 탕',deep:0x1f5c5e,shallow:0x5fa8a0,sp:-2.2},
@@ -628,7 +626,6 @@ const slipTex=canvasTex(256,320,(g,w,h)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w
  g.beginPath();g.moveTo(80,178);g.lineTo(180,178);g.stroke();
  g.font='bold 46px sans-serif';g.textAlign='center';g.fillText('미끄럼 주의',w/2,262);g.font='bold 20px sans-serif';g.fillText('SLIPPERY',w/2,296);});
 const slipMat=lam(0xffffff,{map:slipTex});
-
 // ================= building (v4.0 Sauna Morak: 48×48m, 1층 로비·탈의실·목욕탕·식당 / 2층 갤러리·방들) =================
 // 땅 위 건물: x -24~24, z 28~76. 앞쪽 절반(z 28~52)은 지하 찜질방 바로 위. 엘리베이터는 지하·1층·2층 모두 (0,44).
 // 1층: 로비(x -12~12, z 28~52; 앞쪽 z<40은 2층까지 뚫린 높은 천장), 남탕 탈의실(서쪽), 여탕 탈의실(동쪽),
@@ -888,7 +885,6 @@ function makeDoor(o){ // o:{hx,hz,dx,dz,w,h,y,lv,swingX,swingZ,mat,locked}
 const glassDoorM=lam(0xc9b48e);
 makeDoor({hx:-1.6,hz:BZ0+T+.04,dx:1,dz:0,w:1.6,h:2.9,y:0,lv:0,swingX:0,swingZ:1,mat:glassDoorM});
 makeDoor({hx:1.6,hz:BZ0+T+.04,dx:-1,dz:0,w:1.6,h:2.9,y:0,lv:0,swingX:0,swingZ:1,mat:glassDoorM});
-
 // ================= B1 찜질방 (3x) =================
 const RH=3.4; // room wall height
 const hallWall=lam(0xc99a63);
@@ -1057,7 +1053,6 @@ const SS={x0:24.6,x1:33.6,z0:20.8,z1:27.6};
  plane(.75,.94,slipMat,26.2,1.75,SS.z1-.21,Math.PI);
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),signMat('세신 코너','#1e5bd8','#ffffff',512,128,72));sign.position.set(SS.x0+1.2,1.75,SS.z0-.04);sign.rotation.y=Math.PI;scene.add(sign);}
 const BELL={x:32.45,z:26.7};
-
 // ================= avatars =================
 const sayWords=['좋다~!'];
 // ---- look catalogue (front-desk kiosk) ----
@@ -1246,7 +1241,6 @@ const PAL=[0xffe0b8,0xb7e4c7,0xcdb4db,0xffd6a5,0xa2d2ff,0xffc8dd,0xd8e2a8,0xf7c5
 let myColor=PAL[(Math.random()*PAL.length)|0];try{const c=parseInt(localStorage.getItem('morak-next-color'));if(PAL.includes(c))myColor=c;else localStorage.setItem('morak-next-color',myColor);}catch(_){}
 let myLook=Object.assign(defLook(),{sk:myColor}),hadSavedLook=false;
 try{const sv=JSON.parse(localStorage.getItem('morak-next-look')||localStorage.getItem('morak-look')||'null');if(sv&&typeof sv==='object'&&isCol(sv.sk)){const arr=packLook(Object.assign(defLook(),sv));if(validL(arr)){myLook=unpackLook(arr,sv.sk,sv.n);myColor=myLook.sk;hadSavedLook=!!myLook.n;}}}catch(_){}
-// >>> src/nx-avatar.js (build.py가 끼워 넣음 — 여기 말고 src/nx-avatar.js를 고칠 것)
 // ===== 모락 NEXT: 한 덩어리 아바타 =====
 // assets/avatar.glb(Blender) 의 몸 하나를 기존 legs/arms 묶음에 그대로 입힌다(묶음이 곧 뼈).
 // 그래서 걷기·앉기·헤엄·탁구 같은 기존 동작 코드가 새 몸도 그대로 움직인다. 색은 8칸 팔레트(구역별) → 몸 그리기 1번.
@@ -1295,7 +1289,6 @@ function nxAnim(a,moving,dt){const X=a.nx;if(!X||!X.mesh.visible)return;const k=
  X.hb.rotation.x=-.28*j-.05*X.soak;X.hb.rotation.z=moving?0:Math.sin(TT*.7)*.04;
  if(j>0&&!moving)a.body.position.y=Math.abs(Math.sin((1.4-a.joy)*9))*.05*j;}
 {const _aw=animWalk;animWalk=function(a,moving,dt,speed){_aw(a,moving,dt,speed);nxAnim(a,moving,dt);};}
-// <<< src/nx-avatar.js
 const me=buildAvatar(myColor,'clothes','mine',myLook);
 const pops=[];
 const bubbleTexCache={};
@@ -1305,7 +1298,6 @@ function guestSay(G){if(!G.a.g.visible)return;const p=G.a.g.position;const word=
  if(lvOf(p.y)!==level)return;
  bubbleAt(p.x,p.y+(G.pose==='lie'?1:1.95),p.z,word);
  const d=p.distanceTo(me.g.position);if(d<40){const v=new THREE.Vector3().subVectors(p,camera.position).normalize();const pan=v.x*Math.cos(camYaw)-v.z*Math.sin(camYaw);ahSound(G.pitch,Math.max(0,1-d/40)*.2,pan);}}
-
 // ================= audio (all synthesized) =================
 let AC=null,master,soakLP,wfGain,bigGain,ambGain,windGain,humGain,fanGain,trickGain,hissGain,noiseBuf,soundOn=true;
 function initAudio(){
@@ -1366,7 +1358,6 @@ function awkwardSnd(){if(!ok())return;const t=AC.currentTime;const lp=AC.createB
   g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.04);g.gain.setValueAtTime(.16,t+d+du-.08);g.gain.exponentialRampToValueAtTime(.0001,t+d+du);o.connect(g);g.connect(lp);o.start(t+d);o.stop(t+d+du+.05);});}
 function crunch(){if(!ok())return;for(let i=0;i<5;i++)S.noise(AC.currentTime+.9+i*.18+rnd(0,.05),.07,.35,'bandpass',rnd(1800,3200),1.5);}
 function giggle(pan,vol){voice([['i',.09],['i',.09],['i',.09],['a',.18]],rnd(420,520),vol,pan,true);}
-
 // ================= time / sky =================
 const KF=[[0,'#0a0f2c','#1b2244'],[5.6,'#0a0f2c','#1b2244'],[6.6,'#2b3a6e','#e99a6c'],[7.6,'#5b8fd2','#cfe1f0'],[12,'#4785d8','#bcd7ef'],[16.2,'#5585c6','#e6caa2'],[17.2,'#3a3f7c','#ff8a4c'],[17.9,'#1d2452','#8c4e6c'],[18.8,'#0a0f2c','#1b2244'],[24,'#0a0f2c','#1b2244']].map(k=>[k[0],new THREE.Color(k[1]),new THREE.Color(k[2])]);
 const modes=[['live','실시간'],['sunset','노을',17.25],['night','밤',22],['day','낮',13]];let modeI=0;
@@ -1429,7 +1420,6 @@ function collide(nx,nz){
  for(const c of circles){if(c.lv!==level)continue;const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>0){const k=(c.r+R)/d;nx=c.x+dx*k;nz=c.z+dz*k;}}
  return [nx,nz];
 }
-
 // ================= UI helpers =================
 let started=false,snowOn=true,cur=null,soakT=0;
 function popText(txt){const d=document.createElement('div');d.className='pop';d.textContent=txt;document.body.appendChild(d);setTimeout(()=>d.remove(),2900);}
@@ -1591,7 +1581,6 @@ function verNum(v){const p=String(v).split('.');return (+p[0]||0)+parseFloat('0.
 async function checkUpdate(){try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const VERSION='([0-9.]+)'/);if(m&&verNum(m[1])>verNum(VERSION)){$('updTxt').textContent=`♨️ 새 버전 v${m[1]}이 나왔어요! 새로고침하면 적용돼요`;$('upd').classList.add('show');}}catch(_){}}
 $('updBtn').onclick=()=>location.reload();
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
-
 // ================= 🍊 귤탕 v2.1: peel bin, farmer, peeling mini-game =================
 // ---- extra sounds ----
 function ripSnd(v=.12){if(!ok())return;const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=1.5;f.frequency.setValueAtTime(rnd(1500,2500),t);f.frequency.linearRampToValueAtTime(rnd(3000,4500),t+.08);const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*2,.12);}
@@ -1823,7 +1812,6 @@ function peelTick(dt){if(!PM)return;const M=PM;
  for(let i=M.floats.length-1;i>=0;i--){const f=M.floats[i];f.t+=dt;if(f.t>1.4)M.floats.splice(i,1);}
  drawPeel();}
 addEventListener('resize',()=>{if(peelOpen)sizePeel();});
-
 // ================= online (P2P, serverless) =================
 const NET={mode:'',room:null,st:null,say:null,jz:null,jzIds:new Map(),n:1,peers:new Map(),lastSend:0,lastSent:'',lastSay:0,lastSnap:0,join:null};
 const APP_ID='morak-next.v1',MAX_USERS=12;
@@ -1900,7 +1888,6 @@ function netFrame(dt,now){
   if(p.spr){p.spr.visible=t.p===1&&lvOf(t.y)===level;p.spr.position.set(g.position.x,g.position.y+2.05,g.position.z);}
  });
 }
-
 // ================= 🛝 새 탕: 워터 슬라이드탕 · 바나나우유탕 · 쑥탕 · 얼음 냉탕 / 이레즈미 손님 / 손님 더 =================
 // 탕은 pools 배열에 덧붙여서 담그기·HUD·물소리가 기존 탕과 똑같이 동작한다. 매 프레임 일은 nbFrame(dt), 슬라이드 타기는 slideRide(dt).
 const NB={prev:null,coldWarned:false,inkT:0,inkMet:false,chkT:0};
@@ -2099,7 +2086,6 @@ function nbFrame(dt){
   if(!NB.inkMet){NB.inkMet=true;popText('😳 …등에 용이?!');}
   bubbleAt(ip.x,2.55,ip.z,INK_LINES[(Math.random()*INK_LINES.length)|0]);
   const v=new THREE.Vector3(ip.x-camera.position.x,0,ip.z-camera.position.z).normalize();voice([['o',.12],['a',.12],['e',.12],['yo',.32]],rnd(100,120),.16,v.x*Math.cos(camYaw)-v.z*Math.sin(camYaw));}}
-
 // ================= 🛗 엘리베이터 + 🇫🇷 23층 옥상 (Toit-terrasse) =================
 // 엘리베이터: 층마다 문·실내 칸이 따로 있고, 문이 닫힌 뒤 층수가 올라가다 도착 층의 칸으로 옮겨진다(ELV, elvFrame).
 // 옥상: level 2, 높이 RY. ROOF.g 안에 모두 넣고 옥상에 있을 때만 그린다. 옥상에 오르면 땅 위 물체는 숨긴다(enterRoof/leaveRoof).
@@ -2198,7 +2184,6 @@ function elvArrive(){const D=ELV.dst,prev=level;elvHum(false);ELV.arrow=0;drawEl
  pos.x=D.C[0];pos.z=D.C[1];level=D.lv;pos.y=levelY(level);ELV.at=D;const face=Math.atan2(D.n[0],D.n[1]);faceYaw=face;camYaw=face+Math.PI;
  if(D.lv===2&&prev!==2)enterRoof();else if(prev===2&&D.lv!==2)leaveRoof();
  ELV.ph='arrive';ELV.t=0;ELV.opened=false;elvDing();annFloor(D);}
-
 // ================= 옥상 꾸미기 (v4.0: 66×56m, 엘리베이터는 가운데 (0,44)에서 북쪽으로 나옴) =================
 function rbox(x0,x1,y0,y1,z0,z1,m,col,blk){const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);ROOF.g.add(o);if(col)boxes.push({x0,x1,z0,z1,lv:2});if(blk)blockers.push(o);return o;}
 function rmesh(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(p||ROOF.g).add(o);return o;}
@@ -2587,7 +2572,6 @@ function hangRods(x,yTop,z,ry,w,ceil){const ax=Math.cos(ry),az=-Math.sin(ry);for
 hangRods(9.65,Y1+3.0+.3,43.68,Math.PI,2.6,-.3);      // 찜질방 (지하)
 hangRods(9.65,Y1+2.3+.275,SZ1+.02,0,2.4,0);              // ↑ 1층 탈의실
 hangRods(PPT.x,Y1+2.75+.2,PPT.z,0,1.6,-.3);               // 탁구 (탁구대 위)
-
 // ================= 매 프레임: 엘리베이터 · 옥상 · 놀거리 =================
 const RP={lx:0,lz:0,chk:0,tomT:0,hydroIn:false,fallIn:false,swim:0};
 function poolSp(){return cur===THERM&&pos.z<LANES.z1?2.6:1.4;}

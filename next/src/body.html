@@ -1,0 +1,75 @@
+<canvas id="c"></canvas>
+<div id="vign"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="heat" x="0" y="0" width="100%" height="100%"><feTurbulence id="heatT" type="fractalNoise" baseFrequency="0.008 0.03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div id="soak" class="ov"></div>
+<div id="steamOv" class="ov"></div>
+<div id="tint" class="ov"></div>
+<div id="net"></div>
+<button class="btn" id="chatBtn">💬 채팅</button>
+<div id="hud"><div id="place">모락 온천</div><div id="sub"></div></div>
+<div id="upd"><span id="updTxt"></span><button class="btn" id="updBtn">새로고침</button></div>
+<div id="top">
+  <button class="btn" id="timeBtn">🕐 실시간</button>
+  <button class="btn" id="snowBtn">❄ 눈 켜짐</button>
+  <button class="btn" id="soundBtn">🔊 소리</button>
+  <button class="btn" id="helpBtn">? 도움말</button>
+</div>
+<div id="help"><b>모락 온천 이용 안내</b> <span class="vtxt" style="opacity:.6;font-size:12px"></span><br>
+· 이동: WASD / 방향키, 마우스 드래그로 시점 회전, 휠로 줌<br>
+· 휴대폰: 왼쪽 화면 밀어 걷기, 오른쪽 밀어 시점 회전<br>
+· 입장할 때 프런트 키오스크에서 닉네임·얼굴·옷·모자·액세서리를 꾸며요 (키오스크 앞에서 다시 꾸미기 가능)<br>
+· 1층 로비: 프런트 🤵 지배인 심(직접 체크인)·키오스크, 양옆 대계단으로 2층(수면실·안마의자·만화방·626호)<br>
+· 남탕·여탕 탈의실: 사물함 앞에서 갈아입기, 세신 맛사지 메뉴판, 뒤쪽 실내 목욕탕 · 가운데 뒤쪽 모락 식당<br>
+· 로비 오른쪽 계단 ↓ 지하 찜질방: 불가마 · 박현빈 사랑방 · Alaska Pink Salt 방 · 편백열방 · 옥보석방 · 습식사우나<br>
+· 바깥: 노천탕 · 폭포탕 · 히노키탕 · 탄산탕 · 🍊귤탕(이벤트), 세신 코너, 노지감귤상, 담장 너머 큰 폭포<br>
+· 매점은 바깥 왼편과 찜질방에 있어요. 팔찌로 태그하면 나갈 때 계산!<br>
+· 🍊귤탕에서 귤을 직접 까먹을 수 있어요 (껍질 → 귤락 → 반 가르기 → 한 조각씩). 귤탕은 같은 탕방 사람들과 함께 써요 — 귤이 다 떨어지면 농부이 채워줘요<br>
+· 🐴 농부이 가끔(10분에 3분쯤) 말을 타고 바깥을 순찰해요<br>
+· 🛗 엘리베이터(로비 안쪽, 지하·1층·2층 같은 자리)로 🇫🇷 23층 옥상에 가요: 프랑스식 정원, 큰 노천탕(수영 레인·수압 안마·폭포·분수), 온실, 별보기 데크, 고양이와 개<br>
+· 🏓 찜질방 탁구 · 🥚 계란 박치기 · 🧽 등 밀어주기 · ♨🧊 냉온탕 챌린지 · 📺 TV 채널 6개 · 🧾 정문 앞 퇴장 영수증<br>
+· 같은 주소로 들어온 사람들과 한 탕방에 모여요 (방당 최대 12명)</div>
+<div id="bar">
+  <button class="btn" id="ahBtn">♨ 좋다~!</button>
+  <button class="btn" id="headBtn">머리: 없음</button>
+  <button class="btn hi ctx" id="dressBtn">👕 갈아입기</button>
+  <button class="btn hi ctx" id="shopBtn">🛒 매점</button>
+  <button class="btn hi ctx" id="lieBtn">🛏 눕기</button>
+  <button class="btn hi ctx" id="bellBtn">🔔 호출벨 누르기</button>
+  <button class="btn hi ctx" id="kioskBtn">🖥 키오스크</button>
+  <button class="btn hi ctx" id="peelBtn">🍊 귤 까먹기</button>
+</div>
+<div id="peelBox"><div id="peelTop"><span id="peelHint"></span></div><canvas id="peelCv"></canvas><div id="peelBtns"><button id="peelSkip">귤락 대충 넘기기</button><button id="peelClose">내려놓기 ✕</button></div></div>
+<div id="menu"></div>
+<div id="notice"></div>
+<div id="ask"><div id="askQ"></div><div id="askBtns"></div></div>
+<div id="subtitle"></div>
+<div id="chat"><div id="chatHead"><span>💬 채팅</span><span id="chatX">접기 ▾</span></div><div id="chatLog"><div class="sys">하고 싶은 말을 적어보세요</div></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="80" placeholder="메시지 입력" enterkeyhint="send"><button class="btn hi" type="submit">보내기</button></form></div>
+<div id="ver"></div>
+<div id="joy"><div id="knob"></div></div>
+<svg id="drink" viewBox="0 0 110 240"></svg>
+<svg id="tagfx" viewBox="0 0 240 140">
+  <rect x="140" y="20" width="80" height="100" rx="10" fill="#3b3f46"/><rect x="152" y="34" width="56" height="40" rx="4" fill="#20242a"/><text x="180" y="60" text-anchor="middle" font-size="13" fill="#9ad0ff" font-family="sans-serif">TAG</text><circle class="led" cx="180" cy="96" r="7"/>
+  <g class="band"><ellipse cx="96" cy="72" rx="34" ry="22" fill="none" stroke="#3a7bd5" stroke-width="9"/><rect x="118" y="58" width="26" height="30" rx="6" fill="#ffb03a"/><text x="131" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#5a3000" font-family="sans-serif">17</text></g>
+  <text class="beep" x="180" y="16" text-anchor="middle" font-size="18" font-weight="700" fill="#7CFC9A" font-family="sans-serif">삑!</text>
+</svg>
+<div id="intro">
+  <div id="introBg"></div>
+  <div class="noren l"><span>溫</span></div><div class="noren r"><span>泉</span></div>
+  <div id="introBox"><div class="logo">모락</div><div class="tag">잠깐 담그고 가세요</div>
+  <button class="btn hi big" id="enter">들어가기</button><div class="hint" id="hint"></div><div class="hint vtxt" style="margin-top:6px;opacity:.45"></div></div>
+</div>
+<div id="kiosk"><div class="kDev">
+  <div class="kBrand"><i class="cam"></i><span>MORAK · SELF CHECK-IN</span><i class="grill"></i></div>
+  <div class="kScr">
+    <div class="kHead"><div><b>♨ 모락 온천</b><small>무인 셀프 체크인</small></div><button id="kClose">✕ 닫기</button></div>
+    <div id="kSteps"></div>
+    <div class="kBody">
+      <div class="kPrev"><canvas id="kCv"></canvas><div id="kTag">닉네임</div><div class="kPrevTip">미리보기 · 끌어서 돌려보기</div></div>
+      <div id="kOpt"></div>
+    </div>
+    <div class="kFoot"><button id="kPrevB">◀ 이전</button><button id="kNext">다음 ▶</button></div>
+    <div id="kRcpt"><div class="kPaper"><div id="kRcptBody"></div><button id="kEnterB">♨ 입장하기</button></div></div>
+  </div>
+  <div class="kBottom"><div style="display:flex;align-items:center"><div class="kSlot"></div><span>영수증</span></div><div style="display:flex;align-items:center"><div class="kReader">TAG ))</div><span>팔찌</span></div></div>
+</div></div>
+<div id="err">3D를 불러오지 못했어요. 새로고침하거나 다른 브라우저로 열어 주세요.</div>
