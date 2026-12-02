@@ -45,3 +45,51 @@ if(nxw>.01){vec3 V=normalize(cameraPosition-nxW);float fr=pow(1.-max(V.y,0.),3.)
  },undefined,e=>console.warn('NEXT 바닥 불러오기 실패',e));
 }
 nxFloor();
+
+// 물(노천탕): Blender 바다 모디파이어로 만든 잔물결(water_n.png)·빛 무늬(water_c.png, 굴절 계산), water.py
+// 비스듬히 볼수록 하늘(위·지평선 색)이 비침 + 해/달·석등 반짝임 + 얕은 곳 바닥 빛 무늬 + 걷거나 앉으면 퍼지는 물결.
+const NXW={rip:[...Array(8)].map(()=>new THREE.Vector4(0,0,-99,0)),ri:0,act:new Map()};
+function nxRip(x,z,a){const r=NXW.rip[NXW.ri++%8];r.set(x,z,shared.t.value,a);}
+function nxWater(){
+ if(NX.old)return;const TL=new THREE.TextureLoader();let n=0,nT,cT;
+ const go=()=>{if(++n<2)return;
+  [nT,cT].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;});
+  const P=pools[0],w=scene.children.find(o=>o.isMesh&&o.material.uniforms&&o.material.uniforms.deep&&o.position.x===P.x&&o.position.z===P.z);
+  if(!w)return console.warn('NEXT 물: 노천탕 수면 못 찾음');
+  const LN=lanterns.map(l=>new THREE.Vector4(l.position.x,l.position.y,l.position.z,0)),u=w.material.uniforms;
+  const sunD={value:new THREE.Vector3()},sunC={value:new THREE.Color()};
+  w.material=new THREE.ShaderMaterial({uniforms:{t:shared.t,lite:shared.lite,deep:u.deep,shallow:u.shallow,skyH:skyU.hor,skyT:skyU.top,sunD,sunC,
+   nT:{value:nT},cT:{value:cT},rip:{value:NXW.rip},lan:{value:LN}},vertexShader:waterVS,fragmentShader:`
+uniform float t,lite;uniform vec3 deep,shallow,skyH,skyT,sunD,sunC;uniform sampler2D nT,cT;uniform vec4 rip[8];uniform vec4 lan[${LN.length}];
+varying vec2 vUv;varying vec3 vW;
+vec2 nr(vec2 q){return texture2D(nT,q).xy*2.-1.;}
+void main(){vec2 p=vW.xz;
+ vec2 g=nr(p/4.+t*vec2(.013,.008))*.6+nr(mat2(.6,.8,-.8,.6)*p/2.6-t*vec2(.010,-.017))*.5;
+ for(int i=0;i<8;i++){vec4 r=rip[i];float age=t-r.z;if(age<0.||age>4.5)continue;vec2 d=p-r.xy;float l=length(d)+1e-3,R=.25+age*1.15;
+  g+=d/l*sin((l-R)*11.)*exp(-age*.8)*exp(-(l-R)*(l-R)*3.)*r.w*2.8;}
+ vec3 N=normalize(vec3(-g.x*.22,1.,-g.y*.22)),V=normalize(cameraPosition-vW),Rf=reflect(-V,N);
+ float F=clamp(.05+.95*pow(1.-max(dot(N,V),0.),5.),0.,1.)*.85+.1;
+ vec3 refl=mix(skyH,skyT,smoothstep(0.,.6,Rf.y))+sunC*pow(max(dot(Rf,sunD),0.),260.)*4.;
+ vec3 lg=vec3(0.);for(int i=0;i<${LN.length};i++){vec3 L=lan[i].xyz-vW;lg+=pow(max(dot(Rf,normalize(L)),0.),90.)*lan[i].w/(1.+dot(L,L)*.02);}
+ refl*=.45+.55*lite;refl+=lg*vec3(1.,.64,.34)*1.6;
+ float e=length(vUv-.5)*2.;
+ vec3 body=mix(deep,shallow,smoothstep(.3,1.,e)*.65+.12)*(.45+.6*lite);
+ vec2 cq=p/2.3+g*.06;float c=min(texture2D(cT,cq+t*vec2(.021,.012)).r,texture2D(cT,cq*1.27-t*vec2(.015,-.02)+.37).r);
+ body+=vec3(1.,.97,.86)*c*(.25+.75*smoothstep(.2,1.,e))*.9*lite;
+ float fo=smoothstep(.9,.995,e)*(.4+.6*texture2D(cT,p*.9+t*.01).r);body=mix(body,vec3(.9,.94,.93)*(.4+.6*lite),fo*.45);
+ gl_FragColor=vec4(mix(body,refl,F),1.);}`});
+  w.onBeforeRender=()=>{for(let i=0;i<LN.length;i++)LN[i].w=lanterns[i].intensity;
+   sunD.value.copy(sun.position).sub(sun.target.position).normalize();sunC.value.copy(sun.color).multiplyScalar(sun.intensity);nxRipFrame(P);};
+  NX.loaded.push('water');};
+ nT=TL.load('assets/water_n.png',go);cT=TL.load('assets/water_c.png',go);
+}
+// 물결 만들기: 나·온라인 손님이 탕 안에서 걸으면 0.35초마다, 들어오는 순간 크게, 가만히 앉아 있으면 3초마다 작게
+function nxRipFrame(P){const T=shared.t.value,L=[[me,pos.x,pos.y,pos.z]];NET.peers.forEach(p=>L.push([p,p.px,p.py,p.pz]));
+ for(const [k,x,y,z] of L){let s=NXW.act.get(k);const inn=y<.4&&inPool(P,x,z,.1);
+  if(!s){s={x,z,t:T,in:inn,last:T};NXW.act.set(k,s);continue;}
+  const dt=Math.max(1e-3,T-s.t),sp=Math.hypot(x-s.x,z-s.z)/dt;
+  if(inn&&!s.in){nxRip(x,z,1.4);s.last=T;}
+  else if(inn&&sp>.4&&T-s.last>.35){nxRip(x,z,.8);s.last=T;}
+  else if(inn&&T-s.last>3){nxRip(x,z,.3);s.last=T;}
+  s.x=x;s.z=z;s.t=T;s.in=inn;}}
+nxWater();
