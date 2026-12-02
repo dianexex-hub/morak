@@ -219,13 +219,13 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 · 1층 로비: 프런트 🤵 지배인 심(직접 체크인)·키오스크, 양옆 대계단으로 2층(수면실·안마의자·만화방·626호)<br>
 · 남탕·여탕 탈의실: 사물함 앞에서 갈아입기, 세신 맛사지 메뉴판, 뒤쪽 실내 목욕탕 · 가운데 뒤쪽 모락 식당<br>
 · 로비 오른쪽 계단 ↓ 지하 찜질방: 불가마 · 박현빈 사랑방 · Alaska Pink Salt 방 · 편백열방 · 옥보석방 · 습식사우나<br>
-· 바깥: 노천탕 · 폭포탕 · 히노키탕 · 탄산탕 · 🍊귤탕(이벤트), 세신 코너, 노지감귤상, 담장 너머 큰 폭포<br>
+· 바깥: 노천탕 · 폭포탕 · 히노키탕 · 탄산탕 · 🍊귤탕(이벤트), 세신 코너, 배드민턴 잘치는 성민서상, 담장 너머 큰 폭포<br>
 · 매점은 바깥 왼편과 찜질방에 있어요. 팔찌로 태그하면 나갈 때 계산!<br>
 · 🍊귤탕에서 귤을 직접 까먹을 수 있어요 (껍질 → 귤락 → 반 가르기 → 한 조각씩), 바쁘면 「그냥 먹기」. 🛝 탑에서 세 바퀴 빙글빙글 귤 슬라이드! 귤탕은 같은 탕방 사람들과 함께 써요 — 귤이 다 떨어지면 농부 이상민이 채워줘요<br>
 · 🐴 농부 이상민이 가끔(10분에 3분쯤) 말을 타고 바깥을 순찰해요<br>
 · 🛗 엘리베이터(로비 안쪽)로 🇫🇷 23층 옥상에 가요 — 🚧 지금 1·2층은 수리 중이라 지하 찜질방에서 타요: 프랑스식 정원, 큰 노천탕(수영 레인·수압 안마·폭포·분수), 온실, 별보기 데크, 고양이와 개<br>
 · 🏓 찜질방 탁구 · 🥚 계란 박치기 · 🧽 등 밀어주기 · ♨🧊 냉온탕 챌린지 · 📺 TV 채널 6개 · 🧾 정문 앞 퇴장 영수증<br>
-· 🌌 밤에는 별이 쏟아져요: 보름달·별똥별, 고개를 들어 별자리 5개를 찾아보세요 (가로등도 켜져요)<br>
+· 🌌 밤에는 별이 쏟아져요: 보름달·🌠별똥별 세례, 고개를 들어 별자리 5개를 찾아보세요 (가로등도 켜져요)<br>
 · 💬 채팅으로 같은 탕방 사람들과 이야기해요 (기록은 안 남아요)<br>
 · 같은 주소로 들어온 사람들과 한 탕방에 모여요 (방당 최대 12명)</div>
 <div id="bar">
@@ -281,7 +281,7 @@ window.dispatchEvent(new Event('net-ready'));
 <script>
 (function(){
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
-const VERSION='4.1',BUILD_TIME='2026.11.27 18:20';
+const VERSION='4.2',BUILD_TIME='2026.12.02 19:16';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>탈의실에서 시작해요 · 소리를 켜면 더 좋아요';
@@ -508,7 +508,7 @@ for(let k=0;k<26;k++){const a=k/26*Math.PI*2,s=rnd(1,2);rock(BIG.x+Math.cos(a)*1
 
 // ================= 🌌 v4.1 밤하늘: 별자리 찾기 · 별똥별 · 가로등 =================
 // 별(많이)·보름달·은하수는 하늘 셰이더(sky)에. 여기서는 밝은 별자리 별(Points)과 찾았을 때 선, 별똥별, 밤에만 켜지는 가로등.
-const NSKY={R:450,found:{},look:{},shoot:null,next:4};
+const NSKY={R:450,found:{},look:{},next:2};
 try{NSKY.found=JSON.parse(localStorage.getItem('morak-stars')||'{}')||{};}catch(_){}
 const CONST=[ // 이름, 가운데 방위(도, 북=0 동=90), 고도(도), 크기(도/칸), 별 [u,v,밝기], 선
  {n:'북두칠성',az:28,el:30,k:4.2,st:[[0,0,1],[.1,-.9,.9],[1.1,-1.1,.8],[1.3,-.4,.7],[2.2,-.3,.95],[3.0,-.1,.9],[3.9,-.6,.9]],ln:[0,1,1,2,2,3,3,0,3,4,4,5,5,6]},
@@ -531,9 +531,14 @@ const nsG=new THREE.Group();nsG.userData.dyn=1;scene.add(nsG);
   c.lab=nameSprite('✨ '+c.n);c.lab.material.opacity=0;c.lab.scale.set(96,24,1);c.lab.position.copy(cen).multiplyScalar(NSKY.R*.97).addScaledVector(NS_UP,-c.k*6);nsG.add(c.lab);});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
  NSKY.pts=new THREE.Points(g,new THREE.PointsMaterial({size:7,sizeAttenuation:false,map:dotT,vertexColors:true,transparent:true,depthWrite:false,fog:false,opacity:0}));nsG.add(NSKY.pts);
- // 별똥별: 머리는 밝고 꼬리는 어두운 선(더하기 섞기)
- const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));sg.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1,0,0,0],3));
- NSKY.sl=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));NSKY.sl.visible=false;nsG.add(NSKY.sl);}
+ // 🌠 v4.2 별똥별 세례: 여러 개를 한 번에(선 = 머리 밝고 꼬리 어둡게, 머리 = 빛나는 점). 모두 더하기 섞기라 꺼진 건 색 0
+ {const M=NSKY.MAX=32;NSKY.met=[];
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(M*6),3));sg.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(M*6),3));
+  NSKY.sl=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));NSKY.sl.frustumCulled=false;nsG.add(NSKY.sl);
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(M*3),3));hg.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(M*3),3));
+  NSKY.hd=new THREE.Points(hg,new THREE.PointsMaterial({size:9,sizeAttenuation:false,map:dotT,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));NSKY.hd.frustumCulled=false;nsG.add(NSKY.hd);
+  NSKY.rad=skyDir(58,52);NSKY.rt=new THREE.Vector3().crossVectors(NSKY.rad,NS_UP).normalize();NSKY.up=new THREE.Vector3().crossVectors(NSKY.rt,NSKY.rad).normalize();
+  NSKY.burst=rnd(8,16);NSKY.told=0;}}
 // 가로등: 밤에만 켜짐(머리 빛 + 바닥 빛 웅덩이). 진짜 조명은 안 늘리고 그림으로만
 const SLAMP={list:[],on:-1};
 {const poleM=lam(0x2c3036),headM=new THREE.MeshBasicMaterial({color:0x9a9fa6});headM.userData.keep=1;SLAMP.headM=headM;
@@ -562,13 +567,28 @@ function sky41Frame(dt){const nf=nightF;if(camPitch<pitchMin())camPitch=Math.min
    const n=Object.keys(NSKY.found).length;chimeSnd&&chimeSnd();showNotice(`✨ ${c.n}을(를) 찾았어요!\n별자리 ${n} / ${CONST.length}`,3200,'star');}
   const show=NSKY.found[c.n]?Math.max(0,Math.min(1,(dd-Math.cos(.5))/(Math.cos(.15)-Math.cos(.5)))):0;
   if(c.line)c.line.material.opacity=show*.55*nf;c.lab.material.opacity=show*.9*nf;});
- // 별똥별
- NSKY.next-=dt;const S2=NSKY.sl;
- if(!NSKY.shoot&&NSKY.next<=0&&nf>.6){const az=rnd(-180,180),el=rnd(30,62);const a=skyDir(az,el),b=skyDir(az+rnd(-28,28),el-rnd(10,22));NSKY.shoot={a,b,t:0,T:rnd(.6,1.1)};NSKY.next=rnd(4,11);}
- if(NSKY.shoot){const sh=NSKY.shoot;sh.t+=dt;const f=sh.t/sh.T;if(f>=1){NSKY.shoot=null;S2.visible=false;}else{
-  const head=sh.a.clone().lerp(sh.b,f).normalize().multiplyScalar(NSKY.R*.98),tail=sh.a.clone().lerp(sh.b,Math.max(0,f-.28)).normalize().multiplyScalar(NSKY.R*.98);
-  const pa=S2.geometry.attributes.position;pa.setXYZ(0,head.x,head.y,head.z);pa.setXYZ(1,tail.x,tail.y,tail.z);pa.needsUpdate=true;
-  const fade=Math.sin(f*Math.PI);const ca=S2.geometry.attributes.color;ca.setXYZ(0,fade,fade,fade*1.05);ca.needsUpdate=true;S2.visible=true;}}}
+ // 🌠 별똥별 세례(복사점 북동쪽 하늘에서 사방으로)
+ meteorFrame(dt,nf,outside);}
+const MCOL=[[1,1,1.05],[1,1,1.05],[.8,.92,1.1],[1.05,.95,.7],[.75,1.05,.85]];
+function meteorSpawn(){const M=NSKY.met;if(M.length>=NSKY.MAX)return;
+ const th=rnd(0,6.283),d0=rnd(.12,.75),len=rnd(.22,.62),dx=Math.cos(th),dy=Math.sin(th);
+ const at=(d)=>NSKY.rad.clone().addScaledVector(NSKY.rt,Math.tan(d)*dx).addScaledVector(NSKY.up,Math.tan(d)*dy).normalize();
+ const a=at(d0),b=at(Math.min(1.35,d0+len));if(b.y<.07||a.y<.12)return;
+ const big=Math.random()<.12;M.push({a,b,t:0,T:big?rnd(1.1,1.6):rnd(.45,1.05),c:MCOL[Math.random()*MCOL.length|0],k:big?1.35:rnd(.55,1),tl:big?.42:rnd(.22,.34)});}
+function meteorFrame(dt,nf,outside){
+ if(nf>.6){NSKY.next-=dt;NSKY.burst-=dt;
+  if(NSKY.next<=0){meteorSpawn();NSKY.next=rnd(.08,.42);}
+  if(NSKY.burst<=0){const n=4+(Math.random()*6|0);for(let k=0;k<n;k++)meteorSpawn();NSKY.burst=rnd(10,22);}
+  if(!NSKY.told&&outside&&started){NSKY.told=1;showNotice('🌠 밤하늘에 별똥별 세례가 쏟아져요!\n고개를 들고 소원을 빌어 보세요',3600,'star');}}
+ const R=NSKY.R*.98,pa=NSKY.sl.geometry.attributes.position,ca=NSKY.sl.geometry.attributes.color,ha=NSKY.hd.geometry.attributes.position,hc=NSKY.hd.geometry.attributes.color;
+ NSKY.met=NSKY.met.filter(m=>(m.t+=dt)<m.T);
+ for(let i=0;i<NSKY.MAX;i++){const m=NSKY.met[i];
+  if(!m){ca.setXYZ(i*2,0,0,0);ca.setXYZ(i*2+1,0,0,0);hc.setXYZ(i,0,0,0);continue;}
+  const f=m.t/m.T,head=m.a.clone().lerp(m.b,f).normalize().multiplyScalar(R),tail=m.a.clone().lerp(m.b,Math.max(0,f-m.tl)).normalize().multiplyScalar(R);
+  const fade=Math.sin(f*Math.PI)*m.k*Math.min(1,nf*1.3),c=m.c;
+  pa.setXYZ(i*2,head.x,head.y,head.z);pa.setXYZ(i*2+1,tail.x,tail.y,tail.z);ca.setXYZ(i*2,c[0]*fade,c[1]*fade,c[2]*fade);ca.setXYZ(i*2+1,0,0,0);
+  ha.setXYZ(i,head.x,head.y,head.z);hc.setXYZ(i,c[0]*fade*.9,c[1]*fade*.9,c[2]*fade*.9);}
+ pa.needsUpdate=ca.needsUpdate=ha.needsUpdate=hc.needsUpdate=true;}
 const _nsV=new THREE.Vector3();
 // 바깥(1층 야외·옥상)에서는 고개를 더 들어 하늘을 볼 수 있게
 function pitchMin(){return (level===0&&!inBldg(pos.x,pos.z))||level===2?-.62:-.12;}
@@ -1019,7 +1039,7 @@ circles.push({x:-18.2,z:10,r:2.3,lv:0});
 const benchO=new THREE.Mesh(new THREE.BoxGeometry(3,.45,.7),woodMat);benchO.position.set(-13,.35,17);scene.add(benchO);circles.push({x:-13,z:17,r:1,lv:0});
 const shops=[{x:-15.6,z:10,lv:0,r:3.4},{x:3.6,z:31.0,lv:-1,r:2.6}];
 
-// ================= 노지감귤상 (statue) =================
+// ================= 🏸 v4.2 배드민턴 잘치는 성민서상 (statue, 예전 노지감귤상 자리·받침대 그대로) =================
 const ST={x:-8.5,z:22.5};
 {const gran=lam(0xd4cfc4),granD=lam(0xb9b3a6);
  const plat=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.2,.3,24),granD);plat.position.set(ST.x,.15,ST.z);scene.add(plat);
@@ -1027,25 +1047,51 @@ const ST={x:-8.5,z:22.5};
  const pedTex=canvasTex(128,512,(g,w,h)=>{g.fillStyle='#d8d3c8';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,110,95,.45)';g.lineWidth=2;for(let y=0;y<h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}for(let k=0;k<400;k++){g.fillStyle=`rgba(${Math.random()<.5?60:255},${Math.random()<.5?60:255},60,${Math.random()*.08})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}});
  const ped=new THREE.Mesh(new THREE.BoxGeometry(1.4,4.2,1.4),lam(0xffffff,{map:pedTex}));ped.position.set(ST.x,.8+2.1,ST.z);scene.add(ped);blockers.push(ped);
  const cap=new THREE.Mesh(new THREE.BoxGeometry(1.6,.2,1.6),gran);cap.position.set(ST.x,5.1,ST.z);scene.add(cap);
- const txt=canvasTex(128,1024,(g,w,h)=>{g.clearRect(0,0,w,h);const s='존나 용감한 노지감귤상';const chars=[...s];let y=60;g.textAlign='center';g.textBaseline='middle';
-  chars.forEach(ch=>{if(ch===' '){y+=40;return;}g.font='bold 74px serif';g.fillStyle='#7a5a14';g.fillText(ch,w/2+2,y+2);g.fillStyle='#e0b444';g.fillText(ch,w/2,y);y+=84;});});
+ const txt=canvasTex(128,1024,(g,w,h)=>{g.clearRect(0,0,w,h);const s='배드민턴 잘치는 성민서상';const chars=[...s];let y=52;g.textAlign='center';g.textBaseline='middle';
+  chars.forEach(ch=>{if(ch===' '){y+=34;return;}g.font='bold 68px serif';g.fillStyle='#7a5a14';g.fillText(ch,w/2+2,y+2);g.fillStyle='#e0b444';g.fillText(ch,w/2,y);y+=77;});});
  const tp2=new THREE.Mesh(new THREE.PlaneGeometry(.55,4.0),new THREE.MeshLambertMaterial({map:txt,transparent:true}));tp2.position.set(ST.x,2.95,ST.z-.705);tp2.rotation.y=Math.PI;scene.add(tp2);
- // bronze mandarin general
- const bz=lam(0x4a4636,{emissive:0x0e0d08}),bz2=lam(0x3a3a2c);const F=new THREE.Group();F.position.set(ST.x,5.2,ST.z);F.rotation.y=Math.PI;
- const robe=new THREE.Mesh(new THREE.CylinderGeometry(.42,.78,1.5,14),bz);robe.position.y=.75;F.add(robe);
- const belt=new THREE.Mesh(new THREE.TorusGeometry(.47,.06,6,18),bz2);belt.rotation.x=Math.PI/2;belt.position.y=1.12;F.add(belt);
- const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),bz);shoulders.scale.set(1.1,.55,.8);shoulders.position.y=1.5;F.add(shoulders);
- const mand=new THREE.Mesh(new THREE.SphereGeometry(.55,20,16),bz);mand.scale.set(1,.88,1);mand.position.y=2.05;F.add(mand);
- for(let k=0;k<24;k++){const d=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),bz2);const a=Math.random()*6.28,b=Math.random()*3.14;d.position.set(Math.cos(a)*Math.sin(b)*.54,2.05+Math.cos(b)*.47,Math.sin(a)*Math.sin(b)*.54);F.add(d);}
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.2,6),bz2);stem.position.y=2.58;F.add(stem);
- for(let k=-1;k<=1;k+=2){const lf=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),bz2);lf.scale.set(1.4,.25,.6);lf.position.set(k*.2,2.6,0);lf.rotation.z=-k*.4;F.add(lf);}
- for(let k=-1;k<=1;k+=2){const e=new THREE.Mesh(new THREE.BoxGeometry(.14,.03,.03),bz2);e.position.set(k*.18,2.12,.52);e.rotation.z=k*.25;F.add(e);}
- const armR=new THREE.Mesh(new THREE.CylinderGeometry(.11,.1,.85,8),bz);armR.position.set(.55,1.25,.18);armR.rotation.set(-.5,0,.25);F.add(armR);
- const armL=new THREE.Mesh(new THREE.CylinderGeometry(.11,.1,.85,8),bz);armL.position.set(-.55,1.15,0);armL.rotation.z=-.2;F.add(armL);
- const sword=new THREE.Group();sword.position.set(.6,.55,.42);F.add(sword);
- const sheath=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,1.9,8),bz2);sheath.position.y=.95;sword.add(sheath);
- const guard=new THREE.Mesh(new THREE.BoxGeometry(.24,.05,.1),bz2);guard.position.y=1.5;sword.add(guard);
- scene.add(F);circles.push({x:ST.x,z:ST.z,r:1.9,lv:0});}
+ // 청동 성민서: 라켓 들고 점프 스파이크(스매시) — 공중에 뜬 몸, 앞발 끝만 청동 받침에 닿음. 앞(+z)이 탕 쪽
+ const bz=lam(0x4a4636,{emissive:0x0e0d08}),bz2=lam(0x3a3a2c),bzG=lam(0x8a7434,{emissive:0x2a2208});const F=new THREE.Group();F.position.set(ST.x,5.2,ST.z);F.rotation.y=Math.PI;
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),_u=V(0,1,0);
+ const seg=(a,b,r0,r1,m,cap)=>{const d=b.clone().sub(a),L=d.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L,10),m||bz);c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(_u,d.normalize());F.add(c);
+  if(cap!==0){const j=new THREE.Mesh(new THREE.SphereGeometry(r1*1.02,10,8),m||bz);j.position.copy(b);F.add(j);}return c;};
+ const ball=(p,r,m,sx,sy,sz)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m||bz);o.position.copy(p);if(sx)o.scale.set(sx,sy,sz);F.add(o);return o;};
+ // 받침(작은 청동 원판 + 발끝을 받치는 소용돌이 기둥)
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.1,22),bz2);disc.position.y=.05;F.add(disc);
+ seg(V(.02,.08,.02),V(.1,.3,.14),.13,.07,bz2);seg(V(.1,.3,.14),V(.15,.44,.24),.07,.045,bz2);
+ // 몸: 골반·몸통(뒤로 활처럼 젖힘)·가슴
+ const hip=V(0,1.24,0),chest=V(0,1.86,-.14),neck=V(0,2.04,-.16);
+ ball(hip,.2,bz,1.15,.8,.85);seg(hip,chest,.17,.2);ball(chest,.22,bz,1.18,.95,.8);seg(chest,neck,.07,.06);
+ // 배드민턴 치마(플레어)
+ const sk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.36,.3,16,1,true),bz);sk.material.side=THREE.DoubleSide;sk.position.set(0,1.12,.01);sk.rotation.x=-.12;F.add(sk);
+ // 머리 + 휘날리는 포니테일
+ const hc=V(0,2.24,-.12);ball(hc,.17,bz,1,1.08,1);
+ ball(V(0,2.31,-.16),.165,bz2,1.04,.9,1.02); // 머리카락
+ seg(V(0,2.34,-.3),V(0,2.3,-.5),.07,.06,bz2);seg(V(0,2.3,-.5),V(.04,2.18,-.72),.06,.025,bz2);
+ for(let s2=-1;s2<=1;s2+=2){const e=new THREE.Mesh(new THREE.BoxGeometry(.05,.02,.02),bz2);e.position.set(s2*.065,2.27,.04);F.add(e);} // 눈
+ const mo=new THREE.Mesh(new THREE.BoxGeometry(.06,.025,.02),bz2);mo.position.set(0,2.16,.035);F.add(mo); // 입(기합!)
+ // 오른팔(라켓 팔, -x쪽): 높이 뻗어 휘두르는 순간
+ const shR=V(-.25,1.92,-.14),elR=V(-.36,2.3,-.14),wrR=V(-.24,2.66,.04);
+ ball(shR,.09);seg(shR,elR,.075,.065);seg(elR,wrR,.065,.055);ball(wrR,.065);
+ // 라켓(청동, 손에서 위쪽 뒤로)
+ const rk=new THREE.Group();rk.position.copy(wrR);rk.quaternion.setFromUnitVectors(_u,V(.25,1,.45).normalize());rk.scale.setScalar(1.25);F.add(rk);
+ const hdl=new THREE.Mesh(new THREE.CylinderGeometry(.022,.026,.3,8),bz2);hdl.position.y=.12;rk.add(hdl);
+ const shf=new THREE.Mesh(new THREE.CylinderGeometry(.009,.012,.34,6),bzG);shf.position.y=.43;rk.add(shf);
+ const fr=new THREE.Mesh(new THREE.TorusGeometry(.13,.017,6,24),bzG);fr.scale.set(1,1.3,1);fr.position.y=.76;rk.add(fr);
+ for(let q=-2;q<=2;q++){const a=new THREE.Mesh(new THREE.BoxGeometry(.004,.31,.004),bzG);a.position.set(q*.045,.76,0);rk.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.24,.004,.004),bzG);b.position.set(0,.76+q*.055,0);rk.add(b);}
+ // 왼팔: 가슴 앞으로 끌어당겨 몸을 비트는 순간
+ const shL=V(.25,1.92,-.14),elL=V(.38,1.74,.16),wrL=V(.22,1.92,.36);
+ ball(shL,.09);seg(shL,elL,.075,.065);seg(elL,wrL,.065,.055);ball(wrL,.06);
+ // 다리: 왼다리는 무릎을 앞으로 끌어올리고, 오른다리는 뒤로 접어 차올림(가위 차기)
+ const hpL=V(.11,1.16,.02),knL=V(.15,.86,.34),ftL=V(.15,.47,.26),hpR=V(-.11,1.16,0),knR=V(-.13,.74,-.12),ftR=V(-.13,.66,-.56);
+ seg(hpL,knL,.1,.085);seg(knL,ftL,.085,.06);seg(hpR,knR,.1,.085);seg(knR,ftR,.085,.06);
+ const shoeL=new THREE.Mesh(new THREE.BoxGeometry(.11,.08,.22),bz2);shoeL.position.set(.15,.43,.3);shoeL.rotation.x=.9;F.add(shoeL);
+ const shoeR=new THREE.Mesh(new THREE.BoxGeometry(.11,.08,.22),bz2);shoeR.position.set(-.13,.7,-.63);shoeR.rotation.x=-1.25;F.add(shoeR);
+ // 셔틀콕(금빛, 라켓 면 바로 앞 — 맞는 순간)
+ const shG=new THREE.Group();shG.position.set(-.04,3.5,.68);shG.rotation.x=2.3;F.add(shG);
+ const ck=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),bzG);shG.add(ck);
+ const ft=new THREE.Mesh(new THREE.CylinderGeometry(.1,.04,.13,12,1,true),bzG);ft.material=bzG;ft.position.y=.09;shG.add(ft);
+ F.scale.setScalar(1.18);scene.add(F);circles.push({x:ST.x,z:ST.z,r:1.9,lv:0});}
 
 // ================= 세신 corner (outdoor, right-back) =================
 const SS={x0:24.6,x1:33.6,z0:20.8,z1:27.6};
@@ -2924,7 +2970,7 @@ function frame(now){
   else if(level===-1){if(curRoom){pl=curRoom.name.includes('·')?curRoom.name:curRoom.name;sb=curRoom.sub;}else{pl='지하 · 찜질방';sb=lying?'목침 베고 누워 있어요':mat?'매트에 누울 수 있어요':shopNear?'식혜에 맥반석 계란이죠':'방 6개 · 매트 · 매점 · TV';}}
   else{let near=null,nd=3;pools.forEach(q=>{const e=edgeDist(q,pos.x,pos.z);if(e<nd){nd=e;near=q;}});
    if(inSS){pl='세신 코너';sb=bellNear?'벽에 호출벨이 있어요':'사장님이 안 보이네요…';}
-   else if(Math.hypot(pos.x-ST.x,pos.z-ST.z)<4.5){pl='존나 용감한 노지감귤상';sb='제주 노지에서 비바람을 견딘 귤의 기상';}
+   else if(Math.hypot(pos.x-ST.x,pos.z-ST.z)<4.5){pl='🏸 배드민턴 잘치는 성민서상';sb='라켓 들고 날아올라 내리꽂는 점프 스파이크!';}
    else sb=shopNear?'매점이에요 · 목욕 끝엔 우유죠':near?`앞에 ${near.name}이 있어요 · ${near.temp}`:(pos.z<-22?'담장 너머로 큰 폭포가 보여요':'탕 안으로 걸어 들어가 보세요');}
   $('place').textContent=pl;$('sub').textContent=sb;
   const hh=kstHour();$('timeBtn').textContent=modeI===0?`🕐 실시간 ${String(Math.floor(hh)).padStart(2,'0')}:${String(Math.floor((hh%1)*60)).padStart(2,'0')}`:`🕐 ${modes[modeI][1]}`;
