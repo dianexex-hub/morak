@@ -93,3 +93,41 @@ function nxRipFrame(P){const T=shared.t.value,L=[[me,pos.x,pos.y,pos.z]];NET.pee
   else if(inn&&T-s.last>3){nxRip(x,z,.3);s.last=T;}
   s.x=x;s.z=z;s.t=T;s.in=inn;}}
 nxWater();
+
+// 나무·석등: Blender 모형 nature.glb(nature.py) — 단풍나무·뒷산 소나무·석등을 종류마다 InstancedMesh 하나로(그리기 1번씩).
+// 예전 maple()/lantern()을 바꿔 끼워 자리만 모아 두고(불빛·충돌은 그대로), 모형이 오면 한꺼번에 세움. 실패하면 예전 모양.
+const NXN={maple:[],lant:[]};
+if(!NX.old){
+ const oldMaple=maple,oldLantern=lantern;
+ maple=(x,z,s=1)=>{NXN.maple.push([x,z,s]);circles.push({x,z,r:.45,lv:0});};
+ lantern=(x,z,light)=>{NXN.lant.push([x,z]);
+  if(light){const pl=new THREE.PointLight(0xffa860,1.5,15,2);pl.position.set(x,1.5,z);scene.add(pl);lanterns.push(pl);}
+  circles.push({x,z,r:.5,lv:0});};
+ const back=()=>{NXN.maple.forEach(a=>{const n=circles.length;oldMaple(...a);circles.length=n;});
+  NXN.lant.forEach(([x,z])=>{const n=circles.length;oldLantern(x,z,0);circles.length=n;});};
+ new THREE.GLTFLoader().load('assets/nature.glb',gl=>{
+  const get=n=>gl.scene.getObjectByName(n),aniso=renderer.capabilities.getMaxAnisotropy();
+  const src=get("maple"),map=src.material.map;map.anisotropy=Math.min(8,aniso);map.encoding=THREE.LinearEncoding;map.needsUpdate=true; // 바닥처럼 색을 그대로(GLTFLoader가 sRGB로 바꿔 둔 걸 되돌림) — 석등이 너무 어두워져서
+  const mat=new THREE.MeshLambertMaterial({map});
+  // 바람: 높이 제곱만큼 살랑 (나무마다 박자 다르게)
+  const sway=new THREE.MeshLambertMaterial({map});
+  sway.onBeforeCompile=s=>{s.uniforms.uT=shared.t;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;')
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+{float h=max(position.y-1.2,0.);vec3 ip=instanceMatrix[3].xyz;float ph=ip.x*.37+ip.z*.23;
+ transformed.x+=(sin(uT*1.1+ph)+.4*sin(uT*2.7+ph*2.))*h*h*.006;transformed.z+=sin(uT*.9+ph*1.3)*h*h*.004;}
+#endif`);};
+  const dm=new THREE.Object3D(),geo=n=>{const o=get(n);o.updateMatrixWorld(true);return o.geometry.clone().applyMatrix4(o.matrixWorld);};
+  const inst=(g,m,list,set)=>{const im=new THREE.InstancedMesh(g,m,list.length);list.forEach((a,i)=>{set(a,i);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});
+   im.userData.dyn=1;scene.add(im);return im;};
+  // 단풍: 나무마다 잎 색을 조금씩(빨강·주황·노랑)
+  const LC=[0xffffff,0xffd2c0,0xfff0c8,0xffe0e0,0xfff8e0];
+  const mm=inst(geo('maple'),sway,NXN.maple,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*7.1+z*3.3)%6.28,0);dm.scale.setScalar(s);});
+  NXN.maple.forEach((a,i)=>mm.setColorAt(i,new THREE.Color(LC[i%LC.length])));
+  inst(geo('lantern'),mat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,Math.PI/8,0);dm.scale.setScalar(1);});
+  inst(geo('lantern_glow'),lampMat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,Math.PI/8,0);dm.scale.setScalar(1);});
+  // 뒷산 소나무: 예전 원뿔(가운데가 원점, 높이 8)을 그대로 두고 모양·재질만 바꿈 → 바닥을 -4로
+  const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=sway;
+  NX.loaded.push('nature.glb');
+ },undefined,e=>{console.warn('NEXT 나무·석등 불러오기 실패',e);back();});
+}
