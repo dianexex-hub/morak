@@ -21,7 +21,7 @@ function nxFloor(){
   const m=new THREE.MeshLambertMaterial({map:t,color:0xffffff}),LN=[];
   m.onBeforeCompile=s=>{
    const P=pools.map(p=>new THREE.Vector4(p.x,p.z,p.type==='circle'?p.r:p.w/2,p.type==='circle'?-1:p.d/2));
-   lanterns.forEach(l=>LN.push(new THREE.Vector4(l.position.x,l.position.y,l.position.z,0)));
+   LN.length=0;lanterns.forEach(l=>LN.push(new THREE.Vector4(l.position.x,l.position.y,l.position.z,0)));
    s.uniforms.nxPools={value:P};s.uniforms.nxLan={value:LN};s.uniforms.nxSky=skyc;
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;')
     .replace('#include <project_vertex>','#include <project_vertex>\nnxW=(modelMatrix*vec4(transformed,1.)).xyz;');
