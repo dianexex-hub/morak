@@ -7,10 +7,15 @@ const HAIRCOL=[0x2a2020,0x4a3020,0x8a5a32,0xe0b860,0xd8d8d8,0xc0392b,0xf29bbd,0x
 const EYES=[['웃는 눈','😊'],['동그란 눈','👀'],['반짝 눈','✨'],['졸린 눈','😪'],['윙크','😉'],['감은 눈','😌'],['하트 눈','😍'],['놀란 눈','😳']];
 const MOUTHS=[['없음','😶'],['미소','🙂'],['활짝','😄'],['오~','😮'],['고양이 입','😺'],['메롱','😛']];
 const HAIRS=[['민머리','🥚'],['짧은 머리','👦'],['바가지 머리','🍄'],['단발','👧'],['포니테일','🎀'],['똥머리','🍡'],['양갈래','👯'],['뽀글 파마','🐑']];
-const TOPS=[['반팔 티','👕',0x34507a],['긴팔 티','👚',0x5fb8e6],['나시','🎽',0xf5c542],['후드티','🧥',0x8a8f99],['셔츠','👔',0xe8eef5],['줄무늬 티','🦓',0x1f3a5f],['니트 조끼','🧶',0x8b5a3c],['과잠','🎓',0x7a1f2b],['저고리','🎎',0xf29bbd],['패딩','🧊',0x2b2b33]];
-const BOTS=[['긴바지','👖',0x3a3a44],['반바지','🩳',0x8a8f99],['츄리닝','🏃',0x1f3a5f],['청바지','🤠',0x3d6aa8],['카고바지','🪖',0x6b7a4a],['몸빼바지','🌸',0x6a4cc2],['멜빵바지','🧑‍🌾',0x3b5d8a],['미니스커트','💃',0xe2453c],['롱스커트','👗',0xd9c7a7],['수영복 트렁크','🏊',0xf08a4b]];
-const HATS=[['없음','🚫',0xe2453c],['야구모자','🧢',0xe2453c],['비니','🧶',0x2f9e6e],['버킷햇','🎣',0xd9c7a7],['밀짚모자','👒',0xe6c56a],['베레모','🎨',0x7a1f2b],['중절모','🎩',0x2b2b33],['왕관','👑',0xf5c542],['고깔모자','🥳',0x5fb8e6],['고양이 귀','🐱',0x2b2b33],['새싹 머리핀','🌱',0x9bd16a]];
-const ACCS=[['없음','🚫',0xe2453c],['동그란 안경','👓',0x2b2b33],['선글라스','🕶️',0x2b2b33],['목도리','🧣',0xe2453c],['목걸이','📿',0xf5c542],['나비넥타이','🎀',0xe2453c],['귀걸이','💎',0xf5c542],['백팩','🎒',0xf08a4b],['천사 날개','🪽',0xffffff],['이태리타올','🧽',0x2f9e6e],['오리 튜브','🦆',0xf5c542]];
+// 꾸미기 목록 — 노곤(NEXT)은 모두 찜질방에서 입을 만한 것(2026-12-05). 번호 자리는 예전과 같음(온라인 호환).
+const TOPS=[['찜질복 반팔','🧡',0xf08a4b],['찜질복 긴팔','💚',0x8cc56a],['민소매 찜질복','🩷',0xf29bbd],['목욕 가운','🛁',0xf4f2ec],['유카타','👘',0x34507a],['체크무늬 찜질복','🏁',0x5fb8e6],['은색 사우나 땀복','🥈',0xc8ccd2],['모락 직원 티','♨️',0x2f9e6e],['생활한복 찜질복','🎎',0xd9c7a7],['담요 두르기','🧣',0xc0392b]];
+const BOTS=[['찜질복 긴바지','🧡',0xe07a3b],['찜질복 반바지','🩳',0xe07a3b],['체크 잠옷 바지','🛌',0x8a6ad8],['은색 땀복 바지','🥈',0xc8ccd2],['유카타 자락','👘',0x34507a],['몸빼바지','🌸',0x6a4cc2],['허리에 두른 수건','🧺',0xfbf9f3],['사우나 랩스커트','🎀',0xf29bbd],['목욕 가운 자락','🛁',0xf4f2ec],['수영복 트렁크','🏊',0xf08a4b]];
+const HATS=[['없음','🚫',0xfbf9f3],['양머리','🐑',0xfbf9f3],['사우나 펠트 모자','🛖',0xcdb79e],['수건 터번','🧕',0xf5e6c8],['샤워캡','🚿',0x9fd8ef],['세안 머리띠','🎀',0xf29bbd],['접은 수건','🧻',0xfbf9f3],['맥반석 계란 왕관','🥚',0xb07a4a],['헤어롤','🌀',0xf29bbd],['고양이 귀 수건','🐱',0xfbf9f3],['집게핀','🦀',0x8b5a3c]];
+const ACCS=[['없음','🚫',0xfbf9f3],['김 서린 안경','👓',0x2b2b33],['눈에 올린 오이','🥒',0x7cc25a],['목에 두른 수건','🧣',0xfbf9f3],['사물함 열쇠 팔찌','🔑',0xf5c542],['마스크팩','🫧',0xfbf9f3],['이마 얼음주머니','🧊',0x5fb8e6],['목욕 바구니','🧺',0xf29bbd],['식혜 한 잔','🥤',0xe8d9b5],['이태리타올','🧽',0x2f9e6e],['오리 튜브','🦆',0xf5c542]];
+// 새 몸(nx-avatar.js)용: 소매 0 민소매 1 반팔 2 긴팔 / 하의 [골반,허벅지,정강이] 색칠 여부 / 무늬 0 없음 1 체크 2 세로줄 3 은박 4 꽃점 5 타월결
+const W_SLEEVE=[1,2,0,2,2,1,2,1,2,2],W_TPAT=[0,0,0,5,2,1,3,0,0,1];
+const W_BZ=[[1,1,1],[1,1,0],[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,0],[1,0,0],[1,1,0],[1,0,0]],W_BPAT=[0,0,1,3,2,4,5,0,5,0];
+const W_PATK=['','check','vstripe','silver','flower','terry'];
 const LK=['ey','mo','hr','hc','bl','tp','tc','bt','bc','ht','htc','ac','acc'];
 const LMAX={ey:EYES.length,mo:MOUTHS.length,hr:HAIRS.length,bl:2,tp:TOPS.length,bt:BOTS.length,ht:HATS.length,ac:ACCS.length};
 const isCol=c=>Number.isInteger(c)&&c>=0&&c<=0xffffff;
@@ -28,6 +33,10 @@ function patTex(kind,c){const key=kind+c;if(patCache[key])return patCache[key];c
   if(kind==='stripe'){g.fillStyle=c>0xd0d0d0?'#2b2b33':'#ffffff';for(let y=0;y<h;y+=32)g.fillRect(0,y,w,12);}
   else if(kind==='denim'){for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.14})`;g.fillRect(Math.random()*w,Math.random()*h,2,1);}g.strokeStyle='rgba(240,200,120,.75)';g.setLineDash([4,3]);g.lineWidth=2;g.beginPath();g.moveTo(w*.5,0);g.lineTo(w*.5,h);g.stroke();}
   else if(kind==='flower'){for(let i=0;i<12;i++){const x=Math.random()*w,y=Math.random()*h;g.fillStyle=['#ffd0e0','#fff3a0','#ffffff'][i%3];for(let k=0;k<5;k++){g.beginPath();g.arc(x+Math.cos(k*1.26)*6,y+Math.sin(k*1.26)*6,5,0,7);g.fill();}g.fillStyle='#f5a742';g.beginPath();g.arc(x,y,3,0,7);g.fill();}}
+  else if(kind==='check'){g.fillStyle='rgba(255,255,255,.28)';for(let x=0;x<w;x+=32)g.fillRect(x,0,14,h);g.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=32)g.fillRect(0,y,w,14);}
+  else if(kind==='vstripe'){g.fillStyle='rgba(255,255,255,.35)';for(let x=0;x<w;x+=22)g.fillRect(x,0,4,h);}
+  else if(kind==='silver'){for(let y=0;y<h;y+=4){g.fillStyle=`rgba(255,255,255,${.12+.25*Math.abs(Math.sin(y*.21+Math.sin(y*.05)*3))})`;g.fillRect(0,y,w,3);}}
+  else if(kind==='terry'){for(let i=0;i<1400;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.06})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}}
   else if(kind==='knit'){g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=3;for(let x=0;x<w;x+=16){g.beginPath();for(let y=0;y<=h;y+=16)g.lineTo(x+(y/16%2?8:0),y);g.stroke();}}
  },kind==='stripe'?[1,2]:[2,2]);}
 const patchTex=canvasTex(64,64,(g)=>{g.fillStyle='#f3ead8';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#7a1f2b';g.font='bold 40px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('M',32,35);});
@@ -87,66 +96,64 @@ function buildHair(G,i,c){if(!i)return;const m=lam(c,{side:THREE.DoubleSide});
  case 6:cap(.42,-.35);for(const k of [-1,1]){add(new THREE.SphereGeometry(.075,10,8),k*.3,.98,-.06).scale.set(1,2,1);tie(k*.29,1.12,-.06).rotation.x=Math.PI/2;}break;
  case 7:{const n=50,geo=new THREE.SphereGeometry(.085,8,6);for(let j=0;j<n;j++){const yy=1-(j/(n-1))*1.2;const r=Math.sqrt(Math.max(0,1-yy*yy)),a=j*2.39996;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>.5&&yy<.5)continue;add(geo,x*.27,1.15+yy*.27,z*.27);}break;}
  }}
+// ----- 찜질방 꾸미기 모양 (예전 몸·새 몸 같이 씀). 머리 중심 1.15·반지름 .27, 몸통 중심 .66 -----
+const tagTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#fffdf5';g.fillRect(0,0,w,h);g.fillStyle='#2f9e6e';g.fillRect(0,0,w,16);g.fillStyle='#2b2b33';g.font='bold 30px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('♨ 모락',w/2,40);});
 function buildHat(G,i,c){if(!i)return;
  const add=(geo,col,x,y,z,o)=>{const m=new THREE.Mesh(geo,lam(col,o));m.position.set(x,y,z);G.add(m);return m;};
  const half=r=>new THREE.SphereGeometry(r,18,10,0,Math.PI*2,0,Math.PI/2);
  switch(i){
- case 1:add(half(.29),c,0,1.23,0).scale.set(1,.92,1);add(cyl(.2,.2,.02,18),c,0,1.25,.27).scale.z=.85;add(new THREE.SphereGeometry(.025,6,4),c,0,1.5,0);break;
- case 2:add(half(.295),c,0,1.25,0).scale.set(1,1.08,1);add(cyl(.3,.3,.09,18),darker(c,.82),0,1.27,0);add(new THREE.SphereGeometry(.075,10,8),lighter(c,.55),0,1.58,0);break;
- case 3:add(cyl(.2,.25,.17,18),c,0,1.43,0);add(cyl(.38,.38,.02,24),c,0,1.35,0);add(cyl(.253,.253,.03,18),darker(c,.7),0,1.37,0);break;
- case 4:add(cyl(.46,.46,.03,20),c,0,1.36,0);add(cyl(.21,.25,.2,16),c,0,1.47,0);add(cyl(.255,.255,.05,16),0xc0392b,0,1.4,0);break;
- case 5:{const b=add(new THREE.SphereGeometry(.3,18,10),c,.04,1.37,-.02);b.scale.set(1,.32,1);b.rotation.z=-.22;add(cyl(.015,.015,.06,6),c,0,1.47,0);break;}
- case 6:add(cyl(.18,.21,.24,18),c,0,1.49,0);add(cyl(.215,.215,.05,18),c>0x555555?darker(c,.5):lighter(c,.35),0,1.4,0);add(cyl(.36,.36,.02,24),c,0,1.37,0);break;
- case 7:{const o={side:THREE.DoubleSide,emissive:new THREE.Color(c).multiplyScalar(.25)};add(cyl(.2,.2,.13,16,true),c,0,1.43,0,o);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;add(new THREE.ConeGeometry(.04,.1,4),c,Math.sin(a)*.2,1.54,Math.cos(a)*.2,o);}for(const a of [0,1.2,-1.2])add(new THREE.SphereGeometry(.025,8,6),0xe2453c,Math.sin(a)*.205,1.43,Math.cos(a)*.205);break;}
- case 8:{const cn=add(new THREE.ConeGeometry(.15,.42,18),c,.03,1.6,0);cn.rotation.z=-.15;add(new THREE.SphereGeometry(.045,8,6),0xffffff,.06,1.81,0);for(let k=0;k<5;k++){const t=k/5;add(new THREE.SphereGeometry(.018,6,4),0xffffff,.03+.15*(1-t)*Math.sin(k*2.4)*.9-.03*t,1.42+t*.3,.15*(1-t)*Math.cos(k*2.4)*.9);}break;}
- case 9:{const t=new THREE.Mesh(new THREE.TorusGeometry(.272,.018,6,24,Math.PI),lam(c));t.position.set(0,1.15,.02);G.add(t);for(const k of [-1,1]){const e=add(new THREE.ConeGeometry(.085,.17,4),c,k*.16,1.42,.02);e.rotation.z=-k*.45;e.scale.z=.45;const n=add(new THREE.ConeGeometry(.05,.1,4),0xffb0c0,k*.155,1.41,.045);n.rotation.z=-k*.45;n.scale.z=.3;}break;}
- case 10:add(cyl(.01,.01,.13,5),0x6aa84f,0,1.47,0);for(const k of [-1,1]){const l=add(new THREE.SphereGeometry(.06,10,6),c,k*.06,1.55,0);l.scale.set(1,.35,.6);l.rotation.z=k*.5;}break;
+ case 1:for(const k of [-1,1])add(new THREE.SphereGeometry(.13,12,10),c,k*.22,1.33,0).scale.set(1,1,1.25);add(new THREE.BoxGeometry(.44,.06,.26),c,0,1.41,0);break; // 양머리
+ case 2:{add(cyl(.2,.29,.26,18),c,0,1.42,0);add(new THREE.SphereGeometry(.2,16,8,0,Math.PI*2,0,Math.PI/2),c,0,1.55,0).scale.y=.5;add(new THREE.TorusGeometry(.29,.03,6,22),darker(c,.85),0,1.3,0).rotation.x=Math.PI/2;break;} // 펠트 모자
+ case 3:{for(let k=0;k<3;k++){const t=add(new THREE.TorusGeometry(.25-k*.03,.06,8,20),k%2?darker(c,.93):c,0,1.3+k*.07,-.02);t.rotation.x=Math.PI/2-.25;}add(new THREE.SphereGeometry(.08,10,8),c,0,1.36,.24).scale.set(1.3,1,.8);break;} // 수건 터번
+ case 4:{const o={transparent:true,opacity:.88};add(half(.31),c,0,1.2,-.01,o).scale.set(1.04,1.05,1.04);add(new THREE.TorusGeometry(.305,.03,6,28),lighter(c,.4),0,1.2,-.01).rotation.x=Math.PI/2-.12;break;} // 샤워캡
+ case 5:{const t=add(new THREE.TorusGeometry(.275,.04,8,24,Math.PI),c,0,1.2,-.02);t.rotation.x=-.5;for(const k of [-1,1]){const e=add(new THREE.SphereGeometry(.07,10,8),c,k*.06,1.47,.06);e.scale.set(1.1,.7,.6);e.rotation.z=k*.6;}break;} // 세안 머리띠 + 리본
+ case 6:{const t=add(new THREE.BoxGeometry(.3,.06,.18),c,0,1.455,.0);t.rotation.set(.06,.2,.05);const s2=add(new THREE.BoxGeometry(.302,.062,.025),0x5fb8e6,0,0,.06);t.remove();t.add(s2);G.add(t);s2.position.set(0,0,.06);s2.rotation.set(0,0,0);break;} // 접은 수건
+ case 7:{for(let k=0;k<7;k++){const a=k/7*Math.PI*2;const e=add(new THREE.SphereGeometry(.055,10,8),c,Math.sin(a)*.2,1.42,Math.cos(a)*.2);e.scale.set(.8,1.1,.8);}add(new THREE.TorusGeometry(.2,.015,5,20),0xf5c542,0,1.37,0).rotation.x=Math.PI/2;break;} // 맥반석 계란 왕관
+ case 8:{const P=[[0,1.46,.08],[-.13,1.42,.03],[.13,1.42,.03],[0,1.44,-.1],[-.12,1.36,-.19],[.12,1.36,-.19]];P.forEach(([x,y,z],k)=>{const r=add(cyl(.045,.045,.15,10),k%2?lighter(c,.45):c,x,y,z);r.rotation.z=Math.PI/2;r.rotation.y=Math.atan2(x,z)+Math.PI/2;});break;} // 헤어롤
+ case 9:{add(new THREE.TorusGeometry(.272,.05,8,24,Math.PI),c,0,1.18,.0).rotation.x=-.25;for(const k of [-1,1]){const e=add(new THREE.ConeGeometry(.09,.17,4),c,k*.16,1.43,.0);e.rotation.z=-k*.45;e.scale.z=.5;}break;} // 고양이 귀 수건
+ case 10:{const b=add(new THREE.BoxGeometry(.2,.09,.06),c,0,1.25,-.28);b.rotation.x=-.4;for(let k=-2;k<=2;k++){const t=add(new THREE.BoxGeometry(.025,.1,.03),darker(c,.8),k*.04,1.19,-.26);t.rotation.x=-.4;}break;} // 집게핀
  }}
 function buildAcc(av,i,c){if(!i)return;const G=av.accG;
  const add=(geo,col,x,y,z,parent,o)=>{const m=new THREE.Mesh(geo,lam(col,o));m.position.set(x,y,z);(parent||G).add(m);if(parent)av.accX.push(m);return m;};
  switch(i){
- case 1:for(const k of [-1,1])add(new THREE.TorusGeometry(.055,.009,6,16),c,k*.09,1.17,.275);add(new THREE.BoxGeometry(.06,.01,.01),c,0,1.18,.28);break;
- case 2:for(const k of [-1,1])add(new THREE.BoxGeometry(.13,.075,.02),c,k*.085,1.17,.275,null,{transparent:true,opacity:.93});add(new THREE.BoxGeometry(.06,.012,.012),c,0,1.19,.278);break;
- case 3:{add(new THREE.TorusGeometry(.2,.065,8,20),c,0,.97,0).rotation.x=Math.PI/2;const t=add(new THREE.BoxGeometry(.11,.3,.05),c,.1,.8,.36);t.rotation.z=.12;add(new THREE.BoxGeometry(.112,.04,.052),lighter(c,.6),.1,.7,.362).rotation.z=.12;break;}
- case 4:{const r=add(new THREE.TorusGeometry(.22,.01,5,24),c,0,.9,.02);r.rotation.x=Math.PI/2+.5;add(new THREE.SphereGeometry(.032,8,6),0x5fb8e6,0,.8,.33);break;}
- case 5:for(const k of [-1,1])add(new THREE.ConeGeometry(.05,.1,4),c,k*.055,.88,.35).rotation.z=k*Math.PI/2;add(new THREE.SphereGeometry(.026,8,6),c,0,.88,.355);break;
- case 6:for(const k of [-1,1]){add(new THREE.SphereGeometry(.028,8,6),c,k*.265,1.05,0);add(new THREE.TorusGeometry(.02,.006,5,10),c,k*.265,1.09,0).rotation.y=Math.PI/2;}break;
- case 7:add(new THREE.BoxGeometry(.38,.42,.17),c,0,.7,-.4);add(new THREE.BoxGeometry(.3,.14,.04),darker(c,.8),0,.6,-.5);for(const k of [-1,1])add(new THREE.BoxGeometry(.05,.4,.03),darker(c,.7),k*.15,.72,.355);break;
- case 8:for(const k of [-1,1]){const w=add(new THREE.SphereGeometry(.3,14,10),c,k*.27,.84,-.36);w.scale.set(.75,1,.14);w.rotation.z=-k*.6;w.rotation.y=k*.35;const w2=add(new THREE.SphereGeometry(.2,12,8),c,k*.42,.66,-.4);w2.scale.set(.7,1,.12);w2.rotation.z=-k*.9;w2.rotation.y=k*.35;}break;
+ case 1:for(const k of [-1,1]){add(new THREE.TorusGeometry(.055,.009,6,16),c,k*.09,1.17,.275);add(new THREE.CircleGeometry(.05,14),0xffffff,k*.09,1.17,.279,null,{transparent:true,opacity:.75});}add(new THREE.BoxGeometry(.06,.01,.01),c,0,1.18,.28);break; // 김 서린 안경
+ case 2:for(const k of [-1,1]){const s=add(cyl(.055,.055,.02,14),c,k*.09,1.17,.27);s.rotation.x=Math.PI/2;add(new THREE.CircleGeometry(.042,14),0xd8f0b8,k*.09,1.17,.281);}break; // 눈에 올린 오이
+ case 3:{add(new THREE.TorusGeometry(.2,.06,8,20),c,0,.97,-.02).rotation.x=Math.PI/2;for(const k of [-1,1]){const t=add(new THREE.BoxGeometry(.1,.34,.04),c,k*.13,.8,.33);t.rotation.z=k*.06;add(new THREE.BoxGeometry(.102,.03,.042),0x5fb8e6,k*.13,.66,.331).rotation.z=k*.06;}break;} // 목에 두른 수건
+ case 4:{const arm=av.arms[1];add(new THREE.TorusGeometry(.075,.012,6,16),c,0,-.3,0,arm).rotation.x=Math.PI/2;add(new THREE.TorusGeometry(.075,.012,6,16),c,0,-.27,0,arm).rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.05,.07,.01),0x5fb8e6,.0,-.3,.09,arm);break;} // 사물함 열쇠 팔찌
+ case 5:{const o={transparent:true,opacity:.92};o.emissive=new THREE.Color(c).multiplyScalar(.35);const P=(f0,fl,t0,tl)=>add(new THREE.SphereGeometry(.276,28,16,Math.PI/2+f0,fl,t0,tl),c,0,1.15,0,null,o);P(-.95,1.9,.4,.9);P(-.95,.45,1.3,.3);P(-.15,.3,1.3,.3);P(.5,.45,1.3,.3);P(-.95,1.9,1.6,.15);P(-.95,.75,1.75,.2);P(.2,.75,1.75,.2);P(-.95,1.9,1.95,.55);break;} // 마스크팩(눈·입은 비움)
+ case 6:{const b=add(new THREE.SphereGeometry(.12,12,10),c,0,1.39,.13);b.scale.set(1.2,.45,1);b.rotation.x=.5;add(cyl(.03,.035,.05,8),lighter(c,.5),0,1.45,.2).rotation.x=.5;break;} // 이마 얼음주머니
+ case 7:{const arm=av.arms[1];const o=new THREE.Group();o.position.set(.02,-.45,.08);arm.add(o);av.accX.push(o);
+  const m=(geo,col,x,y,z)=>{const q=new THREE.Mesh(geo,lam(col));q.position.set(x,y,z);o.add(q);return q;};
+  m(new THREE.BoxGeometry(.22,.12,.15),c,0,-.08,0);m(new THREE.TorusGeometry(.08,.012,5,14,Math.PI),darker(c,.8),0,-.02,0);m(cyl(.025,.025,.1,8),0x5fb8e6,-.05,-.01,0);m(cyl(.022,.022,.08,8),0xffffff,.04,-.02,.02);break;} // 목욕 바구니
+ case 8:{const arm=av.arms[1];const o=new THREE.Group();o.position.set(0,-.42,.07);arm.add(o);av.accX.push(o);
+  const m=(geo,col,x,y,z,op)=>{const q=new THREE.Mesh(geo,lam(col,op));q.position.set(x,y,z);o.add(q);return q;};
+  m(cyl(.05,.042,.12,12),0xffffff,0,0,0,{transparent:true,opacity:.55});m(cyl(.044,.038,.09,12),c,0,-.01,0);m(cyl(.006,.006,.16,5),0xe2453c,.02,.08,0).rotation.z=-.2;break;} // 식혜 한 잔
  case 9:{const arm=av.arms[0];add(new THREE.BoxGeometry(.13,.16,.12),c,0,-.38,0,arm,{map:patTex('knit',0xffffff)});add(cyl(.07,.07,.03,8),0xffffff,0,-.3,0,arm);break;}
  case 10:{add(new THREE.TorusGeometry(.42,.12,10,26),c,0,.5,0).rotation.x=Math.PI/2;add(new THREE.SphereGeometry(.12,12,10),c,0,.72,.5);add(new THREE.ConeGeometry(.05,.12,8),0xf08a4b,0,.7,.63).rotation.x=Math.PI/2;for(const k of [-1,1])add(new THREE.SphereGeometry(.018,6,4),0x2a2020,k*.05,.77,.6);break;}
  }}
-function buildTop(av,add,i,c){const B=av.body;
- const sl=(len,col,map,r=.075)=>av.arms.forEach(a=>add(a,cyl(r,r,len,8),col,0,-len/2+.03,0,map));
- const shirt=(col,map,h=.46,y=.68,r1=.335,r2=.35)=>add(B,cyl(r1,r2,h,18),col,0,y,0,map);
+// 옷: 바탕(예전 몸에서만 보임) + 덧옷(userData.nk=1, 새 몸에서도 보임). 새 몸은 구역 색칠·무늬(nx-avatar.js)로 바탕을 그림.
+function buildTop(av,add,i,c){const B=av.body,pk=W_PATK[W_TPAT[i]],map=pk?patTex(pk,c):null,col=map?0:c;
+ const nk=m=>(m.userData.nk=1,m);
+ const s=W_SLEEVE[i];add(B,cyl(.335,.35,.46,18),col,0,.68,0,map);if(s)av.arms.forEach(a=>add(a,cyl(.075,.075,s>1?.36:.18,8),col,0,-(s>1?.36:.18)/2+.03,0,map));
  switch(i){
- case 0:shirt(c);sl(.18,c);break;
- case 1:shirt(c);sl(.36,c);break;
- case 2:shirt(c,null,.42,.66,.32,.35);break;
- case 3:{shirt(c);sl(.36,c);const hood=add(B,new THREE.TorusGeometry(.19,.075,8,16),darker(c,.85),0,.97,-.1);hood.rotation.x=1.25;add(B,new THREE.BoxGeometry(.3,.13,.04),darker(c,.85),0,.55,.36);for(const k of [-1,1])add(B,cyl(.008,.008,.16,4),0xffffff,k*.06,.84,.345);break;}
- case 4:{shirt(c);sl(.36,c);for(const k of [-1,1]){const cl=add(B,new THREE.BoxGeometry(.13,.04,.09),lighter(c,.45),k*.07,.92,.27);cl.rotation.z=-k*.5;}for(const y of [.58,.68,.78])add(B,new THREE.SphereGeometry(.015,6,4),darker(c,.55),0,y,.35);break;}
- case 5:{const t=patTex('stripe',c);shirt(0,t);sl(.18,0,t);break;}
- case 6:{const w=0xf4f2ec;shirt(w,null,.46,.68,.33,.345);sl(.36,w);add(B,cyl(.345,.36,.42,18),0,0,.66,0,patTex('knit',c));const v=add(B,new THREE.CircleGeometry(.09,3),w,0,.84,.365);v.rotation.z=-Math.PI/2;break;}
- case 7:{const cr=0xf3ead8;shirt(c);sl(.36,cr);add(B,cyl(.352,.352,.05,18),cr,0,.47,0);const p=new THREE.Mesh(new THREE.PlaneGeometry(.12,.12),new THREE.MeshLambertMaterial({map:patchTex,transparent:true}));p.position.set(.14,.8,.318);p.rotation.y=.42;B.add(p);av.extra.push(p);break;}
- case 8:{shirt(0xfaf7f0,null,.3,.6);add(B,cyl(.34,.355,.26,18),c,0,.8,0);sl(.36,c);add(B,new THREE.BoxGeometry(.04,.24,.02),0xc0392b,.05,.7,.36).rotation.z=.15;add(B,new THREE.BoxGeometry(.04,.2,.02),0xc0392b,.1,.72,.355).rotation.z=-.25;break;}
- case 9:{add(B,cyl(.37,.385,.5,18),c,0,.68,0);for(const y of [.52,.68,.84])add(B,new THREE.TorusGeometry(.38,.035,6,24),darker(c,.9),0,y,0).rotation.x=Math.PI/2;sl(.36,c,null,.095);add(B,cyl(.2,.25,.1,16),c,0,.95,0);break;}
+ case 3:{const L=lighter(c,.3);const h=nk(add(B,new THREE.TorusGeometry(.2,.055,8,18),L,0,.96,-.04));h.rotation.x=1.3;for(const k of [-1,1])nk(add(B,new THREE.BoxGeometry(.07,.3,.03),L,k*.07,.79,.34)).rotation.z=k*.35;nk(add(B,cyl(.36,.36,.05,18),darker(c,.92),0,.55,0));nk(add(B,new THREE.SphereGeometry(.035,8,6),darker(c,.92),.1,.55,.35));break;}
+ case 4:{nk(add(B,cyl(.36,.36,.12,18),0xc0392b,0,.53,0));for(const k of [-1,1])nk(add(B,new THREE.BoxGeometry(.05,.32,.03),0xf4f2ec,k*.05,.8,.335)).rotation.z=k*.45;av.arms.forEach(a=>nk(add(a,cyl(.09,.13,.24,8),c,0,-.22,0,map)));break;}
+ case 7:{const p=new THREE.Mesh(new THREE.PlaneGeometry(.13,.065),new THREE.MeshLambertMaterial({map:tagTex}));p.position.set(.15,.82,.335);p.rotation.y=.42;p.userData.nk=1;B.add(p);av.extra.push(p);break;}
+ case 8:{const d=darker(c,.6);for(const k of [-1,1])nk(add(B,new THREE.BoxGeometry(.05,.3,.03),d,k*.05,.8,.335)).rotation.z=k*.45;nk(add(B,new THREE.BoxGeometry(.035,.2,.02),0xc0392b,.06,.7,.355)).rotation.z=.15;nk(add(B,new THREE.BoxGeometry(.035,.17,.02),0xc0392b,.1,.72,.35)).rotation.z=-.25;break;}
+ case 9:{const cp=new THREE.Mesh(new THREE.CylinderGeometry(.4,.47,.5,20,1,true,Math.PI*.35,Math.PI*1.3),new THREE.MeshLambertMaterial({map:patTex('check',c),side:THREE.DoubleSide}));cp.position.set(0,.72,0);cp.userData.nk=1;B.add(cp);av.extra.push(cp);nk(add(B,new THREE.TorusGeometry(.3,.07,8,20),c,0,.96,-.02)).rotation.x=Math.PI/2;break;}
  }}
-function buildBot(av,add,i,c){const B=av.body;
- const waist=(col,map,h=.16,y=.45,r1=.31,r2=.32)=>add(B,cyl(r1,r2,h,16),col,0,y,0,map);
- const lg=(len,col,map,r1=.095,r2=.09)=>av.legs.forEach(l=>add(l,cyl(r1,r2,len,8),col,0,-len/2,0,map));
+function buildBot(av,add,i,c){const B=av.body,pk=W_PATK[W_BPAT[i]],map=pk?patTex(pk,c):null,col=map?0:c,z=W_BZ[i];
+ const nk=m=>(m.userData.nk=1,m);
+ add(B,cyl(.31,.32,.16,16),col,0,.45,0,map);if(z[1])av.legs.forEach(l=>add(l,cyl(.095,.09,z[2]?.32:.14,8),col,0,-(z[2]?.32:.14)/2,0,map));
  switch(i){
- case 0:waist(c);lg(.32,c);break;
- case 1:waist(c);lg(.14,c);break;
- case 2:waist(c);lg(.32,c);av.legs.forEach((l,j)=>add(l,new THREE.BoxGeometry(.02,.32,.03),0xffffff,(j?1:-1)*.093,-.16,0));break;
- case 3:{const t=patTex('denim',c);waist(0,t);lg(.32,0,t);add(B,cyl(.322,.322,.04,16),0x5a3a22,0,.51,0);break;}
- case 4:waist(c);lg(.32,c);av.legs.forEach((l,j)=>add(l,new THREE.BoxGeometry(.05,.09,.11),darker(c,.8),(j?1:-1)*.1,-.13,0));break;
- case 5:{const t=patTex('flower',c);waist(0,t);lg(.3,0,t,.12,.11);av.legs.forEach(l=>add(l,cyl(.09,.09,.04,8),darker(c,.7),0,-.31,0));break;}
- case 6:waist(c,null,.3,.52,.33,.33);lg(.32,c);add(B,new THREE.BoxGeometry(.3,.2,.02),c,0,.74,.355);for(const k of [-1,1]){add(B,new THREE.BoxGeometry(.05,.34,.03),c,k*.14,.82,.345);add(B,new THREE.SphereGeometry(.018,6,4),0xf5c542,k*.12,.82,.37);}break;
- case 7:add(B,cyl(.3,.4,.2,18),c,0,.42,0);break;
- case 8:add(B,cyl(.3,.46,.44,18),c,0,.31,0);break;
- case 9:waist(c,null,.18,.44);lg(.1,c,null,.1,.1);add(B,cyl(.322,.322,.03,16),0xffffff,0,.53,0);break;
+ case 4:nk(add(B,cyl(.33,.4,.5,18),c,0,.32,0,map));break;
+ case 5:av.legs.forEach(l=>add(l,cyl(.1,.1,.04,8),darker(c,.7),0,-.31,0));break;
+ case 6:nk(add(B,cyl(.35,.37,.3,18),c,0,.47,0,map));nk(add(B,new THREE.BoxGeometry(.04,.3,.02),darker(c,.9),.18,.47,.32));nk(add(B,cyl(.356,.362,.03,18),0x5fb8e6,0,.6,0));break;
+ case 7:nk(add(B,cyl(.32,.4,.26,18),c,0,.42,0));nk(add(B,new THREE.BoxGeometry(.12,.24,.02),darker(c,.88),.16,.42,.36)).rotation.y=.3;break;
+ case 8:nk(add(B,cyl(.34,.43,.42,18),c,0,.36,0,map));break;
+ case 9:add(B,cyl(.322,.322,.03,16),0xffffff,0,.53,0);break;
  }}
-const OUT_LABEL={clothes:'사복',towel:'수건',jjim:'찜질복'};
+const OUT_LABEL={clothes:'내 옷',towel:'수건',jjim:'찜질복'}; // 노곤: 꾸미기가 전부 찜질방 옷이라 「사복」 대신 「내 옷」
 function setOutfit(av,o){av.outfit=o;av.extra.forEach(m=>m.parent&&m.parent.remove(m));av.extra=[];
  const add=(parent,geo,col,x,y,z,map)=>{const m=new THREE.Mesh(geo,map?new THREE.MeshLambertMaterial({map}):lam(col));m.position.set(x,y,z);parent.add(m);av.extra.push(m);return m;};
  if(o==='clothes'){const L=av.look||defLook();buildTop(av,add,L.tp,L.tc);buildBot(av,add,L.bt,L.bc);}

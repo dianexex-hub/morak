@@ -4,16 +4,29 @@
 // 구역: 0 피부(머리·목·손·발) 1 윗몸 2 위팔 3 아래팔 4 골반 5 허벅지 6 정강이. ?v4 면 예전 몸.
 // 대상: 나·다른 손님(온라인)·키오스크 미리보기. 합쳐지는 가상 손님(guests)·걷는 NPC(walkers)는 예전 몸 그대로.
 NX.avs=[];NX.avGeo=null;NX.avBones=null;const NX_BIND=.8,NX_REST=.13; // 팔 내린 각도(rad). 예전 .3은 팔이 몸 밖으로 뜬 느낌
-const NX_SLEEVE=[1,2,0,2,2,1,0,2,2,2],NX_LONGB=[1,0,1,1,1,1,1,0,1,0];  // 상의: 0 민소매 1 반팔 2 긴팔 / 하의: 1 긴 0 짧은
+// 소매·하의 길이·무늬 표는 avatar.js 의 W_SLEEVE·W_BZ·W_TPAT·W_BPAT(찜질방 꾸미기). 무늬는 팔레트 알파에 담아 셰이더가 그림.
 const NX_OK={clothes:1,towel:1,jjim:1,kid:1};
 function nxZones(av){const sk=av.skin.color.getHex(),L=av.look||defLook(),o=av.outfit;
- if(o==='clothes'){const sl=NX_SLEEVE[L.tp]??1,lb=NX_LONGB[L.bt]??1;return [sk,L.tc,sl>=1?L.tc:sk,sl>=2?L.tc:sk,L.bc,L.bc,lb?L.bc:sk,sk];}
+ if(o==='clothes'){const sl=W_SLEEVE[L.tp]??1,z=W_BZ[L.bt]||[1,1,1];return [sk,L.tc,sl>=1?L.tc:sk,sl>=2?L.tc:sk,z[0]?L.bc:sk,z[1]?L.bc:sk,z[2]?L.bc:sk,sk];}
  if(o==='towel')return [sk,sk,sk,sk,0xfbf9f3,0xfbf9f3,sk,sk];
  if(o==='jjim')return [sk,0xf08a4b,0xf08a4b,sk,0xe07a3b,0xe07a3b,sk,sk];
  return [sk,sk,sk,sk,0x3a8ae0,0x3a8ae0,sk,sk];}
+function nxPats(av){const L=av.look||defLook(),z=[0,0,0,0,0,0,0,0];if(av.outfit!=='clothes')return z;const t=W_TPAT[L.tp]||0,b=W_BPAT[L.bt]||0;z[1]=z[2]=z[3]=t;z[4]=z[5]=z[6]=b;return z;}
 function nxPaint(av){if(!av.nx)return;const on=!!NX_OK[av.outfit];
- av.nx.mesh.visible=on;av.nx.old.forEach(m=>m.visible=!on);av.extra.forEach(m=>m.visible=!on);
- if(!on)return;const d=av.nx.pal.image.data;nxZones(av).forEach((c,i)=>{d[i*4]=c>>16&255;d[i*4+1]=c>>8&255;d[i*4+2]=c&255;d[i*4+3]=255;});av.nx.pal.needsUpdate=true;}
+ av.nx.mesh.visible=on;av.nx.old.forEach(m=>m.visible=!on);av.extra.forEach(m=>m.visible=!on||!!m.userData.nk);
+ if(!on)return;const d=av.nx.pal.image.data,pt=nxPats(av);nxZones(av).forEach((c,i)=>{d[i*4]=c>>16&255;d[i*4+1]=c>>8&255;d[i*4+2]=c&255;d[i*4+3]=pt[i]*32;});av.nx.pal.needsUpdate=true;}
+// 무늬(팔레트 알파 = 무늬 번호×32): 1 체크 2 세로줄 3 은박 4 꽃점 5 타월결. 묶는 자세 좌표(vNxP)로 그려서 몸에 붙어 다님.
+function nxPatShader(mat){mat.onBeforeCompile=s=>{
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNxP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNxP=position;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNxP;')
+  .replace('#include <map_fragment>',`vec4 nxT=texture2D(map,vUv);float nxId=floor(nxT.a*255./32.+.5);vec3 nxM=vec3(1.);vec2 q=vec2(vNxP.x+vNxP.z*.7,vNxP.y);
+ if(nxId==1.){float a=step(.55,fract(q.x*7.)),b=step(.55,fract(q.y*7.));nxM=vec3(1.+.22*a-.2*b);}
+ else if(nxId==2.){nxM=vec3(1.+.35*step(.82,fract(q.x*11.)));}
+ else if(nxId==3.){nxM=vec3(.82+.35*abs(sin(q.y*38.+sin(q.x*11.)*2.5)));}
+ else if(nxId==4.){vec2 g=fract(q*vec2(8.,8.))-.5;float f=1.-smoothstep(.12,.18,length(g));nxM=mix(vec3(1.),vec3(1.9,1.7,1.8),f);}
+ else if(nxId==5.){nxM=vec3(.95+.05*sin(q.x*140.)*sin(q.y*140.));}
+ diffuseColor.rgb*=nxT.rgb*nxM;`)
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=nxM;');};}
 function nxUpgrade(av){if(av.nx||!NX.avGeo||guests.some(G=>G.a===av)||walkers.some(w=>w.a===av))return;
  const old=av.body.children.filter(m=>m.isMesh&&m.material===av.skin);av.legs.concat(av.arms).forEach(p=>{if(p.children[0]&&p.children[0].isMesh)old.push(p.children[0]);});
  // 머리 뼈: 얼굴·머리카락·모자·액세서리를 목(높이 1.0) 기준으로 돌 수 있게 옮김
@@ -22,7 +35,7 @@ function nxUpgrade(av){if(av.nx||!NX.avGeo||guests.some(G=>G.a===av)||walkers.so
  const map={body:av.body,head:hb,armL:av.arms[0],armR:av.arms[1],legL:av.legs[0],legR:av.legs[1],shinL:shins[0],shinR:shins[1]};
  const bones=NX.avBones.map(n=>map[n]);
  const pal=new THREE.DataTexture(new Uint8Array(32),8,1,THREE.RGBAFormat);pal.magFilter=pal.minFilter=THREE.NearestFilter;
- const mat=new THREE.MeshLambertMaterial({map:pal,emissiveMap:pal,emissive:0x404040,skinning:true});
+ const mat=new THREE.MeshLambertMaterial({map:pal,emissiveMap:pal,emissive:0x404040,skinning:true});nxPatShader(mat);
  const mesh=new THREE.SkinnedMesh(NX.avGeo,mat);mesh.frustumCulled=false;mesh.userData.dyn=1;av.g.add(mesh);
  // 묶는 자세: 팔을 NX_BIND만큼 벌린 모양으로 만든 몸(avatar.py 의 A 와 같아야 함)
  const keep=bones.map(b=>[b.position.clone(),b.rotation.clone()]);
