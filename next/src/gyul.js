@@ -221,7 +221,7 @@ function drawPeel(){if(!PM)return;const M=PM;PX.clearRect(0,0,PS,PS);
  M.segs.forEach((s,i)=>{if(s.st!=='loose'&&s.st!=='held')return;PX.save();PX.translate(s.x,s.y);PX.rotate(s.rot);drawWedge(-Math.cos(s.am)*PR*.55,-Math.sin(s.am)*PR*.55,s.a0,s.a1,PR*.97,sel===i&&s.st==='loose');PX.restore();});
  if(M.drag&&M.drag.type==='seg'&&M.segs[M.drag.i].st==='held'){PX.fillStyle='rgba(255,255,255,.14)';PX.fillRect(0,0,PS,70);PX.fillStyle='#fff';PX.font='bold 16px sans-serif';PX.textAlign='center';PX.fillText('👄 여기로 가져오면 냠',PS/2,42);}
  M.juice.forEach(j=>{PX.globalAlpha=Math.max(0,1-j.t/.7);PX.fillStyle='#ffb02a';PX.beginPath();PX.arc(j.x,j.y,2.6,0,TAU);PX.fill();});PX.globalAlpha=1;
- M.floats.forEach(f=>{PX.globalAlpha=Math.max(0,1-f.t/1.4);PX.font=`bold ${f.big?26:18}px "Gowun Batang", serif`;PX.textAlign='center';PX.lineWidth=4;PX.strokeStyle='rgba(60,25,0,.7)';PX.strokeText(f.txt,f.x,f.y-f.t*30);PX.fillStyle=f.big?'#ffd95a':'#fff';PX.fillText(f.txt,f.x,f.y-f.t*30);});PX.globalAlpha=1;}
+ M.floats.forEach(f=>{PX.globalAlpha=Math.max(0,1-f.t/1.4);PX.font=`bold ${f.big?26:18}px "HsGlidingSerif", serif`;PX.textAlign='center';PX.lineWidth=4;PX.strokeStyle='rgba(60,25,0,.7)';PX.strokeText(f.txt,f.x,f.y-f.t*30);PX.fillStyle=f.big?'#ffd95a':'#fff';PX.fillText(f.txt,f.x,f.y-f.t*30);});PX.globalAlpha=1;}
 function peelTick(dt){if(!PM)return;const M=PM;
  M.petals.forEach(pt=>{if(pt.st!=='fall')return;pt.ft+=dt;pt.fx+=pt.vx*dt;pt.vy+=420*dt;pt.fy+=pt.vy*dt;pt.fr+=pt.vr*dt;if(pt.ft>1.1)pt.st='off';});
  M.pith.forEach(s=>{if(s.st==='off'&&s.fade>0)s.fade-=dt*2;});

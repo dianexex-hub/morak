@@ -39,7 +39,7 @@ function drinkSVG(k){const d=DR[k],s=SH[d.shape];let h=`<defs><clipPath id="dcli
  if(k==='greentea')h+='<path class="stm" d="M40 80q-8-14 0-26t0-26M60 82q-8-14 0-26t0-26M78 80q-8-14 0-26" stroke="rgba(255,255,255,.8)" stroke-width="3" fill="none"/>';
  const ly=d.shape==='yunomi'?165:150;
  h+=`<rect x="20" y="${ly-26}" width="70" height="${d.label.length*24+10}" rx="6" fill="#fff7ea"/>`;
- d.label.forEach((t,i)=>h+=`<text x="55" y="${ly-4+i*24}" text-anchor="middle" font-family="Gowun Batang,serif" font-weight="700" font-size="${t.length>2?15:18}" fill="#8a3b22">${t}</text>`);
+ d.label.forEach((t,i)=>h+=`<text x="55" y="${ly-4+i*24}" text-anchor="middle" font-family="HsGlidingSerif,serif" font-weight="700" font-size="${t.length>2?15:18}" fill="#8a3b22">${t}</text>`);
  return h;}
 const eggSVG='<ellipse cx="55" cy="130" rx="40" ry="52" fill="#8a5a36"/><ellipse cx="42" cy="108" rx="10" ry="16" fill="rgba(255,255,255,.35)"/><g fill="#5a3a20">'+Array.from({length:14},()=>`<circle cx="${30+Math.random()*50}" cy="${95+Math.random()*75}" r="1.6"/>`).join('')+'</g>';
 const FULL_MSG='배가 불러서 먹을 수 없다.\n탈수기가 나를 돌려도 물이 한바가지는 나오겠다';

@@ -1,4 +1,11 @@
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'Noto Sans KR',sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* 노곤 글꼴 (2026-12-06, 라이선스: docs/LICENSES_FONTS.md) — 본문 SUIT · 장소·말풍선 HS활공명조 · 간판·알림·매점 HS새마을체 · 현판·로고 덕온공주옛체 */
+@font-face{font-family:'SUIT';src:url('assets/font-suit-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'SUIT';src:url('assets/font-suit-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'HsGlidingSerif';src:url('assets/font-hs-hwalgong-serif.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'HsSaemaul';src:url('assets/font-hs-saemaul.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Deogon';src:url('assets/font-deogon-princess.woff2') format('woff2');font-display:swap}
+:root{--f-body:'SUIT','Noto Sans KR',sans-serif;--f-place:'HsGlidingSerif','Noto Sans KR',serif;--f-sign:'HsSaemaul','SUIT','Noto Sans KR',sans-serif;--f-hyunpan:'Deogon','HsGlidingSerif',serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:var(--f-body);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{display:block;width:100vw;height:100vh}
 .ov{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s}
 #soak{background:radial-gradient(ellipse at center,rgba(255,190,140,0) 40%,rgba(255,170,120,.2) 72%,rgba(255,240,228,.55) 100%)}
@@ -7,7 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'N
 #net{position:fixed;top:14px;left:14px;background:rgba(18,20,38,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px;font-size:12px;pointer-events:none}
 #net:empty{display:none}
 #hud{position:fixed;top:16px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6);width:60vw}
-#place{font-family:'Gowun Batang',serif;font-size:23px;font-weight:700;letter-spacing:.04em}
+#place{font-family:var(--f-place);font-size:23px;font-weight:700;letter-spacing:.04em}
 #sub{font-size:13px;opacity:.9;margin-top:3px}
 #bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw;z-index:3}
 .btn{background:rgba(18,20,38,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:10px 16px;font:500 14px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap;transition:background .3s,transform .1s}
@@ -19,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'N
 #top .btn{padding:7px 12px;font-size:12px}
 #joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;display:none}
 #knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.5)}
-.pop{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);font-family:'Gowun Batang',serif;font-size:24px;font-weight:700;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.5);animation:pop 2.8s ease-out forwards;white-space:nowrap;z-index:5}
+.pop{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);font-family:var(--f-sign);font-size:24px;font-weight:700;pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.5);animation:pop 2.8s ease-out forwards;white-space:nowrap;z-index:5}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-90px) scale(1.05)}}
 #drink{position:fixed;left:50%;bottom:-310px;width:110px;margin-left:-55px;pointer-events:none;transform-origin:50% 25%;z-index:5}
 #drink.go{animation:drink 2.6s ease-in-out forwards}
@@ -44,8 +51,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'N
 @keyframes beepT{0%,34%{opacity:0}36%,80%{opacity:1}100%{opacity:0}}
 #menu{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(250,244,232,.97);color:#3a2a20;border-radius:18px;padding:14px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.35);width:min(380px,92vw);max-height:62vh;overflow-y:auto;z-index:6}
 #menu.show{display:block}
-#menu h3{margin:0 0 4px;font-family:'Gowun Batang',serif;font-size:18px;display:flex;justify-content:space-between}
-#menu h3 span{cursor:pointer;opacity:.6;font-family:'Noto Sans KR'}
+#menu h3{margin:0 0 4px;font-family:var(--f-sign);font-size:18px;display:flex;justify-content:space-between}
+#menu h3 span{cursor:pointer;opacity:.6;font-family:var(--f-body)}
 #menu .note{font-size:11px;opacity:.6;margin-bottom:4px}
 #menu .sec{font-size:12px;font-weight:700;opacity:.65;margin:10px 2px 5px}
 #menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -53,8 +60,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'N
 #menu button small{display:block;font-size:11px;opacity:.6;margin-top:2px}
 #help{position:fixed;right:12px;top:150px;width:min(300px,80vw);background:rgba(18,20,38,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.65;display:none;max-height:60vh;overflow-y:auto;z-index:6}
 #help.show{display:block}
-#help b{font-family:'Gowun Batang',serif;font-size:15px}
-#notice{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.96);width:max-content;max-width:min(560px,86vw);background:rgba(20,18,30,.85);border:2px solid rgba(255,214,150,.7);border-radius:18px;padding:18px 24px;text-align:center;font-family:'Gowun Batang',serif;font-size:20px;font-weight:700;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;white-space:pre-line;z-index:7}
+#help b{font-family:var(--f-place);font-size:15px}
+#notice{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.96);width:max-content;max-width:min(560px,86vw);background:rgba(20,18,30,.85);border:2px solid rgba(255,214,150,.7);border-radius:18px;padding:18px 24px;text-align:center;font-family:var(--f-place);font-size:20px;font-weight:700;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;white-space:pre-line;z-index:7}
 #notice.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #notice.juice{background:rgba(255,136,30,.9);border-color:#ffe0b0;font-size:26px}
 #notice.love{background:rgba(190,24,60,.88);border-color:#ffb0c0}
@@ -62,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'N
 #notice.red{background:rgba(150,20,20,.9);border-color:#ff9a9a}
 #ask{position:fixed;left:50%;top:60%;transform:translateX(-50%);background:rgba(250,244,232,.97);color:#3a2a20;border-radius:16px;padding:14px 18px;text-align:center;display:none;z-index:7;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #ask.show{display:block}
-#askQ{font-family:'Gowun Batang',serif;font-weight:700;font-size:18px;margin-bottom:10px}
+#askQ{font-family:var(--f-place);font-weight:700;font-size:18px;margin-bottom:10px}
 #askBtns{display:flex;gap:8px;justify-content:center}
 #askBtns button{border:0;border-radius:999px;padding:10px 16px;font:500 14px 'Noto Sans KR';cursor:pointer;background:#e9dcc6;color:#3a2a20}
 #askBtns button.go{background:#e88046;color:#fff}
@@ -94,14 +101,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:'N
 body.peeling #bar{display:none}
 #intro{position:fixed;inset:0;z-index:10;overflow:hidden}
 .noren{position:absolute;top:0;height:62%;width:50%;background:linear-gradient(#1c2856,#18224a);display:flex;align-items:center;justify-content:center;transition:transform 1.4s cubic-bezier(.6,0,.2,1);box-shadow:inset 0 -14px 0 rgba(0,0,0,.18)}
-.noren span{font-family:'Gowun Batang',serif;font-size:min(22vw,180px);color:#f3efe6}
+.noren span{font-family:var(--f-hyunpan);font-size:min(22vw,180px);color:#f3efe6}
 .noren.l{left:0;border-right:2px solid #0c1230}.noren.r{right:0;border-left:2px solid #0c1230}
 #intro.open .noren.l{transform:translateX(-102%)}#intro.open .noren.r{transform:translateX(102%)}
 #introBg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#5a3a3a,#141834 70%);transition:opacity 1.2s}
 #intro.open #introBg{opacity:0}
 #introBox{position:absolute;left:0;right:0;top:64%;text-align:center;transition:opacity .6s}
 #intro.open #introBox{opacity:0}
-.logo{font-family:'Gowun Batang',serif;font-size:42px;font-weight:700;letter-spacing:.2em}
+.logo{font-family:var(--f-hyunpan);font-size:42px;font-weight:700;letter-spacing:.2em}
 .tag{opacity:.8;margin:4px 0 16px}
 .big{font-size:17px;padding:12px 30px}
 .hint{font-size:12px;opacity:.6;margin-top:14px;line-height:1.6}
@@ -116,7 +123,7 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 .kBrand .grill{width:46px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#9aa0aa 0 3px,transparent 3px 6px)}
 .kScr{flex:1;min-height:0;background:#fff;border-radius:14px;border:7px solid #1b2030;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .kHead{background:#1d2a58;color:#fff;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.kHead b{font:700 15px 'Gowun Batang',serif;letter-spacing:.06em}.kHead small{opacity:.7;font-size:11px;margin-left:6px}
+.kHead b{font:700 15px var(--f-place);letter-spacing:.06em}.kHead small{opacity:.7;font-size:11px;margin-left:6px}
 #kClose{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:999px;padding:5px 12px;font:500 12px 'Noto Sans KR';cursor:pointer}
 #kSteps{display:flex;gap:5px;padding:8px 10px;overflow-x:auto;background:#f1f3f6;border-bottom:1px solid #e3e6ea;scrollbar-width:none}
 #kSteps button{flex:1 0 auto;border:0;border-radius:999px;padding:6px 10px;font:600 12px 'Noto Sans KR';background:#e3e6ea;color:#6a7080;cursor:pointer}
@@ -166,7 +173,7 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 .kPaper{margin-top:0;width:min(250px,80%);background:#fffdf8;color:#333;font:13px/1.7 ui-monospace,Menlo,monospace;padding:16px 18px 14px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.35);clip-path:inset(0 0 100% 0);border-radius:0 0 4px 4px}
 #kRcpt.go .kPaper{animation:kPrint 1.4s steps(14) forwards}
 @keyframes kPrint{to{clip-path:inset(0 0 0 0)}}
-.kPaper b{font:700 16px 'Gowun Batang',serif}.kPaper .dash{border-top:1px dashed #bbb;margin:7px 0}.kPaper .bar{letter-spacing:-1px;font-size:18px}
+.kPaper b{font:700 16px var(--f-place)}.kPaper .dash{border-top:1px dashed #bbb;margin:7px 0}.kPaper .bar{letter-spacing:-1px;font-size:18px}
 #kEnterB{margin-top:12px;width:100%;border:0;border-radius:10px;padding:12px;background:#e88046;color:#fff;font:700 15px 'Noto Sans KR';cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
 #kRcpt.go #kEnterB{animation:kBtn .01s 1.4s forwards}
 @keyframes kBtn{to{opacity:1;pointer-events:auto}}
