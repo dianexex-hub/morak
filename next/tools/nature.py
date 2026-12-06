@@ -13,7 +13,7 @@ random.seed(5)
 # 치수 (게임 s=1 기준, m)
 MAPLE_H = 4.6     # 예전 단풍: 줄기 2.2 + 잎 덩어리 ~4.4
 PINE_H = 8.0      # 예전 뒷산 소나무: 높이 8 원뿔
-LANT_H = 2.0      # 예전 석등: 꼭대기 ~2.0, 불빛 높이 1.5
+LANT_H = 1.3      # 새 석등(눈 구경 석등): 꼭대기 ~1.3, 불빛 높이 LANT_FIRE
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; col = sc.collection
@@ -110,37 +110,101 @@ def build_pine():
     for p in o.data.polygons: p.use_smooth = False
     return o
 
-# ---------- 석등 (팔각, 불창 4개) ----------
+# ---------- 석등 (2026-12-06 새 디자인: 눈 구경 석등 · 다리 셋 · 육각 · 넓은 삿갓 지붕 · 창호지 창) ----------
+LANT_FIRE = .74   # 불빛 높이(게임 nx-load.js NX_LANT_Y와 같게)
+def mat_stone_moss():
+    """위를 보는 면에 이끼가 끼는 돌 (지붕 윗면·받침 위)"""
+    m = bpy.data.materials.new('lantern_stone'); m.use_nodes = True
+    N = m.node_tree.nodes; L = m.node_tree.links; bsdf = N['Principled BSDF']; bsdf.inputs['Roughness'].default_value = .95
+    for k in ('Specular IOR Level', 'Specular'):
+        if k in bsdf.inputs: bsdf.inputs[k].default_value = 0.0
+    tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 10
+    L.new(tc.outputs['Object'], nz.inputs['Vector'])
+    st = N.new('ShaderNodeValToRGB'); st.color_ramp.elements[0].color = (.50, .48, .44, 1); st.color_ramp.elements[1].color = (.80, .77, .71, 1)
+    L.new(nz.outputs['Fac'], st.inputs['Fac'])
+    nz2 = N.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value = 5; nz2.inputs['Detail'].default_value = 6
+    L.new(tc.outputs['Object'], nz2.inputs['Vector'])
+    mo = N.new('ShaderNodeValToRGB'); mo.color_ramp.elements[0].color = (.20, .30, .12, 1); mo.color_ramp.elements[1].color = (.42, .52, .22, 1)
+    L.new(nz2.outputs['Fac'], mo.inputs['Fac'])
+    geo = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs['Vector'])
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .45; mr.inputs['From Max'].default_value = .85
+    L.new(sep.outputs['Z'], mr.inputs['Value'])
+    nz3 = N.new('ShaderNodeTexNoise'); nz3.inputs['Scale'].default_value = 3.5; L.new(tc.outputs['Object'], nz3.inputs['Vector'])
+    mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; L.new(mr.outputs['Result'], mul.inputs[0])
+    mr2 = N.new('ShaderNodeMapRange'); mr2.inputs['From Min'].default_value = .38; mr2.inputs['From Max'].default_value = .58
+    L.new(nz3.outputs['Fac'], mr2.inputs['Value']); L.new(mr2.outputs['Result'], mul.inputs[1])
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(mul.outputs['Value'], mx.inputs['Factor'])
+    L.new(st.outputs['Color'], mx.inputs['A']); L.new(mo.outputs['Color'], mx.inputs['B'])
+    L.new(mx.outputs['Result'], bsdf.inputs['Base Color'])
+    return m
+M_LSTONE = mat_stone_moss()
+
 def build_lantern():
     bm = bmesh.new()
-    def octa(z0, z1, r0, r1, seg=8):
+    def hexa(z0, z1, r0, r1, seg=6):
         g = bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r0, radius2=r1, depth=z1-z0)['verts']
-        bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi/seg, 4, 'Z'), verts=g)
         bmesh.ops.translate(bm, vec=(0, 0, (z0+z1)/2), verts=g); return g
-    octa(0, .16, .42, .40)          # 받침돌
-    octa(.16, .30, .30, .22)        # 아래 연꽃 받침(좁아짐)
-    octa(.30, .95, .12, .11)        # 기둥
-    octa(.95, 1.10, .20, .32)       # 위 받침(넓어짐)
-    octa(1.10, 1.16, .33, .33)
-    # 화사석(불 넣는 칸): 기둥 4개 사이로 불창
-    for k in range(4):
-        a = k*math.pi/2 + math.pi/4
+    # 다리 셋: 위에서 바깥으로 휘어 내려옴 (세 마디)
+    def sweep(pts, r0, r1, seg=8):
+        """곡선을 따라 매끈한 원통 (마디 없이)"""
+        rings = []; n = len(pts)
+        for i, p in enumerate(pts):
+            p = Vector(p); t = (Vector(pts[min(i+1, n-1)]) - Vector(pts[max(i-1, 0)])).normalized()
+            q = Vector((0, 0, 1)).rotation_difference(t); r = r0 + (r1-r0)*i/(n-1)
+            rings.append([bm.verts.new(p + q @ Vector((math.cos(j*2*math.pi/seg)*r, math.sin(j*2*math.pi/seg)*r, 0))) for j in range(seg)])
+        for A, B in zip(rings, rings[1:]):
+            for j in range(seg): bm.faces.new((A[j], A[(j+1) % seg], B[(j+1) % seg], B[j]))
+        bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    # 다리 셋: 위에서 바깥으로 둥글게 휘어 내려옴
+    for k in range(3):
+        a = k*2*math.pi/3 + math.pi/6
+        pts = []
+        for i in range(9):
+            t = i/8; r = .14 + .28*math.sin(t*math.pi/2); z = .47*(1-t)**1.15
+            pts.append((math.cos(a)*r, math.sin(a)*r, z))
+        sweep(pts, .052, .066)
+        g = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=.09, radius2=.075, depth=.04)['verts']   # 발
+        bmesh.ops.translate(bm, vec=(math.cos(a)*.42, math.sin(a)*.42, .02), verts=g)
+    hexa(.44, .53, .30, .33)        # 중대(받침)
+    hexa(.53, .56, .25, .25)
+    # 화대(불 칸): 모서리 기둥 6개 + 위아래 테
+    R = .22
+    for k in range(6):
+        a = k*math.pi/3
         g = bmesh.ops.create_cube(bm, size=1)['verts']
-        bmesh.ops.scale(bm, vec=(.09, .09, .38), verts=g)
-        bmesh.ops.translate(bm, vec=(math.cos(a)*.19, math.sin(a)*.19, 1.35), verts=g)
-    octa(1.54, 1.60, .34, .36)
-    # 옥개석(지붕): 넓게 퍼졌다가 처마 끝이 살짝 들림
-    g = octa(1.60, 1.82, .56, .10)
+        bmesh.ops.scale(bm, vec=(.05, .05, .30), verts=g)
+        bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(a, 4, 'Z'), verts=g)
+        bmesh.ops.translate(bm, vec=(math.cos(a)*R, math.sin(a)*R, .71), verts=g)
+    # 창살(가로 하나·세로 하나씩, 창마다) — 창호지 앞에 얇은 돌살
+    for k in range(6):
+        a = k*math.pi/3 + math.pi/6; rr = R*math.cos(math.pi/6) + .004
+        for (sx, sz, dz) in ((.20, .018, .065), (.20, .018, -.065), (.02, .27, 0.0)):
+            g = bmesh.ops.create_cube(bm, size=1)['verts']
+            bmesh.ops.scale(bm, vec=(.016, sx, sz), verts=g)
+            bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(a, 4, 'Z'), verts=g)
+            bmesh.ops.translate(bm, vec=(math.cos(a)*rr, math.sin(a)*rr, .71+dz), verts=g)
+    hexa(.86, .89, .27, .28)        # 위 테
+    # 삿갓 지붕: 아래는 평평, 처마는 두툼, 위로 완만하게 솟고 귀퉁이가 살짝 들림
+    g = hexa(.89, .935, .58, .62)       # 처마: 얇게
     for v in g:
-        if v.co.z < 1.65: v.co.z += .05
-    octa(1.82, 1.88, .10, .08)
-    g = bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=.09)['verts']   # 보주
-    bmesh.ops.translate(bm, vec=(0, 0, 1.97), verts=g)
-    o = new_obj('lantern', bm); o.data.materials.append(M_STONE)
-    md = o.modifiers.new('bv', 'BEVEL'); md.width = .012; md.segments = 1; md.limit_method = 'ANGLE'
-    # 불창(따로: 게임에서 밤에 켜지는 재질)
-    bm = bmesh.new(); g = bmesh.ops.create_cube(bm, size=1)['verts']
-    bmesh.ops.scale(bm, vec=(.30, .30, .36), verts=g); bmesh.ops.translate(bm, vec=(0, 0, 1.35), verts=g)
+        if math.hypot(v.co.x, v.co.y) > .5: v.co.z += .06   # 귀퉁이 들림
+    g = hexa(.935, 1.12, .62, .13)
+    for v in g:
+        if v.co.z < 1.0: v.co.z += .06
+    hexa(1.13, 1.17, .13, .11)
+    # 보주(양파 모양)
+    g = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=7, radius=.085)['verts']
+    for v in g:
+        if v.co.z > 0: v.co.z *= 1.35 - .0*v.co.z; v.co.x *= 1 - v.co.z*2.2; v.co.y *= 1 - v.co.z*2.2
+    bmesh.ops.translate(bm, vec=(0, 0, 1.24), verts=g)
+    # 오래된 돌처럼 살짝 울퉁불퉁
+    for v in bm.verts:
+        n = noise.noise(v.co*7.0); v.co += Vector((n*.006, noise.noise(v.co*7+Vector((5,1,2)))*.006, 0))
+    o = new_obj('lantern', bm); o.data.materials.append(M_LSTONE)
+    md = o.modifiers.new('bv', 'BEVEL'); md.width = .014; md.segments = 1; md.limit_method = 'ANGLE'
+    # 창호지(따로: 게임에서 밤에 켜지는 재질) — 육각 기둥 안쪽
+    bm = bmesh.new(); hexa(.575, .855, R*.98, R*.98)
+    for f in bm.faces: f.smooth = False
     gl = new_obj('lantern_glow', bm); gl.data.materials.append(M_GLOW)
     return o, gl
 

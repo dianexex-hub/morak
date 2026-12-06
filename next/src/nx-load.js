@@ -96,12 +96,12 @@ nxWater();
 
 // 나무·석등: Blender 모형 nature.glb(nature.py) — 단풍나무·뒷산 소나무·석등을 종류마다 InstancedMesh 하나로(그리기 1번씩).
 // 예전 maple()/lantern()을 바꿔 끼워 자리만 모아 두고(불빛·충돌은 그대로), 모형이 오면 한꺼번에 세움. 실패하면 예전 모양.
-const NXN={maple:[],lant:[]};
+const NXN={maple:[],lant:[]},NX_LANT_Y=.74; // 석등 불빛 높이 = nature.py LANT_FIRE (12-06 눈 구경 석등)
 if(!NX.old){
  const oldMaple=maple,oldLantern=lantern;
  maple=(x,z,s=1)=>{NXN.maple.push([x,z,s]);circles.push({x,z,r:.45,lv:0});};
  lantern=(x,z,light)=>{NXN.lant.push([x,z]);
-  if(light){const pl=new THREE.PointLight(0xffa860,1.5,15,2);pl.position.set(x,1.5,z);scene.add(pl);lanterns.push(pl);}
+  if(light){const pl=new THREE.PointLight(0xffa860,1.5,15,2);pl.position.set(x,NX_LANT_Y,z);scene.add(pl);lanterns.push(pl);}
   circles.push({x,z,r:.5,lv:0});};
  const back=()=>{NXN.maple.forEach(a=>{const n=circles.length;oldMaple(...a);circles.length=n;});
   NXN.lant.forEach(([x,z])=>{const n=circles.length;oldLantern(x,z,0);circles.length=n;});};
@@ -124,8 +124,8 @@ if(!NX.old){
   const LC=[0xffffff,0xffd2c0,0xfff0c8,0xffe0e0,0xfff8e0];
   const mm=inst(geo('maple'),sway,NXN.maple,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*7.1+z*3.3)%6.28,0);dm.scale.setScalar(s);});
   NXN.maple.forEach((a,i)=>mm.setColorAt(i,new THREE.Color(LC[i%LC.length])));
-  inst(geo('lantern'),mat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,Math.PI/8,0);dm.scale.setScalar(1);});
-  inst(geo('lantern_glow'),lampMat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,Math.PI/8,0);dm.scale.setScalar(1);});
+  inst(geo('lantern'),mat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
+  inst(geo('lantern_glow'),lampMat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
   // 뒷산 소나무: 예전 원뿔(가운데가 원점, 높이 8)을 그대로 두고 모양·재질만 바꿈 → 바닥을 -4로
   const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=sway;
   NX.loaded.push('nature.glb');

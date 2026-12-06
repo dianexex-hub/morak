@@ -3,7 +3,7 @@
 // (2) 빛무리: 석등마다 가짜 글로우(더하기 섞기 빌보드 + 바닥·수면에 번지는 빛 원판). 전부 인스턴싱 2번 그리기.
 // 숫자: NXG 맨 위. 주소에 &noglow 를 붙이면 예전 김·빛(비교용).
 let NX_SA=.2;
-const NXG={steamSlow:.62,steamA:.26,steamNightA:.34,warmR:7,warm:[1.0,.62,.3],haloS:3.2,haloA:.8,poolR:3.2,poolA:.42};
+const NXG={steamSlow:.62,steamA:.26,steamNightA:.34,warmR:7,warm:[1.0,.62,.3],haloS:2.6,haloA:.8,poolR:3.2,poolA:.42};
 if(!/noglow/.test(location.search+location.hash)){
  // --- 뭉게 텍스처: 부드러운 원 여러 개를 겹친 김 덩어리 (가장자리가 둥글게 사라짐)
  const puffTex=canvasTex(128,128,g=>{const R=(a,b)=>a+Math.random()*(b-a);
@@ -29,7 +29,7 @@ if(!/noglow/.test(location.search+location.hash)){
  const L=lanterns.filter(l=>l.position.y<10),n=L.length,G={a:0};
  if(n){
   const mk=(bill)=>{const g=new THREE.InstancedBufferGeometry(),b=new THREE.PlaneGeometry(1,1);g.index=b.index;g.setAttribute('position',b.attributes.position);g.setAttribute('uv',b.attributes.uv);
-   const off=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);L.forEach((l,i)=>{off.array[i*3]=l.position.x;off.array[i*3+1]=bill?l.position.y-.15:.06;off.array[i*3+2]=l.position.z;});g.setAttribute('offset',off);g.instanceCount=n;
+   const off=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);L.forEach((l,i)=>{off.array[i*3]=l.position.x;off.array[i*3+1]=bill?l.position.y:.06;off.array[i*3+2]=l.position.z;});g.setAttribute('offset',off);g.instanceCount=n;
    const m=new THREE.ShaderMaterial({uniforms:{map:{value:glowTex},col:{value:new THREE.Color(1,.68,.36)},a:{value:0},s:{value:bill?NXG.haloS:NXG.poolR*2},t:shared.t},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     vertexShader:'attribute vec3 offset;uniform float s;uniform float t;varying vec2 vUv;varying float vF;void main(){vUv=uv;vF=.92+.08*sin(t*2.3+offset.x*1.7)*sin(t*3.1+offset.z);'+
      (bill?'vec4 mv=modelViewMatrix*vec4(offset,1.);mv.xy+=position.xy*s;gl_Position=projectionMatrix*mv;}':'gl_Position=projectionMatrix*modelViewMatrix*vec4(offset+vec3(position.x,0.,-position.y)*s,1.);}'),
