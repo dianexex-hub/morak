@@ -75,11 +75,12 @@ function frame(now){
  if(labD<2.1&&labState===0)labTrigger();else if(labD>3.2&&labState){labState=0;hideAsk();}
  // ---- effects ----
  const sf=.55+.45*(1-dayF);
+ if(window.nxGlowFrame)nxGlowFrame();
  steam.forEach(o=>{o.life+=dt*o.sp;if(o.life>1){o.life=0;if(o.p){const [x,z]=randInPool(o.p);o.x=x;o.z=z;}}const L=o.life;
   if(o.kind===1){o.s.position.set(o.x+o.drift*L,.2+L*1.4,o.z+L*.6);o.s.scale.setScalar(.6+L*1.6);o.s.material.opacity=Math.sin(L*Math.PI)*.3;}
   else if(o.kind===2){o.s.position.set(o.x+o.drift*L*3,1+L*9,o.z+L*3);o.s.scale.setScalar(5+L*10);o.s.material.opacity=Math.sin(L*Math.PI)*.28;}
   else if(o.kind===3){o.s.position.set(o.x+o.drift*L,Y1+.3+L*2.5,o.z);o.s.scale.setScalar(1.4+L*2.4);o.s.material.opacity=Math.sin(L*Math.PI)*.4;o.s.material.color.setScalar(1);return;}
-  else{o.s.position.set(o.x+o.drift*L+Math.sin(TT*.5+o.x)*.2*L,.15+L*2.6,o.z+Math.cos(TT*.4+o.z)*.2*L);o.s.scale.setScalar(1.1+L*2.6);o.s.material.opacity=Math.sin(L*Math.PI)*.2*sf;}
+  else{o.s.position.set(o.x+o.drift*L+Math.sin(TT*.5+o.x)*.2*L,.15+L*2.6,o.z+Math.cos(TT*.4+o.z)*.2*L);o.s.scale.setScalar(1.1+L*2.6);o.s.material.opacity=Math.sin(L*Math.PI)*NX_SA*sf;}
   o.s.material.color.setScalar(.5+.5*shared.lite.value);});sbUpdate();
  for(let k=0;k<14;k++){const i=(Math.random()*BN)|0;const [x,z]=randInPool(tp);bPos[i*3]=x;bPos[i*3+2]=z;}
  for(let i=0;i<BN;i++)bPos[i*3+1]=.07+Math.abs(Math.sin(TT*6+i))*.03;
