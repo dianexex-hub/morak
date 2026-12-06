@@ -1,7 +1,7 @@
 // ===== 노곤: 그림체 시험 (?style=b / #style=c …) =====
-// a 반실사(지금 그대로) · b 손그림 셀(3단 음영 + 외곽선) · c 면 로우폴리(평면 색 + 각진 면) · d 미니어처(장난감 광택 + 틸트시프트)
+// e 힐링 수채(외곽선 없음, 부드러운 음영, 낮은 대비, 따뜻한 빛) · a 반실사(지금 그대로) · b 손그림 셀(3단 음영 + 외곽선) · c 면 로우폴리(평면 색 + 각진 면) · d 미니어처(장난감 광택 + 틸트시프트)
 // 시험용. 주소에 style이 없으면 아무 일도 안 한다.
-const NX_STYLE=((location.search+location.hash).match(/style=([abcd])/)||[])[1]||'a';
+const NX_STYLE=((location.search+location.hash).match(/style=([abcde])/)||[])[1]||'a';
 if(NX_STYLE!=='a'){
  const SEEN=new WeakSet(),AVG=new Map(),HULL_W={b:.045};
  const texAvg=t=>{if(!t||!t.image||!t.image.width)return null;if(AVG.has(t.uuid))return AVG.get(t.uuid);
@@ -13,6 +13,8 @@ if(NX_STYLE!=='a'){
    if(NX_STYLE==='b')s.fragmentShader=s.fragmentShader.replace('reflectedLight.directDiffuse = vLightFront;',
     'float nxL=dot(vLightFront,vec3(.299,.587,.114));float nxQ=nxL<.12?.0:(nxL<.45?.42:.85);reflectedLight.directDiffuse = vLightFront*(nxQ/max(nxL,1e-3));');
    if(NX_STYLE==='b')s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\nvec4 texelColor=mapTexelToLinear(texture2D(map,vUv,1.5));{float l=dot(texelColor.rgb,vec3(.299,.587,.114));texelColor.rgb*=(floor(l*5.+.5)/5.+.04)/(l+.04);}diffuseColor*=texelColor;\n#endif');
+   else if(NX_STYLE==='e'){s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\nvec4 texelColor=mapTexelToLinear(texture2D(map,vUv,2.2));diffuseColor*=texelColor;\n#endif');
+    s.fragmentShader=s.fragmentShader.replace('#include <tonemapping_fragment>','{vec3 c=gl_FragColor.rgb;float g=dot(c,vec3(.299,.587,.114));c=mix(c,vec3(g)*vec3(1.1,1.,.86),.12);gl_FragColor.rgb=c*.9+vec3(.05,.04,.025);}\n#include <tonemapping_fragment>');}
    else s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=diffuseColor.rgb*.8+.14;');
    s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float g=dot(diffuseColor.rgb,vec3(.299,.587,.114));diffuseColor.rgb=max(mix(vec3(g),diffuseColor.rgb,'+k.toFixed(2)+'),0.);}');};
   m.customProgramCacheKey=()=>'nxst'+NX_STYLE+key;m.needsUpdate=true;};
@@ -43,16 +45,20 @@ if(NX_STYLE!=='a'){
   if(isWater(m)){const d=m.uniforms.deep.value,s=m.uniforms.shallow.value;
    if(NX_STYLE==='b'){d.offsetHSL(0,.15,.08);s.offsetHSL(0,.2,.12);}
    if(NX_STYLE==='c'){const c=d.clone().lerp(s,.55);o.material=new THREE.MeshPhongMaterial({color:c,flatShading:true,shininess:0,specular:0,transparent:true,opacity:.92});}
+   if(NX_STYLE==='e'){d.offsetHSL(.01,-.12,.1);s.offsetHSL(.01,-.15,.1);}
    if(NX_STYLE==='d'){d.offsetHSL(0,.25,.15);s.offsetHSL(0,.3,.2);}
    return;}
   if(m.type!=='MeshLambertMaterial'&&m.type!=='MeshPhongMaterial'&&m.type!=='MeshStandardMaterial')return;
   if(NX_STYLE==='b'){if(m.type==='MeshLambertMaterial'&&!m.userData.nxSt){m.userData.nxSt=1;satShader(m,1.3);}
    o.geometry.computeBoundingSphere&&o.geometry.computeBoundingSphere();const r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius:0;
    if(!m.transparent&&r>.12&&r<60&&o.visible)hull(o);}
+  if(NX_STYLE==='e'&&m.type==='MeshLambertMaterial'&&!m.userData.nxSt){m.userData.nxSt=1;satShader(m,.85);}
   if(NX_STYLE==='c')o.material=toPhong(m,{flat:true,shin:0,spec:0,warm:true});
   if(NX_STYLE==='d'){const n=toPhong(m,{flat:false,shin:70,spec:0x3a3a3a,keepMaps:true,pastel:true});if(!n.onBeforeCompile||n.onBeforeCompile===THREE.Material.prototype.onBeforeCompile)satShader(n,1.4);o.material=n;}
  });}
  if(NX_STYLE==='b'){renderer.domElement.style.filter='saturate(1.1) brightness(1.04)';}
+ if(NX_STYLE==='e'){renderer.domElement.style.filter='contrast(.93) saturate(1.02) sepia(.04) brightness(1.03)';
+  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,236,210,0) 55%,rgba(255,214,170,.22) 100%)';renderer.domElement.after(v);}
  if(NX_STYLE==='c'){renderer.domElement.style.filter='saturate(1.15) contrast(1.05)';}
  if(NX_STYLE==='d'){renderer.domElement.style.filter='saturate(1.35) brightness(1.06)';
   const st=document.createElement('style');st.textContent='.nxTS{position:fixed;left:0;right:0;height:38%;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:0}'+
