@@ -1,0 +1,9 @@
+{
+  // 노곤 작업용 Codespace 설정: 켤 때마다 최신본 받기 + 미리보기 서버 자동 실행
+  "name": "모락 · 노곤",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "customizations": { "vscode": { "extensions": ["saoudrizwan.claude-dev"] } },
+  "postStartCommand": "git pull --ff-only || true; (nohup python3 -m http.server 8000 > /tmp/preview.log 2>&1 &)",
+  "forwardPorts": [8000],
+  "portsAttributes": { "8000": { "label": "노곤 미리보기 (/next/)", "onAutoForward": "notify" } }
+}
