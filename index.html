@@ -278,10 +278,11 @@ try{const m=await import('./trystero.mjs');window.__joinRoom=m.joinRoom;}catch(e
 window.dispatchEvent(new Event('net-ready'));
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (function(){
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
-const VERSION='4.2',BUILD_TIME='2026.12.02 19:16';
+const VERSION='4.3',BUILD_TIME='2026.12.08 14:53';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>탈의실에서 시작해요 · 소리를 켜면 더 좋아요';
@@ -847,8 +848,7 @@ const SLEEP=[];{const mc=[0x3a4a7a,0x4a3a6a];[-22.3,-20.4,-18.5,-16.6].forEach((
 const labTex=canvasTex(512,330,(g,w,h)=>{g.fillStyle='#3a2a1c';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#e9cf8a');gr.addColorStop(.5,'#c9a65a');gr.addColorStop(1,'#a8843e');g.fillStyle=gr;g.fillRect(20,20,w-40,h-40);
  g.strokeStyle='#7a5c22';g.lineWidth=6;g.strokeRect(34,34,w-68,h-68);g.fillStyle='#3a2a10';g.textAlign='center';g.font='bold 52px sans-serif';g.fillText('626호',w/2,112);g.font='bold 118px serif';g.fillText('RxN Lab',w/2,248);});
 const LAB={x:-15,z:45.5,w:1.15,h:2.05,sx:-14.2,sz:45.5};
-const labDoor=solid(-15.05,-14.95,UH,UH+LAB.h,LAB.z-LAB.w/2,LAB.z+LAB.w/2,lam(0x4a3a2e),0);boxes.push({x0:-15.2,x1:-14.8,z0:44.9,z1:46.1,lv:1});
-const knobM=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),lam(0xd9b45a));knobM.position.set(-14.9,UH+1.0,LAB.z+.42);scene.add(knobM);
+// 🧪 feature/rxn-lab: 626호 개방 시험 — 잠긴 판문 대신 여닫이문(문 만들기는 makeDoor 정의 뒤, RXN 구역)
 plane(.62,.4,lam(0xffffff,{map:labTex}),-14.93,UH+1.42,LAB.z,Math.PI/2);
 exitSign(-14.83,UH+LAB.h+.3,LAB.z,Math.PI/2);
 const MCH=[];{const cm=lam(0x3a2a24),cs=lam(0x6a4a3a);[30.6,33.2,36,38.4].forEach(z=>{const x=21.8,g=new THREE.Group();g.position.set(x,UH,z);g.rotation.y=-Math.PI/2;scene.add(g);
@@ -896,7 +896,8 @@ function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12)return ['1층 · 모락 식당','라면 끓는 냄새… (주문은 아직 못 해요)'];
  return [`1층 · ${x<0?'남탕':'여탕'}`,'온탕 · 열탕 · 냉탕 · 샤워 · 건식 사우나'];}
 function f2Hud(){const x=pos.x,z=pos.z;
- if(Math.hypot(x-LAB.sx,z-LAB.sz)<2.5)return ['2층 · 626호 앞','RxN Lab · 문이 잠겨 있어요'];
+ if(x<-15&&z>RXN.z0&&z<RXN.z1)return ['2층 · 626호 RxN Lab',"Jang's Favorite LAB 2026 · 사랑넘치는 연구실!"];
+ if(Math.hypot(x-LAB.sx,z-LAB.sz)<2.5)return ['2층 · 626호 앞','RxN Lab · 문이 열려 있어요'];
  if(x<-15&&z<40)return ['2층 · 수면실',lying?'쿨쿨… 💤':'쉿… 매트에 누울 수 있어요'];
  if(x>15&&z<40)return ['2층 · 안마의자 라운지','의자 앞에서 안마를 받아 보세요'];
  if(x>15)return ['2층 · 만화방','빈백에 기대 만화책 한 권'];
@@ -905,6 +906,22 @@ function f2Hud(){const x=pos.x,z=pos.z;
 
 // ================= front double door + generic swing doors =================
 const doors=[];
+// ===== 🧪 626호 RxN Lab (feature/rxn-lab 시험) =====
+// Blender 모형 assets/rxn_lab.glb (tools/rxn_lab.py). 약 15평(7.5×6.6m): 방 안쪽 x -22.65~-15.15, z 40.15~46.75, 천장 2.7m. 문은 북서 구석(포스터 벽 옆). 게임 좌표 그대로 짜서 y만 UH로 올림.
+const RXN={x0:-22.65,x1:-15.15,z0:40.15,z1:46.75,hc:2.7,box:[[-17.5, -16.0, 46.0, 46.75], [-19.0, -17.5, 46.0, 46.75], [-20.5, -19.0, 46.0, 46.75], [-20.2, -19.4, 44.8, 46.0], [-21.9, -20.65, 46.1, 46.7], [-22.65, -21.7, 44.85, 46.15], [-22.65, -22.15, 43.95, 44.8], [-18.85, -17.35, 42.55, 43.32], [-20.35, -18.85, 42.55, 43.32], [-18.85, -17.35, 43.32, 44.1], [-20.35, -18.85, 43.32, 44.1], [-21.5, -20.35, 42.8, 43.95], [-18.67, -16.03, 40.15, 40.65], [-19.2, -18.7, 40.2, 40.75], [-19.55, -18.85, 40.95, 41.65], [-19.78, -19.62, 40.15, 41.6], [-21.4, -19.75, 40.15, 40.9], [-22.65, -21.4, 40.15, 40.71], [-15.71, -15.2, 40.25, 40.9], [-15.65, -15.15, 41.2, 41.7], [-15.65, -15.2, 41.9, 42.7], [-15.61, -15.2, 42.75, 43.15], [-17.35, -15.75, 41.05, 42.35], [-15.65, -15.2, 46.15, 46.65]]};
+(function(){
+ [[BX0,-15,46.75,47.1],[BX0,-22.65,40,46.75]].forEach(([x0,x1,z0,z1])=>{solid(x0,x1,UH,H2,z0,z1,lam(0xd8d0bf),1,1).visible=false;}); // 칸막이·창 벽: 충돌·카메라 막기(모양은 모형에)
+ RXN.box.forEach(b=>boxes.push({x0:b[0],x1:b[1],z0:b[2],z1:b[3],lv:1}));
+ if(!THREE.GLTFLoader)return;
+ new THREE.GLTFLoader().load('assets/rxn_lab.glb',gl=>{
+  gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,map=m.map;
+   if(map)map.encoding=THREE.LinearEncoding;
+   const c=m.color.clone().convertLinearToSRGB();
+   o.material=m.emissive&&m.emissive.r>.5?new THREE.MeshBasicMaterial({color:0xffffff}):new THREE.MeshLambertMaterial({map,color:map?0xffffff:c,side:m.side,emissive:m.name==='ceilT'?0x8a8a86:0,emissiveMap:m.name==='ceilT'?map:null});
+   o.userData.dyn=1;});
+  gl.scene.position.y=UH;scene.add(gl.scene);RXN.g=gl.scene;
+ },undefined,e=>console.warn('RxN Lab 모형 불러오기 실패',e));
+})();
 function makeDoor(o){ // o:{hx,hz,dx,dz,w,h,y,lv,swingX,swingZ,mat,locked}
  const piv=new THREE.Group();piv.position.set(o.hx,o.y,o.hz);const base=Math.atan2(-o.dz,o.dx);piv.rotation.y=base;
  const leaf=new THREE.Mesh(new THREE.BoxGeometry(o.w,o.h,.06),o.mat||lam(0x8a6a4a));leaf.position.set(o.w/2,o.h/2,0);piv.add(leaf);
@@ -2796,7 +2813,8 @@ $('kioskBtn').onclick=()=>{kMode='kiosk';openKiosk(false);};
 // 건물 문: 남탕·여탕 앞문(노천탕으로), 뒷문(실내 목욕탕으로), 2층 수면실
 {const gm=lam(0xc9b48e),wm=lam(0xdfe1e3);
 // v4.1: 탈의실 문 4개(남탕·여탕 앞문·뒷문)는 없앰 — 문틀만 남고 그냥 지나다님
- makeDoor({hx:-15,hz:33.2,dx:0,dz:1,w:1.4,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x3a4a7a)});}
+ makeDoor({hx:-15,hz:33.2,dx:0,dz:1,w:1.4,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x3a4a7a)});
+ makeDoor({hx:-15,hz:44.9,dx:0,dz:1,w:1.2,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x4a3a2e)}); /* 🧪 626호 */}
 // 23층 타워 3동 + 스카이파크 (바깥에서 보이는 모습, 마리나 베이 샌즈 느낌). 옥상에 올라가면 숨겨진다.
 {const facT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#e9ecef';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#3a5068';g.fillRect(0,y+8,w,18);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,y+8,w,3);}g.fillStyle='#d5d9de';for(let x=0;x<w;x+=32)g.fillRect(x,0,3,h);});
  facT.wrapS=facT.wrapT=THREE.RepeatWrapping;facT.repeat.set(.12,.09);const facM=lam(0xffffff,{map:facT});
@@ -2893,6 +2911,7 @@ function frame(now){
  if(curRoom){const r=curRoom,cp=camera.position;cp.x=Math.max(Math.min(r.x0,r.x1)+.3,Math.min(Math.max(r.x0,r.x1)-.3,cp.x));cp.z=Math.max(Math.min(r.z0,r.z1)+.3,Math.min(Math.max(r.z0,r.z1)-.3,cp.z));cp.y=Math.min(cp.y,Y1+RH-.25);}
  else if(level===-1&&!onS)camera.position.y=Math.min(camera.position.y,-.55);
  else if(level===0&&inBldg(pos.x,pos.z)&&!onS)camera.position.y=Math.min(camera.position.y,ceilY(pos.x,pos.z)-.3);
+ else if(level===1&&pos.x<-15&&pos.z>RXN.z0&&pos.z<RXN.z1)camera.position.y=Math.min(camera.position.y,UH+RXN.hc-.25);
  else if(level===1&&!onS)camera.position.y=Math.min(camera.position.y,H2-.3);
  camera.lookAt(tgt);
  sky.position.copy(camera.position);
@@ -2902,7 +2921,7 @@ function frame(now){
  doors.forEach(d=>{let want=0;if(!d.locked)for(const q of people){if(q[2]===d.lv&&Math.hypot(q[0]-d.cx,q[1]-d.cz)<1.9){want=1;break;}}d.open+=(want-d.open)*Math.min(1,dt*(want?5:2.5));d.piv.rotation.y=d.base+d.sgn*d.open*Math.PI*.5;});
  // ---- 626호 ----
  const labD=level===1?Math.hypot(pos.x-LAB.sx,pos.z-LAB.sz):99;
- if(labD<2.1&&labState===0)labTrigger();else if(labD>3.2&&labState){labState=0;hideAsk();}
+ if(false&&labD<2.1&&labState===0)labTrigger(); // 🧪 개방 시험 중엔 잠김 안내 끔else if(labD>3.2&&labState){labState=0;hideAsk();}
  // ---- effects ----
  const sf=.55+.45*(1-dayF);
  steam.forEach(o=>{o.life+=dt*o.sp;if(o.life>1){o.life=0;if(o.p){const [x,z]=randInPool(o.p);o.x=x;o.z=z;}}const L=o.life;
