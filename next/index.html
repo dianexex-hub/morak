@@ -422,6 +422,18 @@ ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-9);scene.add(ground);
 const grassMat=lam(0x1d2a1f);
 const BBX0=-24,BBX1=24,BBZ0=28,BBZ1=52; // basement extents
 [[-700,700,-700,27.7],[-700,700,44,700],[-700,-12,27.7,44],[12,700,27.7,44]].forEach(r=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(r[1]-r[0],r[3]-r[2]),grassMat);m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[1])/2,-.03,(r[2]+r[3])/2);scene.add(m);});
+// ===== 🟩 키오스크 체크인 = 로딩 시간 (2026-12-09) =====
+// 모형·텍스처는 키오스크를 하는 동안 뒤에서 받음. 덜 받았으면 키오스크 단계 탭 위에 초록 진행 막대(다 받으면 숨김).
+// 「입장하기」를 눌렀는데 덜 받았으면 막대가 다 찰 때까지 기다렸다가 들어감.
+const LDB={done:0,total:0};
+THREE.DefaultLoadingManager.onStart=(u,l,t)=>{LDB.done=l;LDB.total=t;ldbDraw();};
+THREE.DefaultLoadingManager.onProgress=(u,l,t)=>{LDB.done=l;LDB.total=t;ldbDraw();};
+THREE.DefaultLoadingManager.onLoad=()=>{LDB.done=LDB.total;ldbDraw();};
+THREE.DefaultLoadingManager.onError=(u)=>{LDB.done++;ldbDraw();};
+{const s=$('kSteps');if(s){const b=document.createElement('div');b.id='kLoad';b.style.cssText='height:6px;border-radius:3px;background:rgba(0,0,0,.12);margin:0 0 6px;overflow:hidden;display:none';
+ b.innerHTML='<div style="height:100%;width:0;background:#3ec46d;transition:width .4s"></div>';s.parentNode.insertBefore(b,s);}}
+function ldbReady(){return LDB.total===0||LDB.done>=LDB.total;}
+function ldbDraw(){const b=$('kLoad');if(!b)return;b.style.display=ldbReady()?'none':'block';b.firstChild.style.width=(LDB.total?100*LDB.done/LDB.total:0)+'%';}
 // ===== 노곤: Blender 모형 =====
 // ?v4 를 붙이면 예전(코드) 모습으로 비교. 불러오기에 실패하면 예전 모습으로 돌아감.
 const NX={old:/[?&]v4\b/.test(location.search)||!THREE.GLTFLoader,loaded:[]};
@@ -1993,6 +2005,9 @@ function verNum(v){const p=String(v).split('.');return (+p[0]||0)+parseFloat('0.
 async function checkUpdate(){try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const VERSION='([0-9.]+)'/);if(m&&verNum(m[1])>verNum(VERSION)){$('updTxt').textContent=`♨️ 새 버전 v${m[1]}이 나왔어요! 새로고침하면 적용돼요`;$('upd').classList.add('show');}}catch(_){}}
 $('updBtn').onclick=()=>location.reload();
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
+// 🟩 덜 받았으면 막대가 다 찰 때까지 기다렸다가 입장 (loadbar.js)
+{const go=$('kEnterB').onclick;$('kEnterB').onclick=()=>{if(ldbReady())return go();const b=$('kEnterB'),t=b.textContent;b.textContent='준비 중…';$('kLoad').style.display='block';
+ const iv=setInterval(()=>{if(ldbReady()){clearInterval(iv);b.textContent=t;go();}},200);};}
 // ================= 🍊 귤탕 v2.1: peel bin, farmer, peeling mini-game =================
 // ---- extra sounds ----
 function ripSnd(v=.12){if(!ok())return;const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=1.5;f.frequency.setValueAtTime(rnd(1500,2500),t);f.frequency.linearRampToValueAtTime(rnd(3000,4500),t+.08);const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*2,.12);}

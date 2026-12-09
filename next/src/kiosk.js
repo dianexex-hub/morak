@@ -79,3 +79,6 @@ function verNum(v){const p=String(v).split('.');return (+p[0]||0)+parseFloat('0.
 async function checkUpdate(){try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const VERSION='([0-9.]+)'/);if(m&&verNum(m[1])>verNum(VERSION)){$('updTxt').textContent=`♨️ 새 버전 v${m[1]}이 나왔어요! 새로고침하면 적용돼요`;$('upd').classList.add('show');}}catch(_){}}
 $('updBtn').onclick=()=>location.reload();
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
+// 🟩 덜 받았으면 막대가 다 찰 때까지 기다렸다가 입장 (loadbar.js)
+{const go=$('kEnterB').onclick;$('kEnterB').onclick=()=>{if(ldbReady())return go();const b=$('kEnterB'),t=b.textContent;b.textContent='준비 중…';$('kLoad').style.display='block';
+ const iv=setInterval(()=>{if(ldbReady()){clearInterval(iv);b.textContent=t;go();}},200);};}
