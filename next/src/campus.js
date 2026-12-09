@@ -94,7 +94,7 @@ cFloor('change',maruMat);cFloor('snack',maruMat);cFloor('bath',cTile);
  for(let k=0;k<4;k++){const x=-43.8+k*1.6;
   const dr=cBox(.12,.22,.12,lam(0xe9ecef),x+.35,cFY+.96,33.2);const no=cBox(.08,.08,.2,lam(0xe9ecef),x+.35,cFY+1.05,33.05);
   cBox(.06,.16,.06,lam(0x9fd8ef),x-.3,cFY+.93,33.35);cBox(.06,.13,.06,lam(0xf29bbd),x-.2,cFY+.92,33.35); // 스킨·로션
-  seat(x,32.3,Math.PI);cBox(.4,.45,.4,lam(0xc0392b),x,cFY+.22,32.3);}
+  seat(x,32.3,0);cBox(.4,.45,.4,lam(0xc0392b),x,cFY+.22,32.3);}
  // 빗 통
  cBox(.16,.18,.16,lam(0x5fb8e6),-38.6,cFY+.94,33.3);for(let k=0;k<4;k++){const c=cBox(.03,.22,.015,cDark,-38.65+k*.035,cFY+1.08,33.3);c.rotation.z=(k-1.5)*.12;}
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.3),signMat('화장대 · 드라이기 · 스킨 · 빗','#2a2d31','#ffe6b8',512,70,30));lab.position.set(-41.3,cFY+2.35,33.66);lab.rotation.y=Math.PI;scene.add(lab);
@@ -158,12 +158,12 @@ INP.forEach(p=>{pools.push(p);const m=new THREE.Mesh(new THREE.PlaneGeometry(p.w
  for(const z of [13.5]){solid(37,43,cFY,cFY+.4,z-1.2,z+1.2,cWoodL,1,0);for(const x of [38,40,42])seat(x,z,-Math.PI/2,cFY+.4);}}
 // ---- 앉기 ----
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='sitBtn';b.textContent='🪑 앉기';$('peelBtn').after(b);
- b.onclick=()=>{if(SIT.on){SIT.on=null;b.textContent='🪑 앉기';return;}const s=campusSeat();if(!s)return;SIT.on=s;pos.x=s.x;pos.z=s.z;faceYaw=s.ry+Math.PI;b.textContent='🧍 일어나기';};
+ b.onclick=()=>{if(SIT.on){SIT.on=null;b.textContent='🪑 앉기';return;}const s=campusSeat();if(!s)return;SIT.on=s;pos.x=s.x;pos.z=s.z;faceYaw=s.ry;b.textContent='🧍 일어나기';};
  const w=document.createElement('button');w.className='btn hi ctx';w.id='wipeBtn';w.textContent='🧺 수건으로 닦기';b.after(w);
- w.onclick=()=>{if(!CAMPUS.wet)return;CAMPUS.wet=0;CAMPUS.wipe=1.2;popText(CAMPUS.towels>0?'뽀송뽀송~ 수건으로 물기를 닦았어요':'수건이 없어서 손으로 털었어요…');};
+ w.onclick=()=>{if(!CAMPUS.wet)return;CAMPUS.wet=0;CAMPUS.wipe=1.2;wipeSnd();popText(CAMPUS.towels>0?'뽀송뽀송~ 수건으로 물기를 닦았어요':'수건이 없어서 손으로 털었어요…');};
  const m=document.createElement('button');m.className='btn hi ctx';m.id='moreBtn';m.textContent='🙏 수건 한 장만 더';w.after(m);
  const NO=['안 돼요~ 한 분당 두 장이에요','진짜 안 돼요…','규정이라서요 ㅠㅠ','…','하… 알았어요. 딱 한 장만이에요. 비밀이에요?'];
- m.onclick=()=>{const k=CAMPUS.beg++;showNotice(NO[Math.min(k,NO.length-1)],2600);if(k>=NO.length-1){CAMPUS.towels=3;m.classList.remove('show');setTimeout(()=>popText('🧺 수건 3장!'),900);}};}
+ m.onclick=()=>{const k=CAMPUS.beg++;begSnd();showNotice(NO[Math.min(k,NO.length-1)],2600);if(k>=NO.length-1){CAMPUS.towels=3;m.classList.remove('show');setTimeout(()=>popText('🧺 수건 3장!'),900);}};}
 CAMPUS.towels=0;CAMPUS.beg=0;CAMPUS.wet=0;CAMPUS.wipe=0;CAMPUS.pileSeen=false;
 function campusSeat(){if(level!==0)return null;let best=null,bd=1.2;for(const s of SEATS){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
 let cPrevZone=null,cPrevPool=null,cGateX=null;
@@ -177,12 +177,31 @@ function campusFrame(dt){
  if(z&&z.k==='change'&&!CAMPUS.pileSeen&&CAMPUS.beg>=4&&Math.hypot(pos.x-CAMPUS.pile.x,pos.z-CAMPUS.pile.z)<4){CAMPUS.pileSeen=true;showNotice('……수건이 산더미처럼 쌓여 있다.',3200);}
  // 수건 게이트: 탈의실 쪽(서) ↔ 탕 쪽(동)으로 지나가면 옷이 바뀜
  if(level===0&&pos.z>GATE.z0&&pos.z<GATE.z1&&Math.abs(pos.x-GATE.x)<1.2){const side=pos.x>GATE.x?1:-1;
-  if(cGateX!==null&&side!==cGateX){if(side>0&&me.outfit!=='towel'){setOutfit(me,'towel');popText('🧺 수건 차림으로 갈아입었어요');}else if(side<0&&me.outfit==='towel'){setOutfit(me,'clothes');popText('👕 내 옷으로 갈아입었어요');}if(typeof updDress==='function')updDress();}
+  if(cGateX!==null&&side!==cGateX){gateSnd();if(side>0&&me.outfit!=='towel'){setOutfit(me,'towel');popText('🧺 수건 차림으로 갈아입었어요');}else if(side<0&&me.outfit==='towel'){setOutfit(me,'clothes');popText('👕 내 옷으로 갈아입었어요');}if(typeof updDress==='function')updDress();}
   cGateX=side;}else if(level!==0||Math.abs(pos.x-GATE.x)>3||pos.z<GATE.z0-2||pos.z>GATE.z1+2)cGateX=null;
  for(const f of GATE.flaps){const near=level===0&&Math.abs(pos.x-GATE.x)<1.4&&Math.abs(pos.z-f.zc)<.5;f.g.rotation.y+=((near?f.s*1.5:0)-f.g.rotation.y)*Math.min(1,dt*8);}
  // 탕에서 나오면 젖음 → 수건으로 닦기
  if(cPrevPool&&!cur){CAMPUS.wet=1;}cPrevPool=cur;
  if(CAMPUS.wipe>0){CAMPUS.wipe-=dt;me.arms[1].rotation.x=-2+Math.sin(CAMPUS.wipe*18)*.5;}
  $('wipeBtn').classList.toggle('show',!!CAMPUS.wet&&!cur);
+ if(z&&z.k==='sauna'&&pos.x<-15){CAMPUS.hissT=(CAMPUS.hissT||0)-dt;if(CAMPUS.hissT<=0){saunaHiss();CAMPUS.hissT=20;}}else CAMPUS.hissT=0;
+ campusNight();
  if(z!==cPrevZone){if(z){const N={link:'유리 복도',change:'탈의실',bath:'실내탕',sauna:pos.x<-15?'건식 사우나':'소금방',snack:'매점 · 쉼터'};popText(`🏯 ${N[z.k]}`);}cPrevZone=z;}
 }
+
+// ===== 날개채 밤·손님 (2026-12-09) =====
+// 밤(nightF)엔 마당 쪽 창호지 칸에 따뜻한 빛, 처마 밑 등 3개씩. 안에는 가상 손님(수건·찜질복)을 앉혀 둠.
+const CNIGHT={paper:new THREE.MeshBasicMaterial({color:0xffd89a,transparent:true,opacity:0,depthWrite:false}),lamps:[]};
+{const lg=new THREE.SphereGeometry(.12,10,8);
+ WING.forEach(w=>{const c=Math.cos(w.rz),s=Math.sin(w.rz),G=(lx,ly)=>[w.cx+lx*c-ly*s,w.cz-(lx*s+ly*c)],ry=w.rz;
+  for(let i=0;i<w.n;i++){if(w.op.includes(i))continue;const [x,z]=G(-w.L/2+w.bx*(i+.5),-w.D/2-.13);
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(w.bx-.5,2.3),CNIGHT.paper);m.position.set(x,CAMPUS.FY+.26+.6+1.15,z);m.rotation.y=ry+Math.PI;m.userData.dyn=1;scene.add(m);}
+  for(const f of [-.33,0,.33]){const [x,z]=G(w.L*f,-w.D/2-.7);const l=new THREE.Mesh(lg,lampMat);l.position.set(x,w.ZT-.35,z);l.visible=false;l.userData.dyn=1;scene.add(l);CNIGHT.lamps.push(l);}});}
+function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.4;if(CNIGHT.on!==on){CNIGHT.on=on;CNIGHT.lamps.forEach(l=>l.visible=on);}}
+// 가상 손님: 실내탕 샤워 2, 사우나 3, 소금방 2, 매점 2, 탈의실 화장대 1
+{const F=CAMPUS.FY,sit=()=>{const G=guests[guests.length-1];G.a.legs.forEach(l=>l.rotation.x=-1.45);G.a.arms.forEach(a=>a.rotation.x=-.4);};
+ guest(-43.1,F,-29.45,0xffd6a5,'towel','towel',-Math.PI/2);sit();guest(-43.1,F,-23.3,0xcdb4db,'towel',null,-Math.PI/2);sit();
+ guest(-30,F,-42.25,0xb7e4c7,'towel','towel',0);sit();guest(-25.8,F,-42.25,0xffd6a5,'towel',null,0);sit();guest(-21.6,F,-42.25,0xcdb4db,'towel','towel',0);sit();
+ guest(-5.6,F+.35,-41.7,0xb7e4c7,'jjim','yang',0,'lie');guest(1.6,F+.35,-41.7,0xffd6a5,'jjim','yang',0);sit();
+ guest(38.25,F,8,0xcdb4db,'jjim',null,Math.PI/2);sit();guest(40.95,F,20,0xb7e4c7,'jjim','yang',-Math.PI/2);sit();
+ guest(-42.2,F,32.3,0xffd6a5,'clothes',null,0);sit();}

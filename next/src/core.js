@@ -62,8 +62,14 @@ const groundTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#45423e';g.fillRect(0,0
   const x=gx*cell+(gy%2?cell/2:0)+jx,y=gy*cell+jy;g.fillStyle=`rgb(${v},${v-3},${v-7})`;g.beginPath();const r=12;
   if(g.roundRect)g.roundRect(x,y,sw,sh,r);else g.rect(x,y,sw,sh);g.fill();
   for(let k=0;k<10;k++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},0,${Math.random()*.035})`;g.beginPath();g.arc(x+Math.random()*sw,y+Math.random()*sh,rnd(2,7),0,7);g.fill();}}},[12,12*73/90]);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,73,45,36),lam(0xffffff,{map:groundTex}));
-ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-8.5);scene.add(ground);
+// 돌바닥: 2026-12-09 한옥 날개채·유리 복도 밑까지 넓힘(100×86m, x -50~50, z -52~34). 본채(x -24~24, z 28~) 자리는 칸을 빼서 지하 계단 구멍을 안 덮음
+const GROUND_W=100,GROUND_D=86;
+const ground=new THREE.Mesh((()=>{const g=new THREE.PlaneGeometry(GROUND_W,GROUND_D,50,43).toNonIndexed(),P=g.attributes.position,U=g.attributes.uv,keep=[];
+ for(let t=0;t<P.count;t+=3){const cx=(P.getX(t)+P.getX(t+1)+P.getX(t+2))/3,cz=-9-(P.getY(t)+P.getY(t+1)+P.getY(t+2))/3;if(!(Math.abs(cx)<24&&cz>28))keep.push(t);}
+ const pos=new Float32Array(keep.length*9),uv=new Float32Array(keep.length*6),nrm=new Float32Array(keep.length*9);
+ keep.forEach((t,k)=>{for(let j=0;j<3;j++){pos.set([P.getX(t+j),P.getY(t+j),P.getZ(t+j)],(k*3+j)*3);uv.set([U.getX(t+j),U.getY(t+j)],(k*3+j)*2);nrm.set([0,0,1],(k*3+j)*3);}});
+ const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(pos,3));o.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.setAttribute('normal',new THREE.BufferAttribute(nrm,3));return o;})(),lam(0xffffff,{map:groundTex}));
+ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-9);scene.add(ground);
 const grassMat=lam(0x1d2a1f);
 const BBX0=-24,BBX1=24,BBZ0=28,BBZ1=52; // basement extents
 [[-700,700,-700,27.7],[-700,700,44,700],[-700,-12,27.7,44],[12,700,27.7,44]].forEach(r=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(r[1]-r[0],r[3]-r[2]),grassMat);m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[1])/2,-.03,(r[2]+r[3])/2);scene.add(m);});

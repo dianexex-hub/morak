@@ -59,3 +59,8 @@ function awkwardSnd(){if(!ok())return;const t=AC.currentTime;const lp=AC.createB
 function crunch(){if(!ok())return;for(let i=0;i<5;i++)S.noise(AC.currentTime+.9+i*.18+rnd(0,.05),.07,.35,'bandpass',rnd(1800,3200),1.5);}
 function giggle(pan,vol){voice([['i',.09],['i',.09],['i',.09],['a',.18]],rnd(420,520),vol,pan,true);}
 
+// ===== 날개채 효과음 (2026-12-09) =====
+function gateSnd(){if(!ok())return;const t=AC.currentTime;S.tone(1850,t,.11,.09,'square');S.noise(t+.12,.07,.35,'bandpass',900,2);}           // 개찰구 「삑」 + 플랩 「척」
+function wipeSnd(){if(!ok())return;const t=AC.currentTime;for(let i=0;i<3;i++)S.noise(t+i*.19,.16,.22,'bandpass',1800+i*300,.8);}     // 수건 「슥슥」
+function begSnd(){if(!ok())return;const t=AC.currentTime;S.tone(660,t,.14,.12,'triangle');S.tone(880,t+.13,.22,.12,'triangle');}      // 「한 장만 더~」
+function saunaHiss(){if(!ok())return;const t=AC.currentTime;S.noise(t,1.5,.28,'highpass',3200,.7);S.noise(t,.5,.15,'bandpass',600,1);} // 돌에 물 붓기 「치이익」
