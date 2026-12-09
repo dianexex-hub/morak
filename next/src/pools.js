@@ -135,7 +135,7 @@ function buildDisplay(D,aspect){
 const BANNER_FILES=['banner1.jpg','banner2.jpg'],DISP_HOLD=9,DISP_FADE=2;
 const bannerMats=BANNER_FILES.map(()=>new THREE.MeshBasicMaterial({map:bannerTmp}));
 const fadeMat=new THREE.MeshBasicMaterial({map:bannerTmp,transparent:true,opacity:0,depthWrite:false});
-BANNER_FILES.forEach((f,i)=>new THREE.TextureLoader().load('./'+f+'?v='+VERSION,tx=>{tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());bannerMats[i].map=tx;bannerMats[i].needsUpdate=true;
+BANNER_FILES.forEach((f,i)=>new THREE.TextureLoader().load('assets/'+f+'?v='+VERSION,tx=>{tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());bannerMats[i].map=tx;bannerMats[i].needsUpdate=true;
  if(i===0){const im=tx.image;if(im&&im.width&&im.height){const a=im.width/im.height;DISPLAYS.forEach(D=>{if(!D.ad&&Math.abs(a-D.asp)>.02)buildDisplay(D,a);});}}},undefined,()=>{}));
 DISPLAYS.forEach(D=>buildDisplay(D,4/3));
 const DISP={t:0};

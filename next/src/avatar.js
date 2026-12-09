@@ -198,7 +198,7 @@ guest(-7.5,Y1+.06,47.2,0xcdb4db,'jjim','yang',0,'lie');guest(7.5,Y1+.06,50.2,0xb
 function mkPath(pts){const segs=[];let L=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,l,s:L});L+=l;}return {segs,L};}
 function pathAt(P,d){d=((d%P.L)+P.L)%P.L;for(const s of P.segs){if(d<=s.s+s.l){const f=(d-s.s)/s.l;return [s.a[0]+(s.b[0]-s.a[0])*f,s.a[1]+(s.b[1]-s.a[1])*f,Math.atan2(s.b[0]-s.a[0],s.b[1]-s.a[1])];}}return [P.segs[0].a[0],P.segs[0].a[1],0];}
 function circPath(cx,cz,r,n=16){const p=[];for(let i=0;i<n;i++)p.push([cx+Math.cos(i/n*6.283)*r,cz+Math.sin(i/n*6.283)*r]);return p;}
-const P1=mkPath([[-11.5,5],[11,5],[11,-19],[-11.5,-19]]),P2=mkPath([[7,13],[19,13],[19,3],[7,3]]),P3=mkPath([[-15.5,20],[-15.5,6],[-22,6],[-22,20]]),PK=mkPath(circPath(1,13.5,4.2)),PK2=mkPath(circPath(-2,-24.5,3.2));
+const P1=mkPath([[-11.5,5],[10.4,5],[10.4,-19],[-11.5,-19]]),P2=mkPath([[7,13],[19,13],[19,3],[7,3]]),P3=mkPath([[-15.5,20],[-15.5,6],[-22,6],[-22,20]]),PK=mkPath(circPath(1,13.5,4.2)),PK2=mkPath(circPath(-2,-24.5,3.2));
 const walkers=[
  {a:buildAvatar(0xd8e2a8,'towel','towel'),P:P1,v:1.1,o:0,kid:false},
  {a:buildAvatar(0xf7c59f,'towel',null),P:P2,v:.9,o:13,kid:false},

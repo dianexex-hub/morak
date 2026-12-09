@@ -57,7 +57,7 @@ function nxWater(){
   // 2026-12-09: 큰 노천탕 하나 → 모든 탕(바깥·실내·옥상). 탕마다 물결(rip)·실내 여부(ind)만 다르고 셰이더는 같음
   const LN=lanterns.map(l=>new THREE.Vector4(l.position.x,l.position.y,l.position.z,0));
   const sunD={value:new THREE.Vector3()},sunC={value:new THREE.Color()},WS=[];
-  scene.traverse(o=>{if(o.isMesh&&o.material.uniforms&&o.material.uniforms.deep&&o.material.uniforms.shape)WS.push(o);});
+  scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.uniforms&&o.material.uniforms.deep&&o.material.uniforms.shape)WS.push(o);});
   const FS=`
 uniform float t,lite,shp,ind;uniform vec3 deep,shallow,skyH,skyT,sunD,sunC;uniform sampler2D nT,cT;uniform vec4 rip[8];uniform vec4 lan[${LN.length}];
 varying vec2 vUv;varying vec3 vW;
