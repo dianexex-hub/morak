@@ -194,7 +194,7 @@ $('exitBtn').onclick=()=>{const tab=lsGet('morak-next-tab',[]).filter(t=>t&&t.t>
  let h=`<div style="text-align:center"><b>♨ 노곤</b><br>퇴장 영수증</div><div class="dash"></div>${now.getUTCFullYear()}.${pad(now.getUTCMonth()+1)}.${pad(now.getUTCDate())} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}<br>손님 ${esc(myNick())} · 사물함 ${myLocker||'-'}번<div class="dash"></div>`;
  const keys=Object.keys(grp);if(!keys.length)h+='<div>팔찌로 태그한 내역이 없어요</div>';keys.forEach(k=>{h+=`<div class="r"><span>${esc(k)} ×${grp[k].n}</span><span>${(grp[k].p*grp[k].n).toLocaleString()}</span></div>`;});
  h+=`<div class="dash"></div><div class="r"><b>합계</b><b>₩${tot.toLocaleString()}</b></div><div class="r"><span>입욕료</span><span>₩0</span></div><div class="r"><b>결제 금액</b><b>₩0</b></div><div style="font-size:11px;color:#c0392b;margin-top:4px">※ 개발자가 아직 돈 받는 법을 몰라요 (2)</div>`;
- const bestT=lsGet('morak-next-ttae',0);h+=`<div class="dash"></div><b>오늘의 기록</b><br>🏓 탁구 ${FUN.pp.w}승 ${FUN.pp.l}패<br>🥚 계란 박치기 ${FUN.eggCracks}번${bestT?`<br>🍜 때 국수 최고 ${bestT}g`:''}`;
+ const bestT=lsGet('morak-next-ttae',0);h+=`<div class="dash"></div><b>오늘의 기록</b><br>🏓 탁구 ${FUN.pp.w}승 ${FUN.pp.l}패${bestT?`<br>🍜 때 국수 최고 ${bestT}g`:''}`;
  h+=badgeHtml();h+='<div class="dash"></div><div style="text-align:center">또 오세요 ♨<br>|||| ||| || |||| | |||</div>';
  $('rcBody').innerHTML=h;$('rcpt2').classList.add('show');printSnd&&printSnd();};
 $('rcX').onclick=()=>$('rcpt2').classList.remove('show');
