@@ -53,7 +53,7 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;campusFrame(dt);ramenFrame(dt);dineFrame(dt);restFrame(dt);animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
+ me.soak=!!cur;campusFrame(dt);ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
  dirV.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
