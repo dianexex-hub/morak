@@ -5,7 +5,7 @@ const roomAt=(x,z)=>level===-1?rooms.find(r=>x>Math.min(r.x0,r.x1)+.2&&x<Math.ma
 const levelY=lv=>lv===-1?Y1:lv===1?UH:lv===2?RY:0;
 function frame(now){
  requestAnimationFrame(frame);
- const dt=Math.min(.05,(now-last)/1000);last=now;TT+=dt;shared.t.value=TT;
+ const dt=Math.max(0,Math.min(.05,(now-last)/1000)); // 첫 프레임은 now<last라 음수가 될 수 있음 → 0으로(음수면 전광판 재질이 비고 물 셰이더가 깨졌음)last=now;TT+=dt;shared.t.value=TT;
  updateSky(hourNow());
  // ---- movement ----
  let moving=false;
@@ -108,7 +108,7 @@ function frame(now){
  if(rB.pl)rB.pl.intensity=1.5+Math.sin(TT*3)*.4;
  // ---- audio ----
  if(AC){const at=AC.currentTime;
-  const inside=!outdoor&&level!==2;const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300:16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
+  const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300:16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
   const dw=me.g.position.distanceTo(wfPos);wfGain.gain.setTargetAtTime(.85*Math.pow(Math.max(0,1-dw/32),2),at,.2);
   const db=Math.hypot(pos.x-BIG.x,pos.z-(-75));bigGain.gain.setTargetAtTime(.75*Math.max(0,Math.min(1,1-(db-25)/90)),at,.3);
   humGain.gain.setTargetAtTime(level===-1?.05:0,at,.5);
@@ -143,6 +143,12 @@ function frame(now){
   else if(level===1){const r=f2Hud();pl=r[0];sb=r[1];}
   else if(in1F){const r=f1Hud();pl=r[0];sb=r[1];}
   else if(level===-1){if(curRoom){pl=curRoom.name.includes('·')?curRoom.name:curRoom.name;sb=curRoom.sub;}else{pl='지하 · 찜질방';sb=lying?'목침 베고 누워 있어요':mat?'매트에 누울 수 있어요':shopNear?'식혜에 맥반석 계란이죠':'방 6개 · 매트 · 매점 · TV';}}
+  else if(level===0&&campusZone(pos.x,pos.z)){const z=campusZone(pos.x,pos.z),g=Math.abs(pos.x-GATE.x)<2.5&&pos.z>GATE.z0-1.5&&pos.z<GATE.z1+1.5;
+   if(z.k==='link'){pl='유리 복도';sb='끝에 한옥 탈의실이 있어요';}
+   else if(z.k==='change'){pl='한옥 · 탈의실';sb=g?(me.outfit==='towel'?'게이트 너머가 탕이에요 · 되돌아가면 내 옷':'게이트를 지나면 수건 차림이 돼요'):CAMPUS.towels===0?'입구 카운터에서 수건을 받아요':`수건 ${CAMPUS.towels}장 · 남쪽 수건 게이트를 지나 탕으로`;}
+   else if(z.k==='bath'){pl='한옥 · 실내탕';sb='열탕 갔다 냉탕, 샤워는 벽 쪽 거울 앞';}
+   else if(z.k==='sauna'){if(pos.x<-15){pl='한옥 · 건식 사우나';sb='뜨끈한 나무 냄새 · 오래 있으면 어질어질';}else{pl='한옥 · 소금방';sb='소금 바닥에 누워 지지는 곳';}}
+   else{pl='한옥 · 매점 · 쉼터';sb=shopNear?'매점이에요 · 목욕 끝엔 우유죠':'목욕 끝엔 바나나우유죠';}}
   else{let near=null,nd=3;pools.forEach(q=>{const e=edgeDist(q,pos.x,pos.z);if(e<nd){nd=e;near=q;}});
    if(inSS){pl='세신 코너';sb=bellNear?'벽에 호출벨이 있어요':'사장님이 안 보이네요…';}
    else sb=shopNear?'💃 울랄라! 스낵바 · 목욕 끝엔 우유죠':near?`앞에 ${near.name}이 있어요 · ${near.temp}`:(pos.z<-22?'담장 너머로 큰 폭포가 보여요':'탕 안으로 걸어 들어가 보세요');}

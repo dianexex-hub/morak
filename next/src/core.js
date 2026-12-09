@@ -1,5 +1,5 @@
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
-const VERSION='5.0',BUILD_TIME='2026.12.09 17:22';
+const VERSION='5.1',BUILD_TIME='2026.12.09 19:50';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>로비에서 시작해요 · 탕은 서쪽 한옥 탈의실을 거쳐 가요';
