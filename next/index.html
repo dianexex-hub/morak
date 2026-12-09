@@ -2978,18 +2978,19 @@ $('eggX').onclick=()=>{$('eggBox').classList.remove('show');EGG.open=false;};
 const SCR={on:false,t:0,taps:0,target:null,noodles:[],self:false};
 function scrubPeer(){let best=null,bd=2.6;NET.peers.forEach(p=>{if(lvOf(p.t.y)!==0)return;const d=Math.hypot(p.px-pos.x,p.pz-pos.z);if(d<bd){bd=d;best=p;}});return best;}
 $('scrubBtn').onclick=()=>{if(SCR.on)return;const p=scrubPeer();SCR.on=true;SCR.t=7;SCR.taps=0;SCR.noodles=[];SCR.target=p;SCR.self=!p;
- $('scrubMsg').textContent=p?`${p.a.look&&p.a.look.n?p.a.look.n:'손님'}님 등을 밀어 드려요 · 7초 동안 박박!`:'혼자서는 손이 안 닿아요… 효자손 셀프 세신! 7초!';$('scrubBox').classList.add('show');scrubDraw();};
-function scrubTap(){if(!SCR.on||SCR.t<=0)return;SCR.taps++;if(ok())S.noise(AC.currentTime,.06,.22,'bandpass',rnd(900,1500),1.2);for(let k=0;k<2;k++)SCR.noodles.push({x:rnd(60,200),y:rnd(50,140),vy:rnd(10,40),l:rnd(8,18),a:rnd(0,3)});me.arms[1].rotation.x=-1.2+Math.random()*.4;}
+ $('scrubMsg').textContent=p?`${p.a.look&&p.a.look.n?p.a.look.n:'손님'}님 등을 밀어 드려요 · 7초 동안 천천히 쓱— 쓱—`:'혼자서는 손이 안 닿아요… 효자손으로 천천히 쓱— (7초)';$('scrubBox').classList.add('show');scrubDraw();};
+function scrubTap(){if(!SCR.on||SCR.t<=0||(SCR.stroke||0)>0)return;SCR.stroke=1.2;SCR.taps+=2.5; // 2026-12-09 노곤: 연타 대신 천천히 쓱— 미는 동작
+if(ok())S.noise(AC.currentTime,.9,.12,'bandpass',rnd(700,1000),1.2);for(let k=0;k<5;k++)SCR.noodles.push({x:rnd(60,200),y:rnd(50,140),vy:rnd(10,40),l:rnd(8,18),a:rnd(0,3)});me.arms[1].rotation.x=-1.2+Math.random()*.4;}
 $('scrubHit').onclick=scrubTap;$('scrubX').onclick=()=>{SCR.on=false;$('scrubBox').classList.remove('show');};
 function scrubDraw(){const c=$('scrubCv'),g=c.getContext('2d');g.clearRect(0,0,260,200);g.fillStyle='#b7c4c6';g.fillRect(0,0,260,200);
  const sk='#'+new THREE.Color(SCR.target?SCR.target.c:myColor).getHexString();g.fillStyle=sk;g.beginPath();g.ellipse(130,120,80,95,0,0,7);g.fill();g.fillStyle='#fbf9f3';g.fillRect(40,165,180,40);
  g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=3;g.beginPath();g.moveTo(130,40);g.lineTo(130,165);g.stroke();
  g.strokeStyle='#8a8478';g.lineWidth=3;g.lineCap='round';SCR.noodles.forEach(n=>{g.beginPath();g.moveTo(n.x,n.y);g.quadraticCurveTo(n.x+n.l*.5,n.y+4,n.x+n.l,n.y+Math.sin(n.a)*3);g.stroke();});
  g.fillStyle='#2a6fd8';const tx=90+Math.sin(performance.now()/60)*50,ty=95+Math.cos(performance.now()/80)*20;g.fillRect(tx-18,ty-12,36,24);
- g.fillStyle='#fff';g.font='bold 16px sans-serif';g.fillText(`${Math.max(0,SCR.t).toFixed(1)}초 · ${SCR.taps}번`,10,22);}
-function scrubFrame(dt){if(!SCR.on)return;SCR.t-=dt;SCR.noodles.forEach(n=>{n.y+=n.vy*dt;n.vy+=40*dt;});scrubDraw();
+ g.fillStyle='#fff';g.font='bold 16px sans-serif';g.fillText(`${Math.max(0,SCR.t).toFixed(1)}초 · 천천히 쓱—`,10,22);}
+function scrubFrame(dt){if(!SCR.on)return;SCR.t-=dt;if(SCR.stroke>0){SCR.stroke-=dt;me.arms[1].rotation.x=-1.6+Math.sin((1.2-SCR.stroke)/1.2*Math.PI)*.7;}SCR.noodles.forEach(n=>{n.y+=n.vy*dt;n.vy+=40*dt;});scrubDraw();
  if(SCR.t<=0){SCR.on=false;$('scrubBox').classList.remove('show');const g=SCR.taps*.36*(SCR.self?.5:1)+rnd(0,1.5);FUN.ttae=Math.max(FUN.ttae,g);const best=lsGet('morak-next-ttae',0);if(g>best)lsSet('morak-next-ttae',+g.toFixed(1));
-  showNotice(`🍜 때 국수 ${g.toFixed(1)}g!${SCR.self?'\n(효자손이라 반만 나왔어요)':''}${g>best?'\n🏅 개인 최고 기록':''}`,3800);
+  showNotice(`🍜 때 국수 ${g.toFixed(1)}g${g>=8?' · 제면왕':''}${SCR.self?'\n(효자손이라 반만 나왔어요)':''}`,3800);
   if(SCR.target){const p=SCR.target;funSend({k:'scrub',x:+p.px.toFixed(2),y:+p.py.toFixed(2),z:+p.pz.toFixed(2),g:+g.toFixed(1)});bubbleAt(p.px,p.py+1.95,p.pz,'시원~하다');}}}
 
 // ---- ♨🧊 냉온탕 챌린지: 온탕 3분 → 냉탕 30초 × 3번 ----
@@ -3000,7 +3001,7 @@ function addBadge(b){const a=badges();if(!a.includes(b)){a.push(b);lsSet('morak-
 function badgeHtml(){const a=badges();return a.length?`<div class="dash"></div>${a.map(b=>`<span style="display:inline-block;border:2px solid #d0302a;color:#d0302a;border-radius:50%;padding:6px 4px;font-weight:800;transform:rotate(-10deg);font-size:10px;margin:2px">🏅${b}</span>`).join('')}`:'';}
 function chalTick(){const el=$('chal'),fr=level===2;
  if(cur&&CHAL.need==='hot'&&isHot(cur)){if(soakT>=180){CHAL.need='cold';popText(fr?'Défi : maintenant 30 s au bain froid ! 🧊':`챌린지 ${CHAL.round+1}/3 · 이제 냉탕 30초! 🧊`);}}
- else if(cur&&CHAL.need==='cold'&&isCold(cur)){if(soakT>=30){CHAL.round++;CHAL.need='hot';if(CHAL.round>=3){CHAL.round=0;addBadge('냉온탕 장인');ahSound(195,.2,0);showNotice('🏅 냉온탕 장인!\n온탕 3분 → 냉탕 30초를 세 번 해냈어요\n키오스크 영수증에 도장이 찍혀요',4500);}else popText(`챌린지 ${CHAL.round}/3 완료 · 다시 온탕 3분 ♨`);}}
+ else if(cur&&CHAL.need==='cold'&&isCold(cur)){if(soakT>=30){CHAL.round++;CHAL.need='hot';if(CHAL.round>=3){CHAL.round=0;ahSound(195,.2,0);showNotice('✨ 몸이 개운해졌다\n온탕↔냉탕 세 번 · 피가 도는 게 느껴진다',4500);CHAL.fresh=TT+60;}else popText(`챌린지 ${CHAL.round}/3 완료 · 다시 온탕 3분 ♨`);}}
  let txt='';if(cur&&isHot(cur)&&CHAL.need==='hot')txt=fr?`♨→🧊 Défi ${CHAL.round+1}/3 · bain chaud ${fmt(Math.max(0,180-soakT))}`:`♨→🧊 냉온탕 챌린지 ${CHAL.round+1}/3 · 온탕 ${fmt(Math.max(0,180-soakT))} 남음`;
  else if(cur&&isCold(cur)&&CHAL.need==='cold')txt=`🧊 냉탕 ${fmt(Math.max(0,30-soakT))} 남음 · 챌린지 ${CHAL.round+1}/3`;
  else if(CHAL.need==='cold'&&!cur)txt=fr?'🧊 Défi : allez au bain froid (en bas)':`🧊 챌린지 ${CHAL.round+1}/3 · 냉탕으로 가요 (30초)`;
