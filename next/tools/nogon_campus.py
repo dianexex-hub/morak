@@ -154,11 +154,11 @@ def t_ridge(a, b): return 0
 
 # ---------- 한옥 한 채 ----------
 # 로컬: 길이 L = x, 깊이 D = y, 정면(마당 쪽) = -y. 바닥 중심이 원점.
-def hanok(name, L, D, loc, rz):
+def hanok(name, L, D, loc, rz, opens=(), PH=.7):   # opens = 문을 비워 둘 정면 칸 번호(게임에서 드나드는 곳)
     root = empty(name, loc, rz)
     nx = max(3, round(L/3.2)); ny = max(2, round(D/3.2))
     bx, by = L/nx, D/ny
-    PH, PAD = .7, 1.0
+    PAD = 1.0
     CH = 3.0 if D < 10 else 3.8
     box(L + 2*PAD, D + 2*PAD, PH*.5, (0, 0, PH*.25), M_STONE, root)          # 장대석 기단 두 단
     box(L + 2*PAD - .35, D + 2*PAD - .35, PH*.5, (0, 0, PH*.75), M_STONE, root)
@@ -176,6 +176,7 @@ def hanok(name, L, D, loc, rz):
     for x in (-L/2, L/2): box(.28, D + .5, .36, (x, 0, ZT - .1), M_WOOD, root)
     WH = CH - .05; zc = Z0 + .26 + WH/2
     for i in range(nx):                                     # 정면: 머름 + 띠살 분합문 네 짝
+        if i in opens: continue
         cx = xs[i] + bx/2; w = bx - .36
         box(w, .12, .6, (cx, -D/2, Z0 + .26 + .3), M_WOOD, root)
         hh = WH - .65; zz = Z0 + .26 + .6 + hh/2
@@ -193,7 +194,7 @@ def hanok(name, L, D, loc, rz):
     for i in range(nx): side(xs[i] + bx/2, D/2, bx, True)
     for j in range(ny):
         side(-L/2, ys[j] + by/2, by, False); side(L/2, ys[j] + by/2, by, False)
-    box(L, PAD - .15, .12, (0, -D/2 - (PAD - .15)/2, Z0 + .46), M_WOODL, root)   # 쪽마루
+    if not opens: box(L, PAD - .15, .12, (0, -D/2 - (PAD - .15)/2, Z0 + .46), M_WOODL, root)   # 쪽마루(게임용은 문으로 드나들어서 뺌)
     roof(root, L, D, ZT + .22)
     return root
 

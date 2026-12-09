@@ -16,6 +16,7 @@ function frame(now){
   const l=Math.hypot(fw,st);if(l>1){fw/=l;st/=l;}
   if(l>.08){
    if(lying)lying=null;
+   if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}
    moving=true;const sp=cur?poolSp():3.4;
    const mx=-Math.sin(camYaw)*fw+Math.cos(camYaw)*st,mz=-Math.cos(camYaw)*fw-Math.sin(camYaw)*st;
    let nx=pos.x+mx*sp*dt,nz=pos.z+mz*sp*dt;
@@ -24,13 +25,13 @@ function frame(now){
    const s2=stairAt(nx,nz);
    if(s2){[nx,nz]=s2.clamp(nx,nz);}
    else{[nx,nz]=collide(nx,nz);
-    if(level===0&&!inBldg(nx,nz)){nx=Math.max(-33.4,Math.min(33.4,nx));nz=Math.max(-33.4,nz);if(Math.abs(nx)>12.2)nz=Math.min(nz,27.5);}}
+    if(level===0&&!inBldg(nx,nz))[nx,nz]=campusClamp(nx,nz);}   // 마당 + 날개채 안(campus.js)
    pos.x=nx;pos.z=nz;
    faceYaw=angLerp(faceYaw,Math.atan2(mx,mz),Math.min(1,dt*10));
   }
  }
  const onS=stairAt(pos.x,pos.z);
- if(onS){pos.y=onS.y(pos.x,pos.z);level=pos.y<onS.mid?onS.lo:onS.hi;}else pos.y=levelY(level);
+ if(onS){pos.y=onS.y(pos.x,pos.z);level=pos.y<onS.mid?onS.lo:onS.hi;}else{pos.y=levelY(level);if(level===0)pos.y+=campusY(pos.x,pos.z);}
  if(SLIDE.ride)slideRide(dt);
  const outdoor=level===0&&!inBldg(pos.x,pos.z)&&!onS;
  const p=((level===0&&!onS&&pos.y<.3)||(level===2&&!ELV.on))?(pools.find(q=>(q.lv||0)===level&&inPool(q,pos.x,pos.z))||null):null;
@@ -52,7 +53,7 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
+ me.soak=!!cur;campusFrame(dt);animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
  dirV.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));

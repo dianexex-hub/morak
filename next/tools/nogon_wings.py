@@ -7,14 +7,15 @@ import os, sys, math, bpy
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nogon_campus.py'), encoding='utf8').read()
 exec(src[:src.index('# ---------- 배치')])
 G = lambda x, z: (x, -z, 0)
-WINGS = [  # 이름, 길이, 깊이, 게임 중심 (x, z), 정면 방향(rz)
-    ('west_big',   34.0, 10.0, (-40.0,  17.0),  math.pi/2),   # z 0~34, 정면 = 동쪽(마당)
-    ('west_small', 34.0,  8.8, (-39.4, -17.0),  math.pi/2),   # z -34~0
-    ('south',      40.0,  8.8, (-15.0, -39.4),  0.0),         # x -35~5, 정면 = 북쪽(마당)
-    ('east',       34.0,  8.8, ( 39.4,  15.0), -math.pi/2),   # z -2~32, 정면 = 서쪽(마당)
+# 게임용: 기단을 낮춤(PH .25 = 게임 안 바닥 높이, campus.js CAMPUS.FY). 열린 칸 = 드나드는 문(campus.js W_OPEN과 같게)
+WINGS = [  # 이름, 길이, 깊이, 게임 중심 (x, z), 정면 방향(rz), 열린 칸
+    ('west_big',   34.0, 10.0, (-40.0,  17.0),  math.pi/2, (2, 9)),   # z 0~34, 정면 = 동쪽(마당). 탈의실: 입구 / 수건 게이트 나가는 문
+    ('west_small', 34.0,  8.8, (-39.4, -17.0),  math.pi/2, (5,)),     # z -34~0. 실내탕
+    ('south',      40.0,  8.8, (-15.0, -39.4),  0.0,       (3, 8)),   # x -35~5, 정면 = 북쪽(마당). 사우나·소금방
+    ('east',       34.0,  8.8, ( 39.4,  15.0), -math.pi/2, (5,)),     # z -2~32, 정면 = 서쪽(마당). 매점·쉼터
 ]
 if __name__ == '__main__' or True:
-    for n, L, D, (x, z), rz in WINGS: hanok(n, L, D, G(x, z), rz)
+    for n, L, D, (x, z), rz, op in WINGS: hanok(n, L, D, G(x, z), rz, op, PH=.25)
     # 절차 텍스처는 glTF로 안 나가므로 색 하나로 납작하게 (게임에서 Lambert로 바뀜)
     for m in bpy.data.materials:
         if not m.node_tree: continue
