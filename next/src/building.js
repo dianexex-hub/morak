@@ -10,7 +10,10 @@ const graniteTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#cdbfa6';g.fillRect(0,
 const graniteM=lam(0xffffff,{map:graniteTex});
 const marbleTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#efece6';g.fillRect(0,0,w,h);g.strokeStyle='rgba(150,140,130,.35)';g.lineWidth=1.5;for(let i=0;i<14;i++){g.beginPath();let x=Math.random()*w,y=0;g.moveTo(x,y);while(y<h){x+=rnd(-30,30);y+=rnd(20,60);g.lineTo(x,y);}g.stroke();}
  g.strokeStyle='rgba(120,110,100,.25)';g.lineWidth=2;for(let k=0;k<=w;k+=128){g.beginPath();g.moveTo(k,0);g.lineTo(k,h);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(w,k);g.stroke();}},[6,6]);
-const lobbyFloorM=lam(0xffffff,{map:marbleTex}),partM=lam(0xdfe1e3),slabM=lam(0xf2efe8),blackTopM=lam(0x1c1c1e),goldM=lam(0xd9b45a,{emissive:0x2a1e00}),carpetM=lam(0x8a1c24);
+// 2026-12-09 로비 리디자인(모던 한옥 스파): 대리석 → 따뜻한 사암 판석, 금색 → 짙은 청동, 레드카펫 → 짙은 삼베 러너, 샹들리에 → 한지 등
+const lobbyStoneTex=canvasTex(1024,1024,(g,w,h)=>{const n=20,s=w/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=Math.random()*14|0;g.fillStyle=`rgb(${226+v},${198+v},${158+v})`;g.fillRect(x*s,y*s,s,s);
+ for(let k=0;k<30;k++){g.fillStyle=`rgba(${Math.random()<.5?150:250},${Math.random()<.5?130:240},110,.12)`;g.fillRect(x*s+Math.random()*s,y*s+Math.random()*s,2,2);}g.strokeStyle='rgba(120,100,80,.35)';g.lineWidth=2;g.strokeRect(x*s,y*s,s,s);}});
+const lobbyFloorM=lam(0xffffff,{map:lobbyStoneTex}),partM=lam(0xdfe1e3),slabM=lam(0xf2efe8),blackTopM=lam(0x1c1c1e),goldM=lam(0x3a2f26),carpetM=lam(0x8a1c24),runnerM=lam(0x4a4038),plasterM=lam(0xeee6d8),oakM=lam(0xb48252);
 const tileT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#9fb3bb';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){const v=205+Math.random()*25|0;g.fillStyle=`rgb(${v-18},${v},${v+8})`;g.fillRect(x+2,y+2,28,28);}},[10,10]);
 const bathFloorM=lam(0xffffff,{map:tileT}),bathWallM=lam(0xc9d6da);
 // 벽 도우미: 문 구멍(gaps)을 뺀 조각으로 세움. lv=충돌 층.
@@ -40,8 +43,8 @@ boxes.push({x0:SX0-.3,x1:12,z0:BBZ0,z1:SZ1-.4,lv:-1});
 solid(11.7,12,Y1,-.3,BZ0,SZ1,inWood,1); // B1 wall east of stairs
 nbSign(6.6,34.6,[2,34.6],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#8a3b22');
 // ---- 1층 칸막이 ----
-wallX(-12,BZ0+T,52,0,H1,graniteM,0,[[42,43.6]],2.5);wallX(12,BZ0+T,52,0,H1,graniteM,0,[[42,43.6]],2.5);
-wallZ(52,-12,12,0,H1,graniteM,0,[[-4.5,-2.5],[2.5,4.5]],2.5);
+wallX(-12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5);wallX(12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5);
+wallZ(52,-12,12,0,H1,plasterM,0,[[-4.5,-2.5],[2.5,4.5]],2.5);
 wallZ(52,BX0+T,-12,0,H1,partM,0,[[-18.8,-17.2]],2.4);wallZ(52,12,BX1-T,0,H1,partM,0,[[17.2,18.8]],2.4); // 뒤쪽: 예전 대욕장 → 온돌 휴게실(서)·찻방(동), 2026-12-09
 wallX(-12,52,BZ1-T,0,H1,partM,0);wallX(12,52,BZ1-T,0,H1,partM,0);
 // ---- 2층 칸막이 (바닥 4 ~ 천장 8) ----
@@ -58,9 +61,9 @@ flat(23.7,23.55,maruMat,0,63.93,.012);
 flat(30,11.85,carpetM,0,45.93,UH+.012);flat(4.5,11.7,carpetM,-12.75,34.15,UH+.012);flat(4.5,11.7,carpetM,12.75,34.15,UH+.012);
 flat(8.7,11.7,lam(0x1f2540),-19.35,34.15,UH+.012);flat(8.7,11.85,lam(0xd8c8a8),19.35,34.15,UH+.012);flat(8.7,11.85,maruMat,19.35,45.93,UH+.012);
 // ---- 입구 양옆 대계단 (레드카펫, 대리석 난간) ----
-const GS={x0:2.5,x1:10.5,z0:28.6,z1:31,n:16};const stairWhite=lam(0xf4f1ea);
-for(const s of [-1,1])for(let i=0;i<GS.n;i++){const a=GS.x0+i*.5,b=a+.5,top=(i+1)*UH/GS.n;const x0=s>0?a:-b,x1=s>0?b:-a;solid(x0,x1,0,top,GS.z0,GS.z1,stairWhite,1);solid(x0,x1,top,top+.01,GS.z0+.45,GS.z1-.45,carpetM);}
-{const post=new THREE.CylinderGeometry(.05,.07,.9,8),pm=lam(0xf4f1ea);
+const GS={x0:2.5,x1:10.5,z0:28.6,z1:31,n:16};const stairWhite=oakM;
+for(const s of [-1,1])for(let i=0;i<GS.n;i++){const a=GS.x0+i*.5,b=a+.5,top=(i+1)*UH/GS.n;const x0=s>0?a:-b,x1=s>0?b:-a;solid(x0,x1,0,top,GS.z0,GS.z1,stairWhite,1);solid(x0,x1,top,top+.01,GS.z0+.45,GS.z1-.45,runnerM);}
+{const post=new THREE.CylinderGeometry(.05,.07,.9,8),pm=goldM;
  for(const s of [-1,1]){for(let i=0;i<=GS.n;i+=2){const x=s*(GS.x0+i*.5),y=i*UH/GS.n;const p=new THREE.Mesh(post,pm);p.position.set(x,y+.45,GS.z1+.05);scene.add(p);}
   const L=Math.hypot(GS.x1-GS.x0,UH),rail=new THREE.Mesh(new THREE.BoxGeometry(L,.08,.12),goldM);rail.position.set(s*(GS.x0+GS.x1)/2,UH/2+.92,GS.z1+.05);rail.rotation.z=s*Math.atan2(UH,GS.x1-GS.x0);scene.add(rail);
   solid(s>0?GS.x0:-GS.x1,s>0?GS.x1:-GS.x0,0,.01,GS.z1,GS.z1+.15,pm,0,0);}}
@@ -70,11 +73,11 @@ for(const s of [-1,1])for(let i=0;i<GS.n;i++){const a=GS.x0+i*.5,b=a+.5,top=(i+1
   const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.32));for(let k=0;k<=n;k++)pts.push([x0+(x1-x0)*k/n,z0+(z1-z0)*k/n]);
   const r=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)+.14,.08,Math.abs(z1-z0)+.14),goldM);r.position.set((x0+x1)/2,UH+1.02,(z0+z1)/2);scene.add(r);});
  const bal=new THREE.InstancedMesh(new THREE.CylinderGeometry(.05,.08,.98,8),stairWhite,pts.length);bal.userData.dyn=1;pts.forEach((p,i)=>{dm.position.set(p[0],UH+.49,p[1]);dm.rotation.set(0,0,0);dm.scale.set(1,1,1);dm.updateMatrix();bal.setMatrixAt(i,dm.matrix);});scene.add(bal);}
-// 샹들리에 2개 (뚫린 천장)
-for(const x of [-4.5,4.5]){const z=34.5,y=6.6;const rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,H2-y,5),goldM);rod.position.set(x,(H2+y)/2,z);scene.add(rod);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.05,6,24),goldM);ring.rotation.x=Math.PI/2;ring.position.set(x,y,z);scene.add(ring);
- for(let k=0;k<8;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),lampMat);b.position.set(x+Math.cos(k*.785)*.75,y+.1,z+Math.sin(k*.785)*.75);scene.add(b);}
- const c=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),lampMat);c.position.set(x,y-.25,z);scene.add(c);}
+// 한지 등 5개 (뚫린 천장, 높이를 조금씩 다르게) · 2026-12-09
+{const paperM=new THREE.MeshBasicMaterial({color:0xffe2b8}),capM=lam(0x3a2a1c);
+ [[-6,33.5,5.6],[-3,36.5,6.2],[0,34,5.3],[3,36.5,6],[6,33.5,5.7]].forEach(([x,z,y])=>{const rod=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,H2-y,4),capM);rod.position.set(x,(H2+y)/2,z);scene.add(rod);
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.1,20),paperM);p.position.set(x,y-.55,z);scene.add(p);
+  for(const dy of [0,-1.1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.05,20),capM);c.position.set(x,y+dy,z);scene.add(c);}});}
 // ---- 정면 (바깥) ----
 const norenTex=canvasTex(512,220,(g,w,h)=>{g.fillStyle='#1d2a58';g.fillRect(0,0,w,h);g.fillStyle='#0c1230';g.fillRect(w/2-3,30,6,h);g.fillStyle='#f3efe6';g.font='bold 120px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('溫',w*.27,h*.55);g.fillText('泉',w*.73,h*.55);});
 plane(3.2,1.15,lam(0xffffff,{map:norenTex,side:THREE.DoubleSide}),0,2.35,BZ0-.06,Math.PI);
@@ -102,7 +105,7 @@ const lockerTex=canvasTex(512,256,(g)=>{g.fillStyle='#c9cdd2';g.fillRect(0,0,512
 function lockerMat(rep){const t=lockerTex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(rep,1);return lam(0xffffff,{map:t});}
 const mirTex=canvasTex(256,128,(g)=>{const gr=g.createLinearGradient(0,0,256,128);gr.addColorStop(0,'#cfdbe4');gr.addColorStop(.5,'#eef4f8');gr.addColorStop(1,'#aebdca');g.fillStyle=gr;g.fillRect(0,0,256,128);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=6;g.beginPath();g.moveTo(40,120);g.lineTo(90,10);g.moveTo(70,120);g.lineTo(110,30);g.stroke();});
 const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:40,mgr:{x:-10.7,z:36.5}};
-solid(-9.85,-9.25,0,1.02,33,40,graniteM,1);solid(-9.95,-9.1,1.02,1.1,32.9,40.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
+solid(-9.85,-9.25,0,1.02,33,40,oakM,1);solid(-9.95,-9.1,1.02,1.1,32.9,40.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
 {const backTex=bLogoTex(1024,320,true);
  plane(7,2.2,lam(0xffffff,{map:backTex}),-11.83,2.55,36.5,Math.PI/2);
  const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,39.7,shelf,1);
@@ -126,7 +129,7 @@ for(const [x,t,bg,ry] of [[-11.84,'← 탈의실 가는 길','#2f9e6e',Math.PI/2
 plane(1.4,.4,signMat('노곤 식당','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 식당','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
 // 신발장 · 소파 · 화분
 const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.4,7.2,0,1.05,31.25,31.75,shoeM,1,0);
-const sofaM=lam(0x6a2a32),sofaLeg=lam(0x2a1e14);
+const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
 function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
  b(w,.42,.85,0,.3,0);b(w,.55,.22,0,.72,-.34);b(.2,.32,.85,-w/2+.1,.6,0);b(.2,.32,.85,w/2-.1,.6,0);circles.push({x,z,r:Math.max(.6,w/2),lv});return g;}
 sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
@@ -263,3 +266,17 @@ const sdoors=[];
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(.9,.18),lam(0xffffff,{map:canvasTex(256,52,(g,w,h)=>{g.fillStyle='#1c1c1e';g.fillRect(0,0,w,h);g.fillStyle='#ffd9a0';g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('자동문 AUTO',w/2,h/2+1);})}));
  lab.position.set(0,1.55,zz-.03);lab.rotation.y=Math.PI;scene.add(lab);}
 
+// ===== 로비 꾸밈 (2026-12-09 리디자인: 모던 한옥 스파) =====
+// 옆벽(x ±12) 안쪽에 오크 살 패널, 뒷벽(z 52) 엘리베이터 양옆 살 가림막, 가운데 물확(돌 물그릇+대나무 물대), 낮은 이끼 화단
+{const n=[],slat=new THREE.BoxGeometry(.06,H1-.2,.09);
+ for(const sx of [-1,1])for(let z=32.2;z<41.6;z+=.28)n.push([sx*(12-T/2-.06),z,Math.PI/2]);
+ for(const [a,b] of [[-11.6,-5],[5,11.6]])for(let x=a;x<b;x+=.28)n.push([x,52-T/2-.06,0]);
+ const im=new THREE.InstancedMesh(slat,oakM,n.length);im.userData.dyn=1;n.forEach(([x,z,r],i)=>{dm.position.set(x,(H1-.2)/2+.1,z);dm.rotation.set(0,r,0);dm.scale.set(1,1,1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});scene.add(im);
+ // 물확
+ const st=lam(0x8a8478),wM=new THREE.MeshBasicMaterial({color:0x6a9aa8});
+ const bs=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.05,.55,24),st);bs.position.set(0,.275,38.2);scene.add(bs);
+ const wt=new THREE.Mesh(new THREE.CircleGeometry(.8,24),wM);wt.rotation.x=-Math.PI/2;wt.position.set(0,.53,38.2);wt.userData.dyn=1;scene.add(wt);
+ const bam=lam(0x8aa04a);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.0,8),bam);sp.rotation.z=2.102;sp.position.set(.92,1.0,38.2);scene.add(sp);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.3,8),bam);pole.position.set(1.35,.65,38.2);scene.add(pole);
+ circles.push({x:0,z:38.2,r:1.05,lv:0});
+}
