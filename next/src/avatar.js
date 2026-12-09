@@ -8,7 +8,7 @@ const EYES=[['웃는 눈','😊'],['동그란 눈','👀'],['반짝 눈','✨'],
 const MOUTHS=[['없음','😶'],['미소','🙂'],['활짝','😄'],['오~','😮'],['고양이 입','😺'],['메롱','😛']];
 const HAIRS=[['민머리','🥚'],['짧은 머리','👦'],['바가지 머리','🍄'],['단발','👧'],['포니테일','🎀'],['똥머리','🍡'],['양갈래','👯'],['뽀글 파마','🐑']];
 // 꾸미기 목록 — 노곤(NEXT)은 모두 찜질방에서 입을 만한 것(2026-12-05). 번호 자리는 예전과 같음(온라인 호환).
-const TOPS=[['찜질복 반팔','🧡',0xf08a4b],['찜질복 긴팔','💚',0x8cc56a],['민소매 찜질복','🩷',0xf29bbd],['목욕 가운','🛁',0xf4f2ec],['유카타','👘',0x34507a],['체크무늬 찜질복','🏁',0x5fb8e6],['은색 사우나 땀복','🥈',0xc8ccd2],['모락 직원 티','♨️',0x2f9e6e],['생활한복 찜질복','🎎',0xd9c7a7],['담요 두르기','🧣',0xc0392b]];
+const TOPS=[['찜질복 반팔','🧡',0xf08a4b],['찜질복 긴팔','💚',0x8cc56a],['민소매 찜질복','🩷',0xf29bbd],['목욕 가운','🛁',0xf4f2ec],['유카타','👘',0x34507a],['체크무늬 찜질복','🏁',0x5fb8e6],['은색 사우나 땀복','🥈',0xc8ccd2],['노곤 직원 티','♨️',0x2f9e6e],['생활한복 찜질복','🎎',0xd9c7a7],['담요 두르기','🧣',0xc0392b]];
 const BOTS=[['찜질복 긴바지','🧡',0xe07a3b],['찜질복 반바지','🩳',0xe07a3b],['체크 잠옷 바지','🛌',0x8a6ad8],['은색 땀복 바지','🥈',0xc8ccd2],['유카타 자락','👘',0x34507a],['몸빼바지','🌸',0x6a4cc2],['허리에 두른 수건','🧺',0xfbf9f3],['사우나 랩스커트','🎀',0xf29bbd],['목욕 가운 자락','🛁',0xf4f2ec],['수영복 트렁크','🏊',0xf08a4b]];
 const HATS=[['없음','🚫',0xfbf9f3],['양머리','🐑',0xfbf9f3],['사우나 펠트 모자','🛖',0xcdb79e],['수건 터번','🧕',0xf5e6c8],['샤워캡','🚿',0x9fd8ef],['세안 머리띠','🎀',0xf29bbd],['접은 수건','🧻',0xfbf9f3],['맥반석 계란 왕관','🥚',0xb07a4a],['헤어롤','🌀',0xf29bbd],['고양이 귀 수건','🐱',0xfbf9f3],['집게핀','🦀',0x8b5a3c]];
 const ACCS=[['없음','🚫',0xfbf9f3],['김 서린 안경','👓',0x2b2b33],['눈에 올린 오이','🥒',0x7cc25a],['목에 두른 수건','🧣',0xfbf9f3],['사물함 열쇠 팔찌','🔑',0xf5c542],['마스크팩','🫧',0xfbf9f3],['이마 얼음주머니','🧊',0x5fb8e6],['목욕 바구니','🧺',0xf29bbd],['식혜 한 잔','🥤',0xe8d9b5],['이태리타올','🧽',0x2f9e6e],['오리 튜브','🦆',0xf5c542]];
@@ -97,7 +97,7 @@ function buildHair(G,i,c){if(!i)return;const m=lam(c,{side:THREE.DoubleSide});
  case 7:{const n=50,geo=new THREE.SphereGeometry(.085,8,6);for(let j=0;j<n;j++){const yy=1-(j/(n-1))*1.2;const r=Math.sqrt(Math.max(0,1-yy*yy)),a=j*2.39996;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>.5&&yy<.5)continue;add(geo,x*.27,1.15+yy*.27,z*.27);}break;}
  }}
 // ----- 찜질방 꾸미기 모양 (예전 몸·새 몸 같이 씀). 머리 중심 1.15·반지름 .27, 몸통 중심 .66 -----
-const tagTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#fffdf5';g.fillRect(0,0,w,h);g.fillStyle='#2f9e6e';g.fillRect(0,0,w,16);g.fillStyle='#2b2b33';g.font='bold 30px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('♨ 모락',w/2,40);});
+const tagTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#fffdf5';g.fillRect(0,0,w,h);g.fillStyle='#2f9e6e';g.fillRect(0,0,w,16);g.fillStyle='#2b2b33';g.font='bold 30px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('♨ 노곤',w/2,40);});
 function buildHat(G,i,c){if(!i)return;
  const add=(geo,col,x,y,z,o)=>{const m=new THREE.Mesh(geo,lam(col,o));m.position.set(x,y,z);G.add(m);return m;};
  const half=r=>new THREE.SphereGeometry(r,18,10,0,Math.PI*2,0,Math.PI/2);

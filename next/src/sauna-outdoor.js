@@ -96,7 +96,7 @@ const tvC=document.createElement('canvas');tvC.width=192;tvC.height=108;const tv
 solid(-1.6,1.6,Y1+1.1,Y1+2.9,BBZ1-T-.12,BBZ1-T,lam(0x111111));
 plane(3,1.7,new THREE.MeshBasicMaterial({map:tvTex}),0,Y1+2.0,BBZ1-T-.13,Math.PI);
 const TVN=['오늘 밤 전국 첫눈 소식','귤탕 오픈! 오렌지 쥬스 주의보','속보: 626호 개발자 아직 출근 전','세신 사장님 행방 묘연','사랑방 실내온도 측정 불가'];
-function drawTV(t){const h=(t*15)%360;tvG.fillStyle=`hsl(${h},40%,40%)`;tvG.fillRect(0,0,192,108);tvG.fillStyle=`hsl(${(h+50)%360},55%,70%)`;tvG.beginPath();tvG.arc(96+Math.sin(t*.7)*45,44+Math.cos(t)*12,20,0,7);tvG.fill();tvG.fillStyle='rgba(0,0,0,.6)';tvG.fillRect(0,80,192,28);tvG.fillStyle='#fff';tvG.font='bold 12px sans-serif';tvG.fillText('모락TV · '+TVN[Math.floor(t/6)%TVN.length],6,99);tvTex.needsUpdate=true;}
+function drawTV(t){const h=(t*15)%360;tvG.fillStyle=`hsl(${h},40%,40%)`;tvG.fillRect(0,0,192,108);tvG.fillStyle=`hsl(${(h+50)%360},55%,70%)`;tvG.beginPath();tvG.arc(96+Math.sin(t*.7)*45,44+Math.cos(t)*12,20,0,7);tvG.fill();tvG.fillStyle='rgba(0,0,0,.6)';tvG.fillRect(0,80,192,28);tvG.fillStyle='#fff';tvG.font='bold 12px sans-serif';tvG.fillText('노곤TV · '+TVN[Math.floor(t/6)%TVN.length],6,99);tvTex.needsUpdate=true;}
 plane(2.6,.6,signMat('찜질방','#3a2a20','#ffd9a0'),9.65,Y1+3.0,43.68,Math.PI);
 plane(2.4,.55,signMat('↑ 1층 로비','#3a2a20','#ffd9a0'),9.65,Y1+2.3,SZ1+.02,0);
 

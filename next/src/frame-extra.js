@@ -50,14 +50,14 @@ $('petBtn').onclick=()=>{const p=petNear();if(!p)return;const q=p.g.position;bub
  else{voice([['a',.07]],rnd(260,300),.14,0);setTimeout(()=>voice([['a',.07]],rnd(270,310),.14,0),220);popText('Baguette remue la queue ! 🐾');}};
 $('wishBtn').onclick=()=>{STAR.wishUntil=0;chimeSnd(.08);popText('🌠 Vœu formulé… c’est un secret !');};
 function roofHud(){const fr=(a,b)=>[a,b];
- if(cur===THERM){if(pos.z<LANES.z1)return fr('Les Thermes · Couloir de nage','Nagez ! · 38℃');if(pos.x>HYDRO.x0&&pos.z>HYDRO.z0)return fr('Les Thermes · Hydromassage','Les jets massent votre dos');if(Math.abs(pos.x)<FALL.x1&&pos.z>TZ1-1.6)return fr('Les Thermes · Cascade','L’eau tombe sur vos épaules');return fr('Les Thermes de Morak · 38℃',`Immergé depuis ${fmt(soakT)} · eau de source chaude`);}
+ if(cur===THERM){if(pos.z<LANES.z1)return fr('Les Thermes · Couloir de nage','Nagez ! · 38℃');if(pos.x>HYDRO.x0&&pos.z>HYDRO.z0)return fr('Les Thermes · Hydromassage','Les jets massent votre dos');if(Math.abs(pos.x)<FALL.x1&&pos.z>TZ1-1.6)return fr('Les Thermes · Cascade','L’eau tombe sur vos épaules');return fr('Les Thermes de Nogon · 38℃',`Immergé depuis ${fmt(soakT)} · eau de source chaude`);}
  if(lying&&lying.roof)return fr('Belvédère des étoiles',nightF>.35?'Regardez le ciel… une étoile filante ?':'Revenez à la nuit tombée pour les étoiles');
  if(Math.hypot(pos.x-EFL[3].H[0],pos.z-EFL[3].H[1])<2.5)return fr('Ascenseur','Toit-terrasse · 23ᵉ étage');
  if(pos.x>SERRE.x0&&pos.x<SERRE.x1&&pos.z>SERRE.z0&&pos.z<SERRE.z1)return fr('La Serre','Tomates du toit · ça sent l’été');
  if(pos.x>DECK.x0-.5&&pos.z<DECK.z1+.5&&pos.z>DECK.z0-.5)return fr('Belvédère des étoiles','Allongez-vous sur un transat');
  const p=petNear();if(p)return fr(p.cat?'Minou le chat':'Baguette le chien',p.cat?(p.nap?'Il fait la sieste… chut':'Il se promène dans le jardin'):'Il fait le tour des Thermes');
- if(pos.z>TZ0-3&&pos.z<TZ1+3&&Math.abs(pos.x)<TX1+3)return fr('Les Thermes de Morak','Entrez dans l’eau · 38℃');
- return fr('Toit-terrasse · Jardin à la française','Musique : valse de Morak · 23ᵉ étage');}
+ if(pos.z>TZ0-3&&pos.z<TZ1+3&&Math.abs(pos.x)<TX1+3)return fr('Les Thermes de Nogon','Entrez dans l’eau · 38℃');
+ return fr('Toit-terrasse · Jardin à la française','Musique : valse de Nogon · 23ᵉ étage');}
 function xHud(){if(ELV.on){const d=ELV.disp,F=ELV.at;if(level===2)return ['Ascenseur',ELV.ph==='ride'?`${ELV.arrow>0?'▲':'▼'} ${d}`:ELV.ph==='choose'?'Choisissez un étage':'Toit-terrasse · 23ᵉ étage'];
   return ['🛗 엘리베이터',ELV.ph==='ride'?`${ELV.arrow>0?'▲ 올라가는 중':'▼ 내려가는 중'} · ${d==='R'?'옥상':d==='B1'?'지하 1층':d+'층'}`:ELV.ph==='choose'?'층을 선택하세요':F.num===-1?'지하 1층':`${F.num}층`];}
  if(PP.on)return ['🏓 탁구',`나 ${PP.score[0]} : ${PP.score[1]} ${PP.mode==='npc'?'아주머니':PP.oppName} · 5점 먼저`];

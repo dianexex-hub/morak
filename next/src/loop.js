@@ -132,7 +132,7 @@ function frame(now){
   const mat=nearMat();$('lieBtn').classList.toggle('show',!!(mat||lying));$('lieBtn').textContent=lying?'🛏 일어나기':'🛏 눕기';
   $('peelBtn').classList.toggle('show',cur===juiceP&&!peelOpen&&mandarins.some(m=>m.active));
   const inSS=outdoor&&pos.x>SS.x0&&pos.z>SS.z0;const bellNear=outdoor&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)<2.3;$('bellBtn').classList.toggle('show',bellNear);
-  let pl='모락 온천',sb='';
+  let pl='노곤',sb='';
   const xh=xHud();if(xh){pl=xh[0];sb=xh[1];}
   else if(cur===juiceP&&!mandarins.some(m=>m.active||m.fly)){pl=`${cur.name} · ${cur.temp}`;sb=FARM.active?'농부 등장!':'귤이 다 떨어졌어요… 곧 농부이 와요';}
   else if(cur){pl=`${cur.name} · ${cur.temp}`;sb=soakT>180?`담근 지 ${fmt(soakT)} · 슬슬 나와서 우유 한 잔 어때요?`:`담근 지 ${fmt(soakT)} · ${cur.desc}`;}

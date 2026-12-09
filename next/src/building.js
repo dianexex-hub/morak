@@ -1,7 +1,7 @@
-// ================= building (v4.0 Sauna Morak: 48×48m, 1층 로비·탈의실·목욕탕·식당 / 2층 갤러리·방들) =================
+// ================= building (v4.0 NOGON: 48×48m, 1층 로비·탈의실·목욕탕·식당 / 2층 갤러리·방들) =================
 // 땅 위 건물: x -24~24, z 28~76. 앞쪽 절반(z 28~52)은 지하 찜질방 바로 위. 엘리베이터는 지하·1층·2층 모두 (0,44).
 // 1층: 로비(x -12~12, z 28~52; 앞쪽 z<40은 2층까지 뚫린 높은 천장), 남탕 탈의실(서쪽), 여탕 탈의실(동쪽),
-//      뒤쪽 z 52~76: 남탕 목욕탕 · 모락 식당 · 여탕 목욕탕.
+//      뒤쪽 z 52~76: 남탕 목욕탕 · 노곤 식당 · 여탕 목욕탕.
 // 2층(바닥 UH=4): 로비 위 갤러리(z 40~44)와 살롱(z 44~52), 서쪽 수면실·626호, 동쪽 안마의자 라운지·만화방. 입구 양옆 대계단으로 올라감.
 const BX0=-24,BX1=24,BZ0=28,BZ1=76,T=.3,H1=3.7,H2=8,UH=4,Y1=-4;
 const extMat=lam(0x5a4332),inWood=lam(0x9a7656);
@@ -74,7 +74,7 @@ for(const x of [-4.5,4.5]){const z=34.5,y=6.6;const rod=new THREE.Mesh(new THREE
 // ---- 정면 (바깥) ----
 const norenTex=canvasTex(512,220,(g,w,h)=>{g.fillStyle='#1d2a58';g.fillRect(0,0,w,h);g.fillStyle='#0c1230';g.fillRect(w/2-3,30,6,h);g.fillStyle='#f3efe6';g.font='bold 120px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('溫',w*.27,h*.55);g.fillText('泉',w*.73,h*.55);});
 plane(3.2,1.15,lam(0xffffff,{map:norenTex,side:THREE.DoubleSide}),0,2.35,BZ0-.06,Math.PI);
-const facadeSign=canvasTex(1024,200,(g,w,h)=>{g.fillStyle='#1c1c1e';g.fillRect(0,0,w,h);g.strokeStyle='#d9b45a';g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#e9cf8a';g.font='bold 92px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SAUNA MORAK',w/2,h*.44);g.font='bold 34px sans-serif';g.fillText('사우나 모락 · 24시',w/2,h*.82);});
+const facadeSign=canvasTex(1024,200,(g,w,h)=>{g.fillStyle='#1c1c1e';g.fillRect(0,0,w,h);g.strokeStyle='#d9b45a';g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#e9cf8a';g.font='bold 92px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('NOGON',w/2,h*.44);g.font='bold 34px sans-serif';g.fillText('노곤탕 · 24시',w/2,h*.82);});
 plane(9,1.75,lam(0xffffff,{map:facadeSign,emissive:0x221a08}),0,5.6,BZ0-.04,Math.PI);
 solid(-4.4,4.4,3.25,3.42,25.6,BZ0,lam(0x2a2d31),1);for(const x of [-4.2,4.2])solid(x-.06,x+.06,0,3.25,25.7,25.82,lam(0x2a2d31));circles.push({x:-4.2,z:25.76,r:.15,lv:0},{x:4.2,z:25.76,r:.15,lv:0});
 for(const [x,t,bg] of [[-18,'男 · 남탕','#1d3a8a'],[18,'女 · 여탕','#b0243a']]){const nt=canvasTex(320,200,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2);});plane(1.7,1.05,lam(0xffffff,{map:nt,side:THREE.DoubleSide}),x,2.4,BZ0-.06,Math.PI);}
@@ -91,7 +91,7 @@ function lockerMat(rep){const t=lockerTex.clone();t.needsUpdate=true;t.wrapS=THR
 const mirTex=canvasTex(256,128,(g)=>{const gr=g.createLinearGradient(0,0,256,128);gr.addColorStop(0,'#cfdbe4');gr.addColorStop(.5,'#eef4f8');gr.addColorStop(1,'#aebdca');g.fillStyle=gr;g.fillRect(0,0,256,128);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=6;g.beginPath();g.moveTo(40,120);g.lineTo(90,10);g.moveTo(70,120);g.lineTo(110,30);g.stroke();});
 const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:40,mgr:{x:-10.7,z:36.5}};
 solid(-9.85,-9.25,0,1.02,33,40,graniteM,1);solid(-9.95,-9.1,1.02,1.1,32.9,40.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
-{const backTex=canvasTex(1024,320,(g,w,h)=>{g.drawImage(marbleTex.image,0,0,w,h);g.fillStyle='#b8902e';g.font='bold 86px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('사우나 모락 24시',w/2,h*.42);g.font='italic bold 46px serif';g.fillText('Sauna Morak',w/2,h*.78);});
+{const backTex=canvasTex(1024,320,(g,w,h)=>{g.drawImage(marbleTex.image,0,0,w,h);g.fillStyle='#b8902e';g.font='bold 86px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('노곤탕 24시',w/2,h*.42);g.font='italic bold 46px serif';g.fillText('NOGON',w/2,h*.78);});
  plane(7,2.2,lam(0xffffff,{map:backTex}),-11.83,2.55,36.5,Math.PI/2);
  const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,39.7,shelf,1);
  const towelR=lam(0x9a2a30),towelG=lam(0x4a4e55);for(let k=0;k<6;k++)for(let r=0;r<2;r++)solid(-11.75,-11.42,.08+r*.66,.55+r*.66,33.5+k*1.03,34.3+k*1.03,(k+r)%2?towelR:towelG);
@@ -106,12 +106,12 @@ solid(-8.95,-7.85,0,.74,31.55,32.65,lam(0x7a5a3a),1,0);
  bx(.62,.08,.46,gr,0,.04,0);bx(.46,1.0,.28,wh,0,.58,0);bx(.47,.05,.29,orM,0,.95,0);
  const head=new THREE.Group();head.position.set(0,1.42,.02);head.rotation.x=-.16;g.add(head);
  bx(.68,.96,.14,wh,0,0,0,head);bx(.69,.06,.15,orM,0,.5,0,head);
- const scrTex=canvasTex(256,352,(c,w,h)=>{const gd=c.createLinearGradient(0,0,0,h);gd.addColorStop(0,'#1d2a58');gd.addColorStop(1,'#2c3f7a');c.fillStyle=gd;c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#f3efe6';c.font='bold 30px serif';c.fillText('♨',w/2,62);c.font='bold 54px serif';c.fillText('모락',w/2,128);c.font='bold 22px sans-serif';c.fillStyle='#ffd9a0';c.fillText('셀프 체크인',w/2,170);c.fillStyle='#e88046';if(c.roundRect){c.beginPath();c.roundRect(38,206,180,54,27);c.fill();}else c.fillRect(38,206,180,54);c.fillStyle='#fff';c.font='bold 22px sans-serif';c.fillText('터치하여 시작',w/2,241);c.fillStyle='rgba(255,255,255,.5)';c.font='13px sans-serif';c.fillText('SELF CHECK-IN · 무인 운영',w/2,310);});
+ const scrTex=canvasTex(256,352,(c,w,h)=>{const gd=c.createLinearGradient(0,0,0,h);gd.addColorStop(0,'#1d2a58');gd.addColorStop(1,'#2c3f7a');c.fillStyle=gd;c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#f3efe6';c.font='bold 30px serif';c.fillText('♨',w/2,62);c.font='bold 54px serif';c.fillText('노곤',w/2,128);c.font='bold 22px sans-serif';c.fillStyle='#ffd9a0';c.fillText('셀프 체크인',w/2,170);c.fillStyle='#e88046';if(c.roundRect){c.beginPath();c.roundRect(38,206,180,54,27);c.fill();}else c.fillRect(38,206,180,54);c.fillStyle='#fff';c.font='bold 22px sans-serif';c.fillText('터치하여 시작',w/2,241);c.fillStyle='rgba(255,255,255,.5)';c.font='13px sans-serif';c.fillText('SELF CHECK-IN · 무인 운영',w/2,310);});
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.56,.77),new THREE.MeshBasicMaterial({map:scrTex}));scr.position.z=.072;head.add(scr);
  bx(.24,.025,.04,gr,0,.84,.15);bx(.12,.08,.05,gr,.13,.74,.15);}
 // 남탕·여탕 입구 표지
 for(const [x,t,bg,ry] of [[-11.84,'← 남탕','#1d3a8a',Math.PI/2],[11.84,'여탕 →','#b0243a',-Math.PI/2]])plane(1.5,.45,signMat(t,bg,'#ffffff',512,154,80),x,2.95,42.8,ry);
-plane(1.4,.4,signMat('모락 식당','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('모락 식당','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
+plane(1.4,.4,signMat('노곤 식당','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 식당','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
 // 신발장 · 소파 · 화분
 const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.4,7.2,0,1.05,31.25,31.75,shoeM,1,0);
 const sofaM=lam(0x6a2a32),sofaLeg=lam(0x2a1e14);
@@ -174,11 +174,11 @@ for(const s of [-1,1]){const nm=s<0?'남탕':'여탕',X=v=>s*v;
  const ht=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),lam(0x3a3a3a));ht.position.set(X(20.2),.25,73.2);scene.add(ht);for(let k=0;k<6;k++){const r=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,0),lam(0x7a6a5a));r.position.set(X(20.2)+rnd(-.15,.15),.56,73.2+rnd(-.15,.15));scene.add(r);}
  plane(1.4,.36,signMat('건식 사우나 · 90℃','#5a3a1e','#ffd9a0',512,132,56),X(21.6),2.3,72.43,Math.PI);
  const bs=plane(1.6,.5,signMat(nm,s<0?'#1d3a8a':'#b0243a','#ffffff',512,160,96),X(18),2.85,53,0);{const k=bs.clone();k.rotation.y+=Math.PI;scene.add(k);}hangRods(X(18),2.85+.25,53,0,1.6,H1);}
-// ---- 1층 가운데 뒤쪽: 모락 식당 ----
+// ---- 1층 가운데 뒤쪽: 노곤 식당 ----
 {const tb=lam(0x6a4426),st=lam(0xc8a46a);for(const x of [-7,0,7])for(const z of [57.5,64]){solid(x-.8,x+.8,.74,.8,z-.55,z+.55,tb);const lg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.74,8),tb);lg.position.set(x,.37,z);scene.add(lg);circles.push({x,z,r:.8,lv:0});
   for(const [dx,dz] of [[-1.2,0],[1.2,0]]){const s2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,.46,10),st);s2.position.set(x+dx,.23,z+dz);scene.add(s2);}}
  solid(-6,6,0,1.05,72.4,73.2,lam(0x7a4a2a),1,0);solid(-6.1,6.1,1.05,1.12,72.3,73.3,blackTopM);
- const mt=canvasTex(900,420,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=6;g.strokeRect(12,12,w-24,h-24);g.fillStyle='#ffd9a0';g.font='bold 58px serif';g.textAlign='center';g.fillText('모락 식당',w/2,84);
+ const mt=canvasTex(900,420,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=6;g.strokeRect(12,12,w-24,h-24);g.fillStyle='#ffd9a0';g.font='bold 58px serif';g.textAlign='center';g.fillText('노곤 식당',w/2,84);
   g.font='bold 34px sans-serif';g.textAlign='left';[['🍜 라면','3,500'],['🍙 김밥','3,000'],['🥚 맥반석 계란','2,000'],['🍚 식혜','2,500'],['🍧 팥빙수 (여름만)','6,000']].forEach(([a,b],i)=>{g.fillStyle='#fff';g.fillText(a,70,160+i*52);g.textAlign='right';g.fillText(b,w-70,160+i*52);g.textAlign='left';});});
  plane(4.2,2.0,lam(0xffffff,{map:mt}),0,2.3,BZ1-T-.01,Math.PI);
  for(const x of [-8,0,8])ceilPanel(x,61,H1-.01,1.4);
@@ -232,11 +232,11 @@ function f1Hud(){const x=pos.x,z=pos.z;
   if(Math.hypot(x,z-42.9)<2.5)return [pl,'엘리베이터 · 지하 1층부터 옥상까지'];
   if(x>6.5&&z>31&&z<42)return [pl,'계단으로 내려가면 찜질방이에요'];
   if(Math.abs(x)<3&&z<30)return [pl,'정문 · 나가면 노천탕이에요'];
-  return [pl,'Sauna Morak · 양옆 대계단으로 2층, 안쪽은 엘리베이터'];}
+  return [pl,'NOGON · 양옆 대계단으로 2층, 안쪽은 엘리베이터'];}
  if(z<52){const nm=x<0?'남탕':'여탕';if(lockerNearFn())return [`1층 · ${nm} 탈의실`,`사물함 · 지금은 ${OUT_LABEL[me.outfit]} 차림`];
   if(MENUB.some(m=>Math.hypot(x-m.x,z-m.z)<3))return [`1층 · ${nm} 탈의실`,'세신 맛사지 가격표 · 세신대는 야외 오른쪽 구석'];
   return [`1층 · ${nm} 탈의실`,'앞문으로 나가면 노천탕 · 뒷문은 실내 목욕탕'];}
- if(Math.abs(x)<12)return ['1층 · 모락 식당','라면 끓는 냄새… (주문은 아직 못 해요)'];
+ if(Math.abs(x)<12)return ['1층 · 노곤 식당','라면 끓는 냄새… (주문은 아직 못 해요)'];
  return [`1층 · ${x<0?'남탕':'여탕'}`,'온탕 · 열탕 · 냉탕 · 샤워 · 건식 사우나'];}
 function f2Hud(){const x=pos.x,z=pos.z;
  if(Math.hypot(x-LAB.sx,z-LAB.sz)<2.5)return ['2층 · 626호 앞','RxN Lab · 문이 잠겨 있어요'];

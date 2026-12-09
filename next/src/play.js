@@ -165,14 +165,14 @@ function tvHash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 
 const FORTUNE=['귤을 세 개 까면 좋은 일이 생겨요','오늘은 냉탕에서 30초 버티면 대길','사랑방은 5분만… 운이 녹아요','바나나우유가 행운의 음료예요','세신 사장님을 만날 수도 있어요','계란을 깨면 걱정도 깨져요','탁구 아주머니를 이기는 날','슬라이드 타면 근심이 쑥 내려가요'];
 function drawTVch(t){const ch=TVCH.ch,g=tvG,W=192,H=108;
  if(ch===0)drawTV(t);
- else if(ch===1){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3a7bd5');gr.addColorStop(1,'#a8d8ff');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='bold 13px sans-serif';g.fillText('모락 날씨',8,18);
+ else if(ch===1){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3a7bd5');gr.addColorStop(1,'#a8d8ff');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='bold 13px sans-serif';g.fillText('노곤 날씨',8,18);
   const hh=kstHour(),night=hh<6||hh>18.5;g.fillStyle=night?'#f6f0c0':'#ffd23a';g.beginPath();g.arc(40,55,16,0,7);g.fill();if(night){g.fillStyle='#3a7bd5';g.beginPath();g.arc(48,50,14,0,7);g.fill();}
   if(snowOn){g.fillStyle='#fff';for(let i=0;i<14;i++){const x=(i*37+t*20)%W,y=(i*23+t*30)%H;g.fillRect(x,y,2,2);}}
   g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText('노천탕 40℃ · 냉탕 16℃',80,50);g.fillText(`바깥 ${night?'-4':'2'}℃ · ${snowOn?'눈':'맑음'}`,80,68);g.fillText('옥상 Thermes 38℃',80,86);}
  else if(ch===2){g.fillStyle='#3a1f5a';g.fillRect(0,0,W,H);g.fillStyle='#f6d36b';g.font='bold 13px sans-serif';g.fillText('✨ 오늘의 목욕 운세',8,18);
   const f=FORTUNE[tvHash(myNick()+tvDay())%FORTUNE.length];g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText(`${myNick()}님`,8,40);g.fillText(f.slice(0,16),8,60);g.fillText(f.slice(16),8,76);
   g.fillStyle='#c9a8ff';g.fillText(`행운의 탕: ${['노천탕','귤탕','쑥탕','냉탕','Thermes'][tvHash(myNick()+'t'+tvDay())%5]}`,8,98);}
- else if(ch===3){g.fillStyle='#d8302a';g.fillRect(0,0,W,H);g.fillStyle='#ffe23a';g.fillRect(0,0,W,22);g.fillStyle='#d8302a';g.font='bold 13px sans-serif';g.fillText('모락 홈쇼핑 · 마감 임박!',8,16);
+ else if(ch===3){g.fillStyle='#d8302a';g.fillRect(0,0,W,H);g.fillStyle='#ffe23a';g.fillRect(0,0,W,22);g.fillStyle='#d8302a';g.font='bold 13px sans-serif';g.fillText('노곤 홈쇼핑 · 마감 임박!',8,16);
   g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText('이태리타올 100장 세트',8,42);g.font='bold 18px sans-serif';g.fillText('₩19,900',8,66);
   g.fillStyle=Math.sin(t*8)>0?'#ffe23a':'#fff';g.font='bold 12px sans-serif';g.fillText(`주문 폭주! ${(1234+Math.floor(t*7)%9000).toLocaleString()}건`,8,88);g.fillStyle='#ffd0d0';g.font='10px sans-serif';g.fillText('(전화는 안 받아요)',8,102);
   g.fillStyle='#2a6fd8';for(let k=0;k<5;k++)g.fillRect(118+k*10,40+Math.sin(t*3+k)*4,8,40);}
@@ -190,7 +190,7 @@ const EXIT={x:0,z:29.6};
 function priceOf(p){const m=String(p).match(/[\d,]+(?!.*\d)/);return m?parseInt(m[0].replace(/,/g,''))||0:0;}
 $('exitBtn').onclick=()=>{const tab=lsGet('morak-next-tab',[]).filter(t=>t&&t.t>=FUN.sessionStart),grp={};let tot=0;tab.forEach(t=>{const k=t.n;grp[k]=grp[k]||{n:0,p:priceOf(t.p)};grp[k].n++;tot+=priceOf(t.p);});
  const now=new Date(Date.now()+9*3600e3),pad=n=>String(n).padStart(2,'0');const esc=s=>String(s).replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;');
- let h=`<div style="text-align:center"><b>♨ 모락 온천</b><br>퇴장 영수증</div><div class="dash"></div>${now.getUTCFullYear()}.${pad(now.getUTCMonth()+1)}.${pad(now.getUTCDate())} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}<br>손님 ${esc(myNick())} · 사물함 ${myLocker||'-'}번<div class="dash"></div>`;
+ let h=`<div style="text-align:center"><b>♨ 노곤</b><br>퇴장 영수증</div><div class="dash"></div>${now.getUTCFullYear()}.${pad(now.getUTCMonth()+1)}.${pad(now.getUTCDate())} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}<br>손님 ${esc(myNick())} · 사물함 ${myLocker||'-'}번<div class="dash"></div>`;
  const keys=Object.keys(grp);if(!keys.length)h+='<div>팔찌로 태그한 내역이 없어요</div>';keys.forEach(k=>{h+=`<div class="r"><span>${esc(k)} ×${grp[k].n}</span><span>${(grp[k].p*grp[k].n).toLocaleString()}</span></div>`;});
  h+=`<div class="dash"></div><div class="r"><b>합계</b><b>₩${tot.toLocaleString()}</b></div><div class="r"><span>입욕료</span><span>₩0</span></div><div class="r"><b>결제 금액</b><b>₩0</b></div><div style="font-size:11px;color:#c0392b;margin-top:4px">※ 개발자가 아직 돈 받는 법을 몰라요 (2)</div>`;
  const bestT=lsGet('morak-next-ttae',0);h+=`<div class="dash"></div><b>오늘의 기록</b><br>🏓 탁구 ${FUN.pp.w}승 ${FUN.pp.l}패<br>🥚 계란 박치기 ${FUN.eggCracks}번${bestT?`<br>🍜 때 국수 최고 ${bestT}g`:''}`;

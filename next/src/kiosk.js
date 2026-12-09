@@ -64,7 +64,7 @@ $('kNext').onclick=()=>{if(kStep===0&&!kLook.n){kNeedName();return;}if(kStep===K
 $('kClose').onclick=()=>{tapSnd();closeKiosk();};
 addEventListener('keydown',e=>{if(!kioskOpen)return;if(e.key==='Enter'&&!$('kRcpt').classList.contains('show')){e.preventDefault();$('kNext').click();}else if(e.key==='Escape'&&!kFirst)closeKiosk();},true);
 function kFinish(){if(!myLocker)myLocker=1+((Math.random()*32)|0);const L=kLook,now=new Date(Date.now()+9*3600e3),pad=n=>String(n).padStart(2,'0');
- $('kRcptBody').innerHTML=`<b>♨ 모락 온천</b><br>입장 확인증<div class="dash"></div>${now.getUTCFullYear()}.${pad(now.getUTCMonth()+1)}.${pad(now.getUTCDate())} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}<br>손님 &nbsp; ${L.n.replace(/</g,'&lt;')}${kMode==='mgr'?'<br>담당 &nbsp; 지배인 심 🤵':''}<br>사물함 &nbsp; ${myLocker}번<br>팔찌 &nbsp; 발급 완료 ✔<div class="dash"></div>입욕료 &nbsp; ₩0${badgeHtml()}<div class="dash"></div>즐거운 목욕 되세요 ♨<br><span class="bar">|||| ||| || |||| | |||</span>`;
+ $('kRcptBody').innerHTML=`<b>♨ 노곤</b><br>입장 확인증<div class="dash"></div>${now.getUTCFullYear()}.${pad(now.getUTCMonth()+1)}.${pad(now.getUTCDate())} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}<br>손님 &nbsp; ${L.n.replace(/</g,'&lt;')}${kMode==='mgr'?'<br>담당 &nbsp; 지배인 심 🤵':''}<br>사물함 &nbsp; ${myLocker}번<br>팔찌 &nbsp; 발급 완료 ✔<div class="dash"></div>입욕료 &nbsp; ₩0${badgeHtml()}<div class="dash"></div>즐거운 목욕 되세요 ♨<br><span class="bar">|||| ||| || |||| | |||</span>`;
  $('kRcpt').classList.add('show','go');printSnd();}
 $('kEnterB').onclick=()=>{tapSnd();myLook=Object.assign({},kLook);try{localStorage.setItem('morak-next-look',JSON.stringify(myLook));}catch(_){}
  myColor=myLook.sk;applyLook(me,myLook);updHeadBtn();closeKiosk();

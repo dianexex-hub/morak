@@ -26,6 +26,11 @@ s2 = '\n'.join(out) + '\n'
 old = open(P, encoding='utf8').read() if os.path.exists(P) else ''
 open(P, 'w', encoding='utf8').write(s2)
 chk = "const s=require('fs').readFileSync(process.argv[1],'utf8');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new Function(m[1]);console.log('OK')"
+# v5.0부터 노곤이 기본 주소(/morak/)다: 같은 내용을 저장소 루트 index.html로도 씀 (경로만 루트 기준으로)
+R = os.path.join(os.path.dirname(D), 'index.html')
+root = s2.replace("'assets/", "'next/assets/").replace("'../trystero.mjs'", "'./trystero.mjs'")
+root = root.replace(HEAD, '<!-- 자동 생성 파일: next/build.py가 next/src/를 합쳐 만듦(루트용). 여기 말고 next/src/를 고칠 것 -->')
+open(R, 'w', encoding='utf8').write(root)
 r = subprocess.run(['node', '-e', chk, P], capture_output=True, text=True)
 print('index.html', 'changed' if s2 != old else 'unchanged', f'({len(out)}줄) ·', (r.stdout or r.stderr).strip()[:300])
 sys.exit(r.returncode)

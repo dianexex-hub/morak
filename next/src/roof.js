@@ -37,8 +37,8 @@ const benchM=lam(0x2f5a3c);function bench(x,z,ry){const g=new THREE.Group();g.po
 bench(-30,36.2,Math.PI/2);bench(30,36.2,-Math.PI/2);bench(-12,77,Math.PI/2);bench(12,77,-Math.PI/2);bench(-5,83.6,0);bench(5,83.6,0);
 frSign(9.6,36.2,[0,36.2],['Jardin à la française','Merci de ne pas marcher','sur les parterres'],'#f7f3ea','#2f5a2a');
 
-// ---- 🛁 Les Thermes de Morak (28×14): 수영 레인 · 수압 안마 · 폭포 · 분수 ----
-const THERM={name:'Les Thermes de Morak',temp:'38℃',type:'rect',x:0,z:59,w:28,d:14,desc:'Eau de source chaude',deep:0x1d6a8a,shallow:0x9fe0ee,lv:2,fr:true};
+// ---- 🛁 Les Thermes de Nogon (28×14): 수영 레인 · 수압 안마 · 폭포 · 분수 ----
+const THERM={name:'Les Thermes de Nogon',temp:'38℃',type:'rect',x:0,z:59,w:28,d:14,desc:'Eau de source chaude',deep:0x1d6a8a,shallow:0x9fe0ee,lv:2,fr:true};
 pools.push(THERM);const TX0=THERM.x-THERM.w/2,TX1=THERM.x+THERM.w/2,TZ0=THERM.z-THERM.d/2,TZ1=THERM.z+THERM.d/2;
 rflat(36,19,lam(0xf0ebe0),0,59.3,.012);
 {const w=rmesh(new THREE.PlaneGeometry(THERM.w,THERM.d),waterMat(THERM.deep,THERM.shallow,1),THERM.x,.05,THERM.z);w.rotation.x=-Math.PI/2;}
@@ -67,7 +67,7 @@ const FALL={x0:-3,x1:3,z:TZ1};
  rmesh(new THREE.CylinderGeometry(.16,.22,.6,12),marbleM,x,1.5,z);rmesh(new THREE.CylinderGeometry(.5,.16,.16,16),marbleM,x,1.86,z);rmesh(new THREE.SphereGeometry(.12,10,8),marbleM,x,2.02,z);
  const sheet=new THREE.Mesh(new THREE.CylinderGeometry(1.08,1.12,1.0,24,1,true),wfMat);sheet.position.set(x,.62,z);ROOF.g.add(sheet);
  addSpray(x,2.05,z,60,1.2,.9);rcirc(x,z,.75);}
-frSign(7,TZ0-1.6,[7,44],['Les Thermes de Morak','Eau de source chaude · 38℃','Couloirs · Hydromassage · Cascade','Fontaine · Bonne baignade !'],'#f7f3ea','#8a6a2a');
+frSign(7,TZ0-1.6,[7,44],['Les Thermes de Nogon','Eau de source chaude · 38℃','Couloirs · Hydromassage · Cascade','Fontaine · Bonne baignade !'],'#f7f3ea','#8a6a2a');
 for(const [x,z] of [[-16.5,54],[16.5,54],[-16.5,62],[16.5,62],[-9,68.6],[9,68.6]]){rbox(x-.45,x+.45,0,.9,z-.45,z+.45,lam(0xf4f4f0));for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])rbox(x+a*.45-.05,x+a*.45+.05,0,1.0,z+b*.45-.05,z+b*.45+.05,lam(0x2f5a3c));
  rmesh(new THREE.CylinderGeometry(.07,.1,1.1,8),lam(0x5a4030),x,1.45,z);rmesh(new THREE.SphereGeometry(.75,12,10),lam(0x356a2c),x,2.35,z);
  for(let k=0;k<7;k++){const a=Math.random()*6.28,b=rnd(.3,1.3);rmesh(new THREE.SphereGeometry(.09,6,5),lam(0xff9a1a,{emissive:0x301400}),x+Math.cos(a)*Math.sin(b)*.74,2.35+Math.cos(b)*.7,z+Math.sin(a)*Math.sin(b)*.74);}rcirc(x,z,.65);}
@@ -170,8 +170,8 @@ ROOF.inst.forEach(m=>m.visible=false);
 const FRS={saved:null};
 function frChrome(on){const ids=['chatBtn','helpBtn','chatX','ver'];
  if(on){FRS.saved={help:$('help').innerHTML,chatHead:$('chatHead').firstElementChild.textContent,ph:$('chatIn').placeholder,send:$('chatForm').querySelector('button').textContent,ah:$('ahBtn').textContent,txt:ids.map(i=>$(i).textContent)};
-  $('help').innerHTML='<b>Toit-terrasse de Morak · 23ᵉ étage</b><br>· Déplacement : ZQSD / WASD ou flèches, glisser pour tourner la vue<br>· Les Thermes : couloirs de nage, hydromassage, cascade et fontaine<br>· La Serre : tomates du toit · Belvédère : allongez-vous et faites un vœu<br>· Minou le chat et Baguette le chien se promènent : caressez-les !<br>· Pour redescendre : l’ascenseur au sud';
-  $('chatHead').firstElementChild.textContent='💬 Discussion';document.querySelectorAll('#chatLog .sys').forEach(e=>{e.dataset.kr=e.textContent;e.textContent='Écrivez ce que vous voulez dire';});$('chatIn').placeholder='Votre message';$('chatForm').querySelector('button').textContent='Envoyer';$('chatBtn').textContent='💬 Discussion';$('helpBtn').textContent='? Aide';$('chatX').textContent='Réduire ▾';$('ver').textContent=`Morak v${VERSION}`;frTick();}
+  $('help').innerHTML='<b>Toit-terrasse de Nogon · 23ᵉ étage</b><br>· Déplacement : ZQSD / WASD ou flèches, glisser pour tourner la vue<br>· Les Thermes : couloirs de nage, hydromassage, cascade et fontaine<br>· La Serre : tomates du toit · Belvédère : allongez-vous et faites un vœu<br>· Minou le chat et Baguette le chien se promènent : caressez-les !<br>· Pour redescendre : l’ascenseur au sud';
+  $('chatHead').firstElementChild.textContent='💬 Discussion';document.querySelectorAll('#chatLog .sys').forEach(e=>{e.dataset.kr=e.textContent;e.textContent='Écrivez ce que vous voulez dire';});$('chatIn').placeholder='Votre message';$('chatForm').querySelector('button').textContent='Envoyer';$('chatBtn').textContent='💬 Discussion';$('helpBtn').textContent='? Aide';$('chatX').textContent='Réduire ▾';$('ver').textContent=`Nogon v${VERSION}`;frTick();}
  else if(FRS.saved){const s=FRS.saved;$('help').innerHTML=s.help;$('chatHead').firstElementChild.textContent=s.chatHead;$('chatIn').placeholder=s.ph;$('chatForm').querySelector('button').textContent=s.send;$('ahBtn').textContent=s.ah;document.querySelectorAll('#chatLog .sys').forEach(e=>{if(e.dataset.kr)e.textContent=e.dataset.kr;});ids.forEach((i,k)=>$(i).textContent=s.txt[k]);
   $('snowBtn').textContent=snowOn?'❄ 눈 켜짐':'❄ 눈 꺼짐';$('soundBtn').textContent=soundOn?'🔊 소리':'🔇 소리';updHeadBtn();netUI();FRS.saved=null;}}
 function frTick(){const hh=kstHour(),hm=`${String(Math.floor(hh)).padStart(2,'0')}:${String(Math.floor((hh%1)*60)).padStart(2,'0')}`;

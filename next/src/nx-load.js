@@ -1,4 +1,4 @@
-// ===== 모락 NEXT: Blender 모형 =====
+// ===== 노곤: Blender 모형 =====
 // ?v4 를 붙이면 예전(코드) 모습으로 비교. 불러오기에 실패하면 예전 모습으로 돌아감.
 const NX={old:/[?&]v4\b/.test(location.search)||!THREE.GLTFLoader,loaded:[]};
 function nxLoad(file,onFail){

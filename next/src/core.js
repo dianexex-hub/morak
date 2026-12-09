@@ -3,8 +3,8 @@ const VERSION='5.0',BUILD_TIME='2026.12.09 17:22';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>탈의실에서 시작해요 · 소리를 켜면 더 좋아요';
-document.querySelectorAll('.vtxt').forEach(e=>e.textContent=`NEXT 시험판 · v${VERSION} 기반`);
-$('ver').textContent=`모락 NEXT`;
+document.querySelectorAll('.vtxt').forEach(e=>e.textContent=`노곤 v${VERSION}`);
+$('ver').textContent=`노곤 v${VERSION}`;
 
 // ================= renderer / scene =================
 const canvas=$('c');

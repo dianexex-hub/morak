@@ -1,14 +1,14 @@
-// ================= 🏛 v4.0 Sauna Morak: 지배인 심 · 건물 문 · 타워 외관 · 탁구채 · TV 소파 · 안마의자 · 수면실 =================
+// ================= 🏛 v4.0 NOGON: 지배인 심 · 건물 문 · 타워 외관 · 탁구채 · TV 소파 · 안마의자 · 수면실 =================
 // 지배인 심 (로비 프런트, 정장). 키오스크 말고 지배인에게 직접 체크인할 수도 있다(kMode='mgr').
 const MGR=(()=>{const L=Object.assign(defLook(),{n:'',sk:0xf1c9a5,ey:0,mo:1,hr:1,hc:0x1a1a1a,bl:0,tp:4,tc:0xf6f6f6,bt:0,bc:0x22252b,ht:0,ac:5,acc:0x111111});
  const a=buildAvatar(0xf1c9a5,'clothes','mine',L);a.g.position.set(FRONT.mgr.x,0,FRONT.mgr.z);a.g.rotation.y=Math.PI/2;
  const suit=lam(0x1f2433);const j=new THREE.Mesh(new THREE.CylinderGeometry(.345,.36,.5,18,1,true,.5,Math.PI*2-1),new THREE.MeshLambertMaterial({color:0x1f2433,side:THREE.DoubleSide}));j.position.y=.68;a.body.add(j);
  a.arms.forEach(p=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.3,8),suit);s.position.y=-.14;p.add(s);});
  const tag=nameSprite('🤵 지배인 심');tag.position.y=1.98;a.g.add(tag);return {a,next:4};})();
-const MGR_LINES=['어서 오세요, Sauna Morak입니다','수건은 두 장까지입니다','온천 내에서는 조용히…','엘리베이터는 로비 안쪽입니다','옥상은… 프랑스입니다','체크인 도와드릴까요?'];
+const MGR_LINES=['어서 오세요, 노곤입니다','수건은 두 장까지입니다','온천 내에서는 조용히…','엘리베이터는 로비 안쪽입니다','옥상은… 프랑스입니다','체크인 도와드릴까요?'];
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='mgrBtn';b.textContent='🤵 지배인 심에게 체크인';$('peelBtn').after(b);}
-function kBrandFix(){const m=kMode==='mgr';const br=document.querySelector('.kBrand span');if(br)br.textContent=m?'SAUNA MORAK · FRONT DESK':'MORAK · SELF CHECK-IN';
- const hb=document.querySelector('.kHead b'),hs=document.querySelector('.kHead small');if(hb)hb.textContent=m?'🤵 지배인 심':'♨ 모락 온천';if(hs)hs.textContent=m?'직접 도와드릴게요':'무인 셀프 체크인';}
+function kBrandFix(){const m=kMode==='mgr';const br=document.querySelector('.kBrand span');if(br)br.textContent=m?'NOGON · FRONT DESK':'NOGON · SELF CHECK-IN';
+ const hb=document.querySelector('.kHead b'),hs=document.querySelector('.kHead small');if(hb)hb.textContent=m?'🤵 지배인 심':'♨ 노곤';if(hs)hs.textContent=m?'직접 도와드릴게요':'무인 셀프 체크인';}
 function kNoteTxt(){return kMode==='mgr'?'※ 지배인 심이 직접 도와드립니다. 🤵<br>천천히 고르셔도 괜찮습니다.':'※ 본 키오스크는 무인으로 운영됩니다.<br>지배인 심에게 직접 체크인할 수도 있어요. 🤵';}
 $('mgrBtn').onclick=()=>{if(kioskOpen)return;kMode='mgr';const p=MGR.a.g.position;bubbleAt(p.x,2.4,p.z,'어서 오세요!');voice([['a',.1],['o',.12],['e',.12],['yo',.32]],130,.15,0);openKiosk(false);};
 $('kioskBtn').onclick=()=>{kMode='kiosk';openKiosk(false);};
