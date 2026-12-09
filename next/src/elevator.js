@@ -27,11 +27,12 @@ const ELV={on:false,ph:'',t:0,at:null,dst:null,steps:null,si:0,st:0,disp:'B1',ar
 function elvLabel(n){return n===23?'R':n===-1?'B1':String(n);}
 function drawElv(){elvG.fillStyle='#140a06';elvG.fillRect(0,0,128,64);elvG.fillStyle='#ff9a2a';elvG.font='bold 38px monospace';elvG.textAlign='center';elvG.textBaseline='middle';elvG.fillText((ELV.arrow>0?'▲':ELV.arrow<0?'▼':'')+ELV.disp,64,35);elvTex.needsUpdate=true;}
 drawElv();
+// 1·2층 칸은 로비 뒷벽(z 52) 가운데 벽 안으로 밀어 넣음(2026-12-09, 다이앤). 지하·옥상은 그대로 (0,44).
 // 층 정보: 문 가운데(x,z), 복도 쪽 방향 n, 바닥 높이 y. 칸 안은 문에서 -n 쪽으로 0.15~2.35m.
 const EFL=[
  {k:'B1',num:-1,lv:-1,y:Y1,x:0,z:44,n:[0,-1],wall:hallWall,SH:3.68,kr:true},
- {k:'1',num:1,lv:0,y:0,x:0,z:44,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true,broken:1},
- {k:'2',num:2,lv:1,y:UH,x:0,z:44,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true,broken:1}, // 🚧 1·2층은 수리 중(broken)
+ {k:'1',num:1,lv:0,y:0,x:0,z:49.65,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true,broken:1},
+ {k:'2',num:2,lv:1,y:UH,x:0,z:49.65,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true,broken:1}, // 🚧 1·2층은 수리 중(broken)
  {k:'R',num:23,lv:2,y:RY,x:0,z:44,n:[0,1],wall:lam(0xece4d4),SH:3.2,kr:false},
 ];
 function cabWorld(F,lx,lz){const th=Math.atan2(F.n[0],F.n[1]),c=Math.cos(th),s=Math.sin(th);return [F.x+lx*c+lz*s,F.z-lx*s+lz*c];}

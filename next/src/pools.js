@@ -277,13 +277,13 @@ function maple(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12*s
 [[-27,-27,1.2],[23,-32.4,1.1],[-28,4,1],[29,15,1.2],[-26,22,1],[28,-12,.9],[-4,-26,1.1],[-28,-16,.9],[19,25,.9]].forEach(a=>maple(a[0],a[1],a[2]));
 const dm=new THREE.Object3D();
 const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),170);
-for(let i=0;i<170;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90);}while(Math.max(Math.abs(x),Math.abs(z))<38||(Math.abs(x-BIG.x)<24&&z<-38&&z>-95)||(Math.abs(x)<36&&z>26&&z<90));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
+for(let i=0;i<170;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90);}while(Math.max(Math.abs(x),Math.abs(z))<38||(Math.abs(x-BIG.x)<24&&z<-38&&z>-95)||(Math.abs(x)<36&&z>26&&z<90)||(x<-32&&x>-49&&z>-47&&z<38)||(z<-32&&z>-47&&x>-38&&x<8)||(x>32&&x<47&&z>-5&&z<36));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
 const mtMat=lam(0x2a344a,{flatShading:true});
 for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rnd(-.2,.2),d=rnd(250,340),h=rnd(50,110);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(70,130),h,6),mtMat);m.position.set(Math.cos(a)*d,h/2-5,Math.sin(a)*d);scene.add(m);}
 const fencePts=[];
-for(let u=-34;u<=34;u+=.2)fencePts.push([u,-34]);
-for(let u=-34;u<=28;u+=.2){fencePts.push([-34,u]);fencePts.push([34,u]);}
-for(let u=24.4;u<=34;u+=.2){fencePts.push([u,28]);fencePts.push([-u,28]);}
+// 2026-12-09 한옥 날개채(campus.js)가 서쪽·남쪽(서편)·동쪽(북편)을 둘러서, 울타리는 빈 남동 모서리에만 남김
+for(let u=5.5;u<=34;u+=.2)fencePts.push([u,-34]);
+for(let u=-34;u<=-2.5;u+=.2)fencePts.push([34,u]);
 const fence=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.06,2.6,6),lam(0x8c7c4c),fencePts.length);
 fencePts.forEach((p,i)=>{dm.position.set(p[0],1.3+rnd(-.05,.05),p[1]);dm.scale.set(1,1,1);dm.updateMatrix();fence.setMatrixAt(i,dm.matrix);});scene.add(fence);
 

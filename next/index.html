@@ -820,13 +820,13 @@ function maple(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12*s
 [[-27,-27,1.2],[23,-32.4,1.1],[-28,4,1],[29,15,1.2],[-26,22,1],[28,-12,.9],[-4,-26,1.1],[-28,-16,.9],[19,25,.9]].forEach(a=>maple(a[0],a[1],a[2]));
 const dm=new THREE.Object3D();
 const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),170);
-for(let i=0;i<170;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90);}while(Math.max(Math.abs(x),Math.abs(z))<38||(Math.abs(x-BIG.x)<24&&z<-38&&z>-95)||(Math.abs(x)<36&&z>26&&z<90));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
+for(let i=0;i<170;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90);}while(Math.max(Math.abs(x),Math.abs(z))<38||(Math.abs(x-BIG.x)<24&&z<-38&&z>-95)||(Math.abs(x)<36&&z>26&&z<90)||(x<-32&&x>-49&&z>-47&&z<38)||(z<-32&&z>-47&&x>-38&&x<8)||(x>32&&x<47&&z>-5&&z<36));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
 const mtMat=lam(0x2a344a,{flatShading:true});
 for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rnd(-.2,.2),d=rnd(250,340),h=rnd(50,110);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(70,130),h,6),mtMat);m.position.set(Math.cos(a)*d,h/2-5,Math.sin(a)*d);scene.add(m);}
 const fencePts=[];
-for(let u=-34;u<=34;u+=.2)fencePts.push([u,-34]);
-for(let u=-34;u<=28;u+=.2){fencePts.push([-34,u]);fencePts.push([34,u]);}
-for(let u=24.4;u<=34;u+=.2){fencePts.push([u,28]);fencePts.push([-u,28]);}
+// 2026-12-09 한옥 날개채(campus.js)가 서쪽·남쪽(서편)·동쪽(북편)을 둘러서, 울타리는 빈 남동 모서리에만 남김
+for(let u=5.5;u<=34;u+=.2)fencePts.push([u,-34]);
+for(let u=-34;u<=-2.5;u+=.2)fencePts.push([34,u]);
 const fence=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.06,2.6,6),lam(0x8c7c4c),fencePts.length);
 fencePts.forEach((p,i)=>{dm.position.set(p[0],1.3+rnd(-.05,.05),p[1]);dm.scale.set(1,1,1);dm.updateMatrix();fence.setMatrixAt(i,dm.matrix);});scene.add(fence);
 
@@ -865,8 +865,9 @@ function wallX(x,z0,z1,y0,y1,mat,lv,gaps,dh){let a=z0;(gaps||[]).concat([[z1,z1]
 const flat=(w,d,m,x,z,y)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);scene.add(o);return o;};
 const ceilPanel=(x,z,y,s)=>{plane(s||1.2,s||1.2,glowM,x,y,z).rotation.x=Math.PI/2;};
 // ---- 바깥벽(화강암) · 지붕 ----
-wallZ(BZ0+T/2,BX0,BX1,0,H2,graniteM,L01,[[-18.8,-17.2],[-1.6,1.6],[17.2,18.8]],2.9);
-wallZ(BZ1-T/2,BX0,BX1,0,H2,graniteM,L01);wallX(BX0+T/2,BZ0,BZ1,0,H2,graniteM,L01);wallX(BX1-T/2,BZ0,BZ1,0,H2,graniteM,L01);
+const glassWallM=lam(0x8fa9b6,{emissive:0x0c1418}); // 본채 = 모던 통유리(2026-12-09). 멀리언·층 띠는 campus.js
+wallZ(BZ0+T/2,BX0,BX1,0,H2,glassWallM,L01,[[-18.8,-17.2],[-1.6,1.6],[17.2,18.8]],2.9);
+wallZ(BZ1-T/2,BX0,BX1,0,H2,glassWallM,L01);wallX(BX0+T/2,BZ0,BZ1,0,H2,glassWallM,L01);wallX(BX1-T/2,BZ0,BZ1,0,H2,glassWallM,L01);
 solid(BX0-.4,BX1+.4,H2,H2+.35,BZ0-.4,BZ1+.4,lam(0x3a3d42),1);
 // ---- 바닥판: 1층 바닥(지하 천장), 2층 바닥(1층 천장) ----
 const maruTex=canvasTex(512,512,(g,w,h)=>{const rows=8,rh=h/rows;for(let r=0;r<rows;r++){let x=-(r*97)%160;while(x<w){const len=rnd(140,220),v=150+Math.random()*30|0;g.fillStyle=`rgb(${v},${v*.72|0},${v*.45|0})`;g.fillRect(x,r*rh,len,rh);
@@ -965,7 +966,7 @@ const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.
 const sofaM=lam(0x6a2a32),sofaLeg=lam(0x2a1e14);
 function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
  b(w,.42,.85,0,.3,0);b(w,.55,.22,0,.72,-.34);b(.2,.32,.85,-w/2+.1,.6,0);b(.2,.32,.85,w/2-.1,.6,0);circles.push({x,z,r:Math.max(.6,w/2),lv});return g;}
-sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,49.6,50.6,lam(0x2a1e14),1,0);
+sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
 const potM=lam(0xe8e2d6),plantM=lam(0x2f6a32,{flatShading:true});
 function potPlant(x,z,y0){const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.6,12),potM);p.position.set(x,(y0||0)+.3,z);scene.add(p);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),plantM);l.position.set(x+rnd(-.15,.15),(y0||0)+.95+k*.32,z+rnd(-.15,.15));scene.add(l);}circles.push({x,z,r:.35,lv:y0?1:0});}
 [[-11,50.8],[11,50.8],[-11,41],[11,44.9],[-3.2,28.9],[3.2,28.9]].forEach(([x,z])=>potPlant(x,z));
@@ -2520,11 +2521,12 @@ const ELV={on:false,ph:'',t:0,at:null,dst:null,steps:null,si:0,st:0,disp:'B1',ar
 function elvLabel(n){return n===23?'R':n===-1?'B1':String(n);}
 function drawElv(){elvG.fillStyle='#140a06';elvG.fillRect(0,0,128,64);elvG.fillStyle='#ff9a2a';elvG.font='bold 38px monospace';elvG.textAlign='center';elvG.textBaseline='middle';elvG.fillText((ELV.arrow>0?'▲':ELV.arrow<0?'▼':'')+ELV.disp,64,35);elvTex.needsUpdate=true;}
 drawElv();
+// 1·2층 칸은 로비 뒷벽(z 52) 가운데 벽 안으로 밀어 넣음(2026-12-09, 다이앤). 지하·옥상은 그대로 (0,44).
 // 층 정보: 문 가운데(x,z), 복도 쪽 방향 n, 바닥 높이 y. 칸 안은 문에서 -n 쪽으로 0.15~2.35m.
 const EFL=[
  {k:'B1',num:-1,lv:-1,y:Y1,x:0,z:44,n:[0,-1],wall:hallWall,SH:3.68,kr:true},
- {k:'1',num:1,lv:0,y:0,x:0,z:44,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true,broken:1},
- {k:'2',num:2,lv:1,y:UH,x:0,z:44,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true,broken:1}, // 🚧 1·2층은 수리 중(broken)
+ {k:'1',num:1,lv:0,y:0,x:0,z:49.65,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true,broken:1},
+ {k:'2',num:2,lv:1,y:UH,x:0,z:49.65,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true,broken:1}, // 🚧 1·2층은 수리 중(broken)
  {k:'R',num:23,lv:2,y:RY,x:0,z:44,n:[0,1],wall:lam(0xece4d4),SH:3.2,kr:false},
 ];
 function cabWorld(F,lx,lz){const th=Math.atan2(F.n[0],F.n[1]),c=Math.cos(th),s=Math.sin(th);return [F.x+lx*c+lz*s,F.z-lx*s+lz*c];}
@@ -3100,6 +3102,33 @@ function v4Frame(dt){massFrame(dt);
  $('mgrBtn').classList.toggle('show',free&&level===0&&pos.x>-9.2&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.9);
  $('massBtn').classList.toggle('show',free&&!!massNear());
  MGR.next-=.25;const p=MGR.a.g.position;if(MGR.next<0&&level===0&&started){MGR.next=rnd(14,30);const d=Math.hypot(pos.x-p.x,pos.z-p.z);if(d<9){bubbleAt(p.x,2.45,p.z,MGR_LINES[(Math.random()*MGR_LINES.length)|0]);voice([['o',.1],['a',.12],['e',.12],['yo',.3]],rnd(120,140),.12*(1-d/9),0);}}}
+// ===== 노곤 캠퍼스: 본채(통유리) + 한옥 날개채 3채 (2026-12-09) =====
+// 배치도 보드대로: 본채(예전 건물 자리, z 28~76) · 서쪽 큰 채 + 그 아래 작은 채 · 남쪽 긴 채(작은 채에 붙음) · 동쪽 채(본채 쪽)
+// → 남동 모서리가 빈 ㅁ자로 마당(노천탕)을 감쌈. 한옥 정면(창호·툇마루·돌계단)은 모두 마당 쪽.
+// 날개채 모형: next/assets/wings.glb (next/tools/nogon_wings.py, 게임 좌표 그대로). 지금은 바깥 모습만(안으로는 아직 못 들어감).
+// 본채와 날개채는 유리 복도로 이어짐. 울타리는 빈 남동 모서리에만 남김(pools.js).
+const CAMPUS={wings:null};
+// ---- 본채 통유리: 세로 멀리언 + 층 띠 (벽 자체 색은 building.js glassWallM) ----
+{const fr=lam(0x2a2d31),pts=[];
+ const run=(ax,fix,a0,a1,out,gaps)=>{for(let u=a0+.8;u<a1-.4;u+=1.6){if((gaps||[]).some(([g0,g1])=>u>g0-.1&&u<g1+.1))continue;pts.push(ax==='x'?[u,fix+out]:[fix+out,u]);}};
+ run('x',BZ0,BX0,BX1,-.06,[[-18.8,-17.2],[-1.6,1.6],[17.2,18.8]]);run('x',BZ1,BX0,BX1,.06);run('z',BX0,BZ0,BZ1,-.06);run('z',BX1,BZ0,BZ1,.06);
+ const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.09,H2,.09),fr,pts.length),dm=new THREE.Object3D();
+ pts.forEach((p,i)=>{dm.position.set(p[0],H2/2,p[1]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});im.userData.dyn=1;scene.add(im);
+ const band=lam(0xe9e6df);for(const y of [UH,H2-.1]){
+  solid(BX0-.12,BX1+.12,y-.12,y+.12,BZ0-.12,BZ0+.02,band);solid(BX0-.12,BX1+.12,y-.12,y+.12,BZ1-.02,BZ1+.12,band);
+  solid(BX0-.12,BX0+.02,y-.12,y+.12,BZ0,BZ1,band);solid(BX1-.02,BX1+.12,y-.12,y+.12,BZ0,BZ1,band);}}
+// ---- 유리 복도: 본채 ↔ 서쪽 큰 채 · 동쪽 채 (마당 밖이라 보기만) ----
+{const gl=new THREE.MeshLambertMaterial({color:0xbfe0ea,transparent:true,opacity:.35,depthWrite:false}),fr=lam(0x2a2d31),sl=lam(0xe9e6df);
+ const link=(x0,x1,z0,z1)=>{solid(x0,x1,0,.15,z0,z1,sl);solid(x0,x1,3.4,3.7,z0,z1,sl);
+  for(const z of [z0,z1]){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,3.25,.04),gl);m.position.set((x0+x1)/2,1.78,z);m.userData.dyn=1;scene.add(m);
+   for(let x=x0;x<=x1+.01;x+=(x1-x0)/6)solid(x-.05,x+.05,.15,3.4,z-.05,z+.05,fr);}};
+ link(-35.2,BX0,28.3,33);link(BX1,35.2,28.3,31.8);}
+// ---- 한옥 날개채 모형 ----
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/wings.glb',gl=>{
+ gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+  o.material=new THREE.MeshLambertMaterial({color:m.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide});o.userData.dyn=1;});
+ scene.add(gl.scene);CAMPUS.wings=gl.scene;
+},undefined,e=>console.warn('날개채 모형 불러오기 실패',e));
 // ===== 사람끼리 충돌 =====
 // 나·온라인 손님·NPC(돌아다니는 손님·아이·탕 손님)가 서로 통과하지 못하게.
 // 나: collide()에서 다른 사람 둘레를 밀려남. 온라인 손님은 각자 화면에서 똑같이 막히므로 서로 겹치지 않음.
