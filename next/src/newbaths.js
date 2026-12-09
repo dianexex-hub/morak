@@ -165,7 +165,7 @@ function kidFrame(dt){const a=SK.a,c=(Date.now()/1000+SK.o)%SK.T,L=SLIDE.lad,t1=
   if(SK.prev<t3&&c>=t3&&d<24){if(d<14)splash();bubbleAt(x,1.3,z,'풍덩!');}}
  SK.prev=c;}
 // 내가 슬라이드 타기
-function slideRide(dt){const R=SLIDE.ride;R.t+=dt;const L=SLIDE.lad;
+function slideRide(dt){const R=SLIDE.ride;if(R.g)return gSlideRide(dt);R.t+=dt;const L=SLIDE.lad;
  if(R.ph===0){if(R.t<1.5){pos.set(L.x-.05,R.t/1.5*6.1,L.z);faceYaw=Math.PI/2;me.legs[0].rotation.x=Math.sin(R.t*14)*.5;me.legs[1].rotation.x=-Math.sin(R.t*14)*.5;}
   else if(R.t<2.1){const f=(R.t-1.5)/.6;pos.set(30.3+f*1.2,6.1,9.5-f*1.2);faceYaw=Math.PI*.75;}
   else{R.ph=1;R.t=0;whoosh();voice([['u',.15],['a',.3],['a',.7]],rnd(200,250),.16,0,true);}}
@@ -176,6 +176,65 @@ function slideRide(dt){const R=SLIDE.ride;R.t+=dt;const L=SLIDE.lad;
 function whoosh(){if(!ok())return;const t=AC.currentTime;S.noise(t,SLIDE.T+.3,.22,'bandpass',700,.7);S.noise(t+.4,SLIDE.T-.2,.12,'highpass',2400,.5);}
 function shiver(){voice([['eu',.07],['eu',.07],['eu',.07],['eu',.07],['eu',.07],['u',.3]],rnd(150,175),.15,0);}
 $('slideBtn').onclick=()=>{if(SLIDE.ride||cur)return;lying=null;SLIDE.ride={ph:0,t:0};$('slideBtn').classList.remove('show');popText('사다리를 올라가요…');};
+// ================= 🍊🛝 v4.1 귤탕 나선 슬라이드 (세 바퀴 빙글빙글) + 귤 그냥 먹기 =================
+// 탑은 귤탕 동쪽(GSL.c). 꼭대기에서 탑을 세 바퀴 돌며 내려와 서쪽 귤탕으로 풍덩. 타는 동안은 SLIDE.ride={g:1,…}를 써서 기존 잠금·버튼 조건을 그대로 씀.
+const GSL={c:{x:30,z:-27.5},TOP:10.4,R:.55,rr:3.1,T:8.2};
+GSL.lad={x:GSL.c.x,z:GSL.c.z-.75};
+{const C=GSL.c,pts=[],N=72,turns=3,ph1=Math.PI/2,ph0=ph1-turns*Math.PI*2,yb=2.75;
+ for(let i=0;i<=N;i++){const f=i/N,a=ph0+(ph1-ph0)*f,rr=f<.07?1.3+(GSL.rr-1.3)*f/.07:GSL.rr,y=GSL.TOP-.1-(GSL.TOP-.1-yb)*f;pts.push(new THREE.Vector3(C.x+Math.cos(a)*rr,y,C.z+Math.sin(a)*rr));}
+ [[C.x-1.8,2.5,C.z+3.5],[C.x-3.7,1.45,C.z+4.3],[C.x-5.4,.55,C.z+5.0]].forEach(a=>pts.push(new THREE.Vector3(a[0],a[1],a[2])));
+ GSL.curve=new THREE.CatmullRomCurve3(pts);GSL.len=GSL.curve.getLength();}
+{const Cv=GSL.curve,R=GSL.R,N=420,M=14,up=new THREE.Vector3(0,1,0);
+ const P=[],U=[],I=[],WP=[],WU=[],WI=[];const S=new THREE.Vector3(),Nn=new THREE.Vector3(),d=new THREE.Vector3();
+ for(let i=0;i<=N;i++){const u=i/N,p=Cv.getPointAt(u),T=Cv.getTangentAt(u);S.crossVectors(T,up).normalize();Nn.crossVectors(S,T).normalize();
+  for(let j=0;j<=M;j++){const a=-.45+(Math.PI+.9)*j/M;d.copy(S).multiplyScalar(Math.cos(a)).addScaledVector(Nn,-Math.sin(a));P.push(p.x+d.x*R,p.y+d.y*R,p.z+d.z*R);U.push(j/M,u*20);}
+  for(const k of [-1,1]){WP.push(p.x-Nn.x*(R-.04)+S.x*k*.22,p.y-Nn.y*(R-.04)+S.y*k*.22,p.z-Nn.z*(R-.04)+S.z*k*.22);WU.push(k<0?0:1,-u*GSL.len/2);}
+  if(i<N){for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;I.push(a,b,a+1,b,b+1,a+1);}const w=i*2;WI.push(w,w+2,w+1,w+2,w+3,w+1);}}
+ const stripe=canvasTex(32,128,(g,w,h)=>{g.fillStyle='#ff8a1c';g.fillRect(0,0,w,h);g.fillStyle='#ffd23a';g.fillRect(0,0,w,40);});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+ const tube=new THREE.Mesh(g,lam(0xffffff,{map:stripe,side:THREE.DoubleSide}));scene.add(tube);
+ const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(WP,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(WU,2));wg.setIndex(WI);
+ const wm=new THREE.Mesh(wg,wfMat);wm.userData.dyn=1;scene.add(wm);
+ // 가운데 탑(귤색 기둥) + 꼭대기 발판 + 귤 지붕 + 사다리 + 나선을 받치는 팔
+ const C=GSL.c,col=lam(0xf4efe6),org=lam(0xff8a1c),grn=lam(0x3f8a2e),TOP=GSL.TOP;
+ const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);scene.add(o);return o;}; // 움직이지 않으니 성능용 합치기 대상
+ add(new THREE.CylinderGeometry(.5,.62,TOP,14),col,C.x,TOP/2,C.z);
+ add(new THREE.CylinderGeometry(1.75,1.75,.2,20),lam(0x2a6fb0),C.x,TOP,C.z);
+ const rl=add(new THREE.TorusGeometry(1.72,.04,5,28),lam(0xf4f4f4),C.x,TOP+.95,C.z);rl.rotation.x=Math.PI/2;
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;if(Math.abs(a-Math.PI*1.5)<.4)continue;add(new THREE.BoxGeometry(.05,.95,.05),lam(0xf4f4f4),C.x+Math.cos(a)*1.72,TOP+.48,C.z+Math.sin(a)*1.72);}
+ for(const k of [-1,1])add(new THREE.CylinderGeometry(.05,.05,2.6,6),org,C.x+k*1.1,TOP+1.3,C.z+k*.5);
+ const roof=add(new THREE.SphereGeometry(1.45,18,12,0,Math.PI*2,0,Math.PI/2),org,C.x,TOP+2.5,C.z);roof.scale.y=.6;blockers.push(roof);
+ add(new THREE.CylinderGeometry(.06,.06,.4,6),lam(0x5a3a1a),C.x,TOP+3.5,C.z);const lf=add(new THREE.SphereGeometry(.4,10,6),grn,C.x+.3,TOP+3.55,C.z);lf.scale.set(1,.3,.55);
+ for(const k of [-1,1])add(new THREE.BoxGeometry(.06,TOP,.06),lam(0xf4f4f4),C.x+k*.28,TOP/2,GSL.lad.z-.06);
+ for(let y=.4;y<TOP;y+=.45)add(new THREE.BoxGeometry(.56,.04,.04),lam(0xf4f4f4),C.x,y,GSL.lad.z-.06);
+ for(let i=1;i<=12;i++){const u=i/13*.9,p=Cv.getPointAt(u),dx=p.x-C.x,dz=p.z-C.z,L=Math.hypot(dx,dz);if(L<1)continue;const arm=add(new THREE.BoxGeometry(L-.4,.1,.1),col,C.x+dx/2,p.y-R-.05,C.z+dz/2);arm.rotation.y=-Math.atan2(dz,dx);}
+ circles.push({x:C.x,z:C.z,r:.8,lv:0});
+ const sg=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#fff6e6';g.fillRect(0,0,w,h);g.strokeStyle='#ff8a1c';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.fillStyle='#e0601a';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('🍊 귤 슬라이드',w/2,100);g.fillStyle='#4a3020';g.font='30px sans-serif';g.fillText('세 바퀴 빙글빙글 → 귤탕 풍덩',w/2,160);g.font='24px sans-serif';g.fillText('키 10m · 어지러우면 쉬었다 타요',w/2,210);});
+ const sb=add(new THREE.PlaneGeometry(1.5,.75),lam(0xffffff,{map:sg,side:THREE.DoubleSide}),C.x-.9,1.7,C.z-1.6);sb.rotation.y=Math.PI+.5;}
+{const b=document.createElement('button');b.className='btn hi ctx';b.id='gslideBtn';b.textContent='🍊 귤 슬라이드 타기';$('peelBtn').after(b);
+ b.onclick=()=>{if(SLIDE.ride||cur)return;lying=null;SLIDE.ride={g:1,ph:0,t:0};b.classList.remove('show');popText('사다리를 올라가요… (10m!)');};}
+const gRideU=t=>{const f=Math.min(1,t/GSL.T);return .55*f+.45*f*f;};
+function gOnSlide(t){GSL.curve.getPointAt(gRideU(t),_sp);GSL.curve.getTangentAt(gRideU(t),_st);return [_sp.x,_sp.y-GSL.R+.04,_sp.z,Math.atan2(_st.x,_st.z)];}
+const G_END=(()=>{const p=GSL.curve.getPointAt(1),t=GSL.curve.getTangentAt(1);t.y=0;t.normalize();return {x:p.x+t.x*1.1,z:p.z+t.z*1.1,yaw:Math.atan2(t.x,t.z)};})();
+function gSlideRide(dt){const R=SLIDE.ride;R.t+=dt;const L=GSL.lad,C=GSL.c;
+ if(R.ph===0){const climb=2.6;if(R.t<climb){pos.set(L.x,R.t/climb*GSL.TOP,L.z-.25);faceYaw=0;me.legs[0].rotation.x=Math.sin(R.t*14)*.5;me.legs[1].rotation.x=-Math.sin(R.t*14)*.5;me.arms[0].rotation.x=-2.6+Math.sin(R.t*14)*.3;me.arms[1].rotation.x=-2.6-Math.sin(R.t*14)*.3;}
+  else if(R.t<climb+.6){const f=(R.t-climb)/.6,s0=GSL.curve.getPointAt(0);pos.set(L.x+(s0.x-L.x)*f,GSL.TOP+.1,L.z+(s0.z-L.z)*f);}
+  else{R.ph=1;R.t=0;S.noise&&ok()&&(()=>{const t=AC.currentTime;S.noise(t,GSL.T+.3,.24,'bandpass',650,.7);S.noise(t+.4,GSL.T-.2,.12,'highpass',2400,.5);})();voice([['u',.15],['a',.4],['a',.9]],rnd(200,250),.16,0,true);}}
+ if(R.ph===1){const [x,y,z,yaw]=gOnSlide(R.t);pos.set(x,y,z);faceYaw=yaw;camYaw=angLerp(camYaw,yaw+Math.PI,Math.min(1,dt*3));camPitch+=(.42-camPitch)*Math.min(1,dt*2);seatPose(me,true);
+  if(R.t>=GSL.T){R.ph=2;R.t=0;}}
+ if(R.ph===2){const f=Math.min(1,R.t/.45);pos.set(G_END.x,0,G_END.z);faceYaw=G_END.yaw;
+  if(f>=1){SLIDE.ride=null;splash();burble(.16,12,true);setTimeout(()=>burble(.11,8),200);bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('🍊💦 귤탕에 풍덩~!!\n세 바퀴… 아직 어지러워요',2600,'slide');}}}
+// 🍊 그냥 먹기: 귤 까기 미니게임 없이, 집어서 먹는 시늉만 2초쯤
+const QE={t:0};
+{const b=document.createElement('button');b.className='btn hi ctx';b.id='quickEatBtn';b.textContent='🍊 그냥 먹기 (금방)';$('peelBtn').after(b);
+ b.onclick=()=>{if(QE.t>0||peelOpen)return;let best=-1,bd=1e9;mandarins.forEach((m,i)=>{if(!isAvail(i)||m.fly)return;const d=m.g.position.distanceToSquared(me.g.position);if(d<bd){bd=d;best=i;}});if(best<0)return;
+  JZ.cnt[best]++;jzSend({t:'pick',i:best,c:JZ.cnt[best],ts:Date.now()});JZ.done|=1<<best;jzSend({t:'done',i:best});peelStarted++;peelDone++;
+  QE.t=2.2;squishSnd&&squishSnd();[.5,1.1,1.7].forEach(d=>setTimeout(()=>{eatSnd();},d*1000));bubbleAt(pos.x,1.7,pos.z,'냠냠 🍊');
+  if(peelStarted>=3)setTimeout(()=>showNotice('배는 부른데 맛있다! 🤤',2400,'juice'),1800);};}
+function qeFrame(dt){if(QE.t<=0)return;QE.t-=dt;const k=Math.sin((2.2-QE.t)*9);me.arms[1].rotation.x=-2.3+k*.35;me.arms[1].rotation.z=.6;me.arms[0].rotation.x=-.6;if(QE.t<=0)me.arms[1].rotation.z=.25;}
+function g41Frame(dt){const free=started&&level===0&&!SLIDE.ride&&!cur;
+ $('gslideBtn').classList.toggle('show',free&&Math.hypot(pos.x-GSL.lad.x,pos.z-GSL.lad.z)<2.4);
+ $('quickEatBtn').classList.toggle('show',cur===juiceP&&!peelOpen&&QE.t<=0&&mandarins.some(m=>m.active));}
 function nbFrame(dt){
  if(!NB.merged){NB.merged=1;mergeUnder(SK.a.body,new Set([...SK.a.legs,...SK.a.arms]));} // 꼬마 몸통 합치기 (성능 구역 준비 뒤)
  // 둥둥 떠 있는 것들
@@ -196,4 +255,3 @@ function nbFrame(dt){
   if(!NB.inkMet){NB.inkMet=true;popText('😳 …등에 용이?!');}
   bubbleAt(ip.x,2.55,ip.z,INK_LINES[(Math.random()*INK_LINES.length)|0]);
   const v=new THREE.Vector3(ip.x-camera.position.x,0,ip.z-camera.position.z).normalize();voice([['o',.12],['a',.12],['e',.12],['yo',.32]],rnd(100,120),.16,v.x*Math.cos(camYaw)-v.z*Math.sin(camYaw));}}
-

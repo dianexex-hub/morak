@@ -37,7 +37,7 @@ solid(SX0-.25,SX0-.15,0,1,SZ0,SZ1,darkWood,0,0);[SZ0,37,SZ1-.05].forEach(z=>soli
 solid(SX0,SX1,0,1,SZ1-.1,SZ1,darkWood,0,0);
 boxes.push({x0:SX0-.3,x1:12,z0:BBZ0,z1:SZ1-.4,lv:-1});
 solid(11.7,12,Y1,-.3,BZ0,SZ1,inWood,1); // B1 wall east of stairs
-nbSign(7.0,32.2,[3,30],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 매점'],'#f6efe0','#8a3b22');
+nbSign(6.6,34.6,[2,34.6],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 매점'],'#f6efe0','#8a3b22');
 // ---- 1층 칸막이 ----
 wallX(-12,BZ0+T,52,0,H1,graniteM,0,[[42,43.6]],2.5);wallX(12,BZ0+T,52,0,H1,graniteM,0,[[42,43.6]],2.5);
 wallZ(52,-12,12,0,H1,graniteM,0,[[-4.5,-2.5],[2.5,4.5]],2.5);
@@ -48,7 +48,9 @@ wallZ(52,BX0+T,BX1-T,UH,H2,partM,1);
 wallX(-15,BZ0+T,52,UH,H2,partM,1,[[33.2,34.6],[44.9,46.1]],2.4);wallZ(40,BX0+T,-15,UH,H2,partM,1);
 wallX(15,BZ0+T,52,UH,H2,partM,1,[[33.2,34.6],[44.9,46.1]],2.4);wallZ(40,15,BX1-T,UH,H2,partM,1);
 // ---- 바닥 무늬 ----
-flat(23.7,23.7,lobbyFloorM,0,40,.012);
+// 로비 대리석: 지하 계단 구멍(SX0~SX1, SZ0~SZ1)을 비우고 네 조각으로 깖 (무늬는 한 장처럼 이어지게 UV를 월드 좌표로)
+[[-11.85,SX0,28.15,51.85],[SX0,11.85,28.15,SZ0],[SX0,11.85,SZ1,51.85]].forEach(([x0,x1,z0,z1])=>{const o=flat(x1-x0,z1-z0,lobbyFloorM,(x0+x1)/2,(z0+z1)/2,.012);
+ const uv=o.geometry.attributes.uv,ps=o.geometry.attributes.position;for(let i=0;i<uv.count;i++){const wx=(x0+x1)/2+ps.getX(i),wz=(z0+z1)/2-ps.getY(i);uv.setXY(i,(wx+11.85)/23.7,1-(wz-28.15)/23.7);}uv.needsUpdate=true;});
 flat(11.55,23.55,maruMat,-17.93,40.08,.012);flat(11.55,23.55,maruMat,17.93,40.08,.012);
 flat(11.55,23.55,bathFloorM,-17.93,63.93,.012);flat(11.55,23.55,bathFloorM,17.93,63.93,.012);flat(23.7,23.55,maruMat,0,63.93,.012);
 flat(30,11.85,carpetM,0,45.93,UH+.012);flat(4.5,11.7,carpetM,-12.75,34.15,UH+.012);flat(4.5,11.7,carpetM,12.75,34.15,UH+.012);
@@ -190,8 +192,7 @@ const SLEEP=[];{const mc=[0x3a4a7a,0x4a3a6a];[-22.3,-20.4,-18.5,-16.6].forEach((
 const labTex=canvasTex(512,330,(g,w,h)=>{g.fillStyle='#3a2a1c';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#e9cf8a');gr.addColorStop(.5,'#c9a65a');gr.addColorStop(1,'#a8843e');g.fillStyle=gr;g.fillRect(20,20,w-40,h-40);
  g.strokeStyle='#7a5c22';g.lineWidth=6;g.strokeRect(34,34,w-68,h-68);g.fillStyle='#3a2a10';g.textAlign='center';g.font='bold 52px sans-serif';g.fillText('626호',w/2,112);g.font='bold 118px serif';g.fillText('RxN Lab',w/2,248);});
 const LAB={x:-15,z:45.5,w:1.15,h:2.05,sx:-14.2,sz:45.5};
-const labDoor=solid(-15.05,-14.95,UH,UH+LAB.h,LAB.z-LAB.w/2,LAB.z+LAB.w/2,lam(0x4a3a2e),0);boxes.push({x0:-15.2,x1:-14.8,z0:44.9,z1:46.1,lv:1});
-const knobM=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),lam(0xd9b45a));knobM.position.set(-14.9,UH+1.0,LAB.z+.42);scene.add(knobM);
+// 🧪 feature/rxn-lab: 626호 개방 시험 — 잠긴 판문 대신 여닫이문(문 만들기는 makeDoor 정의 뒤, RXN 구역)
 plane(.62,.4,lam(0xffffff,{map:labTex}),-14.93,UH+1.42,LAB.z,Math.PI/2);
 exitSign(-14.83,UH+LAB.h+.3,LAB.z,Math.PI/2);
 const MCH=[];{const cm=lam(0x3a2a24),cs=lam(0x6a4a3a);[30.6,33.2,36,38.4].forEach(z=>{const x=21.8,g=new THREE.Group();g.position.set(x,UH,z);g.rotation.y=-Math.PI/2;scene.add(g);
@@ -239,7 +240,8 @@ function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12)return ['1층 · 노곤 식당','라면 끓는 냄새… (주문은 아직 못 해요)'];
  return [`1층 · ${x<0?'남탕':'여탕'}`,'온탕 · 열탕 · 냉탕 · 샤워 · 건식 사우나'];}
 function f2Hud(){const x=pos.x,z=pos.z;
- if(Math.hypot(x-LAB.sx,z-LAB.sz)<2.5)return ['2층 · 626호 앞','RxN Lab · 문이 잠겨 있어요'];
+ if(x<-15&&z>RXN.z0&&z<RXN.z1)return ['2층 · 626호 RxN Lab',"Jang's Favorite LAB 2026 · 사랑넘치는 연구실!"];
+ if(Math.hypot(x-LAB.sx,z-LAB.sz)<2.5)return ['2층 · 626호 앞','RxN Lab · 문이 열려 있어요'];
  if(x<-15&&z<40)return ['2층 · 수면실',lying?'쿨쿨… 💤':'쉿… 매트에 누울 수 있어요'];
  if(x>15&&z<40)return ['2층 · 안마의자 라운지','의자 앞에서 안마를 받아 보세요'];
  if(x>15)return ['2층 · 만화방','빈백에 기대 만화책 한 권'];
@@ -248,6 +250,22 @@ function f2Hud(){const x=pos.x,z=pos.z;
 
 // ================= front double door + generic swing doors =================
 const doors=[];
+// ===== 🧪 626호 RxN Lab (feature/rxn-lab 시험) =====
+// Blender 모형 assets/rxn_lab.glb (tools/rxn_lab.py). 약 15평(7.5×6.6m): 방 안쪽 x -22.65~-15.15, z 40.15~46.75, 천장 2.7m. 문은 북서 구석(포스터 벽 옆). 게임 좌표 그대로 짜서 y만 UH로 올림.
+const RXN={x0:-22.65,x1:-15.15,z0:40.15,z1:46.75,hc:2.7,box:[[-17.5, -16.0, 46.0, 46.75], [-19.0, -17.5, 46.0, 46.75], [-20.5, -19.0, 46.0, 46.75], [-20.2, -19.4, 44.8, 46.0], [-21.9, -20.65, 46.1, 46.7], [-22.65, -21.7, 44.85, 46.15], [-22.65, -22.15, 43.95, 44.8], [-18.85, -17.35, 42.55, 43.32], [-20.35, -18.85, 42.55, 43.32], [-18.85, -17.35, 43.32, 44.1], [-20.35, -18.85, 43.32, 44.1], [-21.5, -20.35, 42.8, 43.95], [-18.67, -16.03, 40.15, 40.65], [-19.2, -18.7, 40.2, 40.75], [-19.55, -18.85, 40.95, 41.65], [-19.78, -19.62, 40.15, 41.6], [-21.4, -19.75, 40.15, 40.9], [-22.65, -21.4, 40.15, 40.71], [-15.71, -15.2, 40.25, 40.9], [-15.65, -15.15, 41.2, 41.7], [-15.65, -15.2, 41.9, 42.7], [-15.61, -15.2, 42.75, 43.15], [-17.35, -15.75, 41.05, 42.35], [-15.65, -15.2, 46.15, 46.65]]};
+(function(){
+ [[BX0,-15,46.75,47.1],[BX0,-22.65,40,46.75]].forEach(([x0,x1,z0,z1])=>{solid(x0,x1,UH,H2,z0,z1,lam(0xd8d0bf),1,1).visible=false;}); // 칸막이·창 벽: 충돌·카메라 막기(모양은 모형에)
+ RXN.box.forEach(b=>boxes.push({x0:b[0],x1:b[1],z0:b[2],z1:b[3],lv:1}));
+ if(!THREE.GLTFLoader)return;
+ new THREE.GLTFLoader().load('assets/rxn_lab.glb',gl=>{
+  gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material,map=m.map;
+   if(map)map.encoding=THREE.LinearEncoding;
+   const c=m.color.clone().convertLinearToSRGB();
+   o.material=m.emissive&&m.emissive.r>.5?new THREE.MeshBasicMaterial({color:0xffffff}):new THREE.MeshLambertMaterial({map,color:map?0xffffff:c,side:m.side,emissive:m.name==='ceilT'?0x8a8a86:0,emissiveMap:m.name==='ceilT'?map:null});
+   o.userData.dyn=1;});
+  gl.scene.position.y=UH;scene.add(gl.scene);RXN.g=gl.scene;
+ },undefined,e=>console.warn('RxN Lab 모형 불러오기 실패',e));
+})();
 function makeDoor(o){ // o:{hx,hz,dx,dz,w,h,y,lv,swingX,swingZ,mat,locked}
  const piv=new THREE.Group();piv.position.set(o.hx,o.y,o.hz);const base=Math.atan2(-o.dz,o.dx);piv.rotation.y=base;
  const leaf=new THREE.Mesh(new THREE.BoxGeometry(o.w,o.h,.06),o.mat||lam(0x8a6a4a));leaf.position.set(o.w/2,o.h/2,0);piv.add(leaf);
@@ -255,6 +273,17 @@ function makeDoor(o){ // o:{hx,hz,dx,dz,w,h,y,lv,swingX,swingZ,mat,locked}
  scene.add(piv);const perp=[-Math.sin(base),-Math.cos(base)];const sgn=Math.sign(perp[0]*o.swingX+perp[1]*o.swingZ)||1;
  const d={piv,base,sgn,open:0,cx:o.hx+o.dx*o.w/2,cz:o.hz+o.dz*o.w/2,lv:o.lv,locked:!!o.locked};doors.push(d);return d;}
 const glassDoorM=lam(0xc9b48e);
-makeDoor({hx:-1.6,hz:BZ0+T+.04,dx:1,dz:0,w:1.6,h:2.9,y:0,lv:0,swingX:0,swingZ:1,mat:glassDoorM});
-makeDoor({hx:1.6,hz:BZ0+T+.04,dx:-1,dz:0,w:1.6,h:2.9,y:0,lv:0,swingX:0,swingZ:1,mat:glassDoorM});
+// 정문: 유리 자동문 (양쪽으로 미끄러져 열림, 사람이 가까이 오면). 움직임은 메인 루프의 doors 갱신에서 sdoors도 같이
+const sdoors=[];
+{const gl=new THREE.MeshLambertMaterial({color:0xbfe3ee,transparent:true,opacity:.32,depthWrite:false}),fr=lam(0x9aa3ab),zz=BZ0+T+.06;
+ [-1,1].forEach(k=>{const g=new THREE.Group();g.userData.dyn=1;
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(1.56,2.84,.03),gl);pane.position.y=1.45;g.add(pane);
+  for(const x of [-.79,.79]){const v=new THREE.Mesh(new THREE.BoxGeometry(.05,2.9,.06),fr);v.position.set(x,1.45,0);g.add(v);}
+  for(const y of [.03,2.88]){const h=new THREE.Mesh(new THREE.BoxGeometry(1.62,.06,.06),fr);h.position.set(0,y,0);g.add(h);}
+  const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.5,.05),fr);hd.position.set(-k*.66,1.1,.05);g.add(hd);
+  g.position.set(k*.8,0,zz);scene.add(g);sdoors.push({g,k,open:0,cx:0,cz:zz,lv:0});});
+ const head=new THREE.Mesh(new THREE.BoxGeometry(3.4,.22,.18),fr);head.position.set(0,3.0,zz);scene.add(head);
+ const eye=new THREE.Mesh(new THREE.BoxGeometry(.3,.05,.05),new THREE.MeshBasicMaterial({color:0x5dff8a}));eye.position.set(0,2.88,zz+.1);scene.add(eye);
+ const lab=new THREE.Mesh(new THREE.PlaneGeometry(.9,.18),lam(0xffffff,{map:canvasTex(256,52,(g,w,h)=>{g.fillStyle='#1c1c1e';g.fillRect(0,0,w,h);g.fillStyle='#ffd9a0';g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('자동문 AUTO',w/2,h/2+1);})}));
+ lab.position.set(0,1.55,zz-.03);lab.rotation.y=Math.PI;scene.add(lab);}
 

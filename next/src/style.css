@@ -88,6 +88,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:va
 #chatLog .me{color:#e8e2ff;font-style:italic}
 #chatLog .warn{color:#ff6b6b;font-weight:700}
 #chatLog .sys{opacity:.55;font-size:12px}
+#chatLog .mine{color:#e8e2ff}#chatLog b{color:#ffd9a0;font-weight:700}
+#chatBtn.new::after{content:'';position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:#ff5a4a}#chatBtn{position:relative}
 #chatForm{display:flex;gap:6px;padding:8px}
 #chatIn{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:8px 12px;font:14px 'Noto Sans KR',sans-serif;outline:none;-webkit-user-select:text;user-select:text}
 #chatForm .btn{padding:8px 12px;font-size:13px}

@@ -17,16 +17,18 @@
 <div id="help"><b>노곤 이용 안내</b> <span class="vtxt" style="opacity:.6;font-size:12px"></span><br>
 · 이동: WASD / 방향키, 마우스 드래그로 시점 회전, 휠로 줌<br>
 · 휴대폰: 왼쪽 화면 밀어 걷기, 오른쪽 밀어 시점 회전<br>
-· 입장할 때 프런트 키오스크에서 닉네임·얼굴·옷·모자·액세서리를 꾸며요 (키오스크 앞에서 다시 꾸미기 가능)<br>
+· 입장할 때 프런트 키오스크에서 닉네임·얼굴·옷·모자·액세서리를 꾸며요 — 액세서리는 여러 개 같이, 🏸 배드민턴 옷·라켓·가방도 있어요 (키오스크 앞에서 다시 꾸미기 가능)<br>
 · 1층 로비: 프런트 🤵 지배인 심(직접 체크인)·키오스크, 양옆 대계단으로 2층(수면실·안마의자·만화방·626호)<br>
 · 남탕·여탕 탈의실: 사물함 앞에서 갈아입기, 세신 맛사지 메뉴판, 뒤쪽 실내 목욕탕 · 가운데 뒤쪽 노곤 식당<br>
 · 로비 오른쪽 계단 ↓ 지하 찜질방: 불가마 · 박현빈 사랑방 · Alaska Pink Salt 방 · 편백열방 · 옥보석방 · 습식사우나<br>
-· 바깥: 노천탕 · 폭포탕 · 히노키탕 · 탄산탕 · 🍊귤탕(이벤트), 세신 코너, 노지감귤상, 담장 너머 큰 폭포<br>
+· 바깥: 노천탕 · 폭포탕 · 히노키탕 · 탄산탕 · 🍊귤탕(이벤트), 세신 코너, 배드민턴 잘치는 성민서상, 담장 너머 큰 폭포<br>
 · 매점은 바깥 왼편과 찜질방에 있어요. 팔찌로 태그하면 나갈 때 계산!<br>
-· 🍊귤탕에서 귤을 직접 까먹을 수 있어요 (껍질 → 귤락 → 반 가르기 → 한 조각씩). 귤탕은 같은 탕방 사람들과 함께 써요 — 귤이 다 떨어지면 농부이 채워줘요<br>
-· 🐴 농부이 가끔(10분에 3분쯤) 말을 타고 바깥을 순찰해요<br>
-· 🛗 엘리베이터(로비 안쪽, 지하·1층·2층 같은 자리)로 🇫🇷 23층 옥상에 가요: 프랑스식 정원, 큰 노천탕(수영 레인·수압 안마·폭포·분수), 온실, 별보기 데크, 고양이와 개<br>
+· 🍊귤탕에서 귤을 직접 까먹을 수 있어요 (껍질 → 귤락 → 반 가르기 → 한 조각씩), 바쁘면 「그냥 먹기」. 🛝 탑에서 세 바퀴 빙글빙글 귤 슬라이드! 귤탕은 같은 탕방 사람들과 함께 써요 — 귤이 다 떨어지면 농부 이상민이 채워줘요<br>
+· 🐴 농부 이상민이 가끔(10분에 3분쯤) 말을 타고 바깥을 순찰해요<br>
+· 🛗 엘리베이터(로비 안쪽)로 🇫🇷 23층 옥상에 가요 — 🚧 지금 1·2층은 수리 중이라 지하 찜질방에서 타요: 프랑스식 정원, 큰 노천탕(수영 레인·수압 안마·폭포·분수), 온실, 별보기 데크, 고양이와 개<br>
 · 🏓 찜질방 탁구 · 🥚 계란 박치기 · 🧽 등 밀어주기 · ♨🧊 냉온탕 챌린지 · 📺 TV 채널 6개 · 🧾 정문 앞 퇴장 영수증<br>
+· 🌌 밤에는 별이 쏟아져요: 보름달·🌠별똥별 세례, 고개를 들어 별자리 5개를 찾아보세요 (가로등도 켜져요)<br>
+· 💬 채팅으로 같은 탕방 사람들과 이야기해요 (기록은 안 남아요)<br>
 · 같은 주소로 들어온 사람들과 한 탕방에 모여요 (방당 최대 12명)</div>
 <div id="bar">
   <button class="btn" id="ahBtn">♨ 좋다~!</button>
@@ -43,7 +45,7 @@
 <div id="notice"></div>
 <div id="ask"><div id="askQ"></div><div id="askBtns"></div></div>
 <div id="subtitle"></div>
-<div id="chat"><div id="chatHead"><span>💬 채팅</span><span id="chatX">접기 ▾</span></div><div id="chatLog"><div class="sys">하고 싶은 말을 적어보세요</div></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="80" placeholder="메시지 입력" enterkeyhint="send"><button class="btn hi" type="submit">보내기</button></form></div>
+<div id="chat"><div id="chatHead"><span>💬 채팅</span><span id="chatX">접기 ▾</span></div><div id="chatLog"><div class="sys">같은 탕방 손님들과 이야기해요 · 기록은 남지 않아요</div></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="80" placeholder="메시지 입력" enterkeyhint="send"><button class="btn hi" type="submit">보내기</button></form></div>
 <div id="ver"></div>
 <div id="joy"><div id="knob"></div></div>
 <svg id="drink" viewBox="0 0 110 240"></svg>

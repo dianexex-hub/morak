@@ -68,12 +68,29 @@ function labTrigger(){labState=1;awkwardSnd();showNotice(LAB_MSG,4200,'red');
 // ---- fake chat ([속마음]) — stays on this screen only, never sent ----
 const chatEl=$('chat'),chatLog=$('chatLog');
 function setChat(open){chatEl.classList.toggle('show',open);$('chatBtn').style.display=open?'none':'block';}
-$('chatBtn').onclick=()=>{setChat(true);if(!coarse)$('chatIn').focus();};
+$('chatBtn').onclick=()=>{setChat(true);$('chatBtn').classList.remove('new');if(!coarse)$('chatIn').focus();};
 $('chatX').onclick=()=>setChat(false);
-$('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';
- const a=document.createElement('div');a.className='me';a.textContent=(level===2?'[Pensée] ':'[속마음] ')+v;chatLog.appendChild(a);
- setTimeout(()=>{const w=document.createElement('div');w.className='warn';w.textContent=level===2?'Silence dans les thermes, s’il vous plaît. (Le gérant Sim)':'온천 내에서는 조용히 해야합니다. (지배인 심)';chatLog.appendChild(w);chatLog.scrollTop=chatLog.scrollHeight;},350);
- chatLog.scrollTop=chatLog.scrollHeight;if(coarse)$('chatIn').blur();};
+// 💬 v4.1 진짜 채팅: 같은 탕방(P2P) 사람들에게 보냄. 기록은 안 남음. 가끔 지배인 심이 「쉿~」 하고 끼어듦.
+const CHAT={last:0,shh:0,bub:[],BAD:/(씨\s*발|시\s*발|ㅅ\s*ㅂ|ㅆ\s*ㅂ|병\s*신|ㅂ\s*ㅅ|좆|존\s*나|졸\s*라|개\s*새|지\s*랄|ㅈ\s*ㄹ|미친\s*놈|미친\s*년|꺼\s*져|fuck|shit|bitch)/gi};
+const chatClean=t=>String(t).replace(/[\u0000-\u001f]/g,'').trim().slice(0,80).replace(CHAT.BAD,m=>'♨'.repeat(Math.min(3,m.replace(/\s/g,'').length)));
+function chatLine(who,txt,cls){const d=document.createElement('div');if(cls)d.className=cls;if(who){const b=document.createElement('b');b.textContent=who+': ';d.appendChild(b);}d.appendChild(document.createTextNode(txt));chatLog.appendChild(d);
+ while(chatLog.children.length>60)chatLog.removeChild(chatLog.firstChild);chatLog.scrollTop=chatLog.scrollHeight;}
+function chatBubble(av,txt,y){if(!av||!av.g)return;const lines=[];let t=txt;while(t.length&&lines.length<2){lines.push(t.slice(0,16));t=t.slice(16);}if(t.length)lines[1]=lines[1].slice(0,15)+'…';
+ const tex=canvasTex(512,lines.length>1?176:112,(g,w,h)=>{g.font='bold 40px "Noto Sans KR", sans-serif';const tw=Math.min(w-8,Math.max(...lines.map(l=>g.measureText(l).width))+44);
+  g.fillStyle='rgba(255,255,255,.94)';g.beginPath();if(g.roundRect)g.roundRect((w-tw)/2,4,tw,h-24,28);else g.rect((w-tw)/2,4,tw,h-24);g.fill();g.beginPath();g.moveTo(w/2-14,h-21);g.lineTo(w/2+14,h-21);g.lineTo(w/2,h-2);g.fill();
+  g.fillStyle='#2a2440';g.textAlign='center';g.textBaseline='middle';lines.forEach((l,i)=>g.fillText(l,w/2,4+(h-24)/(lines.length*2)*(i*2+1)));});
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,fog:false}));sp.scale.set(2,lines.length>1?.69:.44,1);sp.position.y=y||2.5;sp.renderOrder=5;
+ CHAT.bub=CHAT.bub.filter(b=>{if(b.av===av){b.av.g.remove(b.sp);b.sp.material.map.dispose();return false;}return true;});av.g.add(sp);CHAT.bub.push({av,sp,t:5.5});}
+function chatFrame(dt){CHAT.bub=CHAT.bub.filter(b=>{b.t-=dt;b.sp.material.opacity=Math.min(1,b.t/.6);if(b.t>0)return true;b.av.g.remove(b.sp);b.sp.material.map.dispose();return false;});}
+function chatRecv(d,id){const p=NET.peers.get(id);if(!p||!d||typeof d.m!=='string')return;const now=performance.now();if(now-(p.lastChat||0)<800)return;p.lastChat=now;
+ const m=chatClean(d.m);if(!m)return;const nm=(p.a.look&&p.a.look.n)||'손님';chatLine(nm,m);if(lvOf(p.t.y)===level)chatBubble(p.a,m,p.t.l?1.3:2.5);
+ if(!chatEl.classList.contains('show')){$('chatBtn').classList.add('new');}}
+$('chatForm').onsubmit=e=>{e.preventDefault();const v=chatClean($('chatIn').value);if(!v)return;const now=performance.now();if(now-CHAT.last<900)return;CHAT.last=now;$('chatIn').value='';
+ const alone=!(NET.mode==='on'&&NET.peers.size);if(NET.mode==='on'&&NET.chat)NET.chat.send({m:v}).catch(()=>{});
+ chatLine((myLook&&myLook.n)||'나',v,'mine');chatBubble(me,v,lying?1.3:2.5);
+ if(alone&&!CHAT.soloTold){CHAT.soloTold=1;setTimeout(()=>chatLine('','지금 이 탕방엔 나 혼자예요. 누가 들어오면 보여요','sys'),300);}
+ if(now-CHAT.shh>70000&&Math.random()<.18){CHAT.shh=now;setTimeout(()=>chatLine('',level===2?'Chut~ un peu de calme dans les thermes… (Le gérant Sim)':'쉿~ 온천에서는 조금만 조용히… 🤫 (지배인 심)','warn'),900);}
+ if(coarse)$('chatIn').blur();};
 // ---- top buttons ----
 $('timeBtn').onclick=()=>{modeI=(modeI+1)%modes.length;};
 $('snowBtn').onclick=()=>{snowOn=!snowOn;$('snowBtn').textContent=snowOn?'❄ 눈 켜짐':'❄ 눈 꺼짐';$('snowBtn').classList.toggle('off',!snowOn);};

@@ -39,7 +39,7 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy);if(l>50){dx*=50/l;dy*=50/l;}joy.x=dx/50;joy.y=dy/50;knob.style.transform=`translate(${dx}px,${dy}px)`;}
- else if(e.pointerId===look.id){const s=e.pointerType==='touch'?.007:.004;camYaw-=(e.clientX-look.lx)*s;camPitch+=(e.clientY-look.ly)*s;camPitch=Math.max(-.12,Math.min(1.3,camPitch));look.lx=e.clientX;look.ly=e.clientY;}
+ else if(e.pointerId===look.id){const s=e.pointerType==='touch'?.007:.004;camYaw-=(e.clientX-look.lx)*s;camPitch+=(e.clientY-look.ly)*s;camPitch=Math.max(pitchMin(),Math.min(1.3,camPitch));look.lx=e.clientX;look.ly=e.clientY;}
 });
 const endP=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyEl.style.display='none';}if(e.pointerId===look.id)look.id=null;};
 canvas.addEventListener('pointerup',endP);canvas.addEventListener('pointercancel',endP);

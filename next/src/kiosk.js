@@ -36,15 +36,15 @@ function kContent(){const s=KSTEPS[kStep][0],L=kLook;
  if(s==='top')return sec('상의를 골라 주세요 👕','tp','tc',TOPS);
  if(s==='bot')return sec('하의를 골라 주세요 👖','bt','bc',BOTS);
  if(s==='hat')return sec('모자를 골라 주세요 🧢','ht','htc',HATS)+`<div class="kHint">온천 안에서는 「머리」 버튼으로 수건·양머리로 바꿔 쓸 수 있어요</div>`;
- if(s==='acc')return sec('액세서리를 골라 주세요 ✨','ac','acc',ACCS);
+ if(s==='acc')return sec('액세서리를 골라 주세요 ✨ (여러 개 가능)','am','acc',ACCS);
  const chip=c=>`<i class="kChip" style="background:${hexOf(c)}"></i>`;
  return `<h3>이대로 체크인할까요?</h3><table class="kSum">
   <tr><th>닉네임</th><td>${(L.n||'').replace(/</g,'&lt;')}</td></tr>
   <tr><th>얼굴</th><td>${chip(L.sk)} ${EYES[L.ey][0]} · ${MOUTHS[L.mo][0]} · ${HAIRS[L.hr][0]} ${L.hr?chip(L.hc):''}</td></tr>
   <tr><th>상의</th><td>${chip(L.tc)} ${TOPS[L.tp][0]}</td></tr><tr><th>하의</th><td>${chip(L.bc)} ${BOTS[L.bt][0]}</td></tr>
-  <tr><th>모자</th><td>${L.ht?chip(L.htc)+' ':''}${HATS[L.ht][0]}</td></tr><tr><th>액세서리</th><td>${L.ac?chip(L.acc)+' ':''}${ACCS[L.ac][0]}</td></tr>
+  <tr><th>모자</th><td>${L.ht?chip(L.htc)+' ':''}${HATS[L.ht][0]}</td></tr><tr><th>액세서리</th><td>${accMask(L)?chip(L.acc)+' '+ACCS.filter((_,i)=>i&&accMask(L)&(1<<i)).map(a=>a[0]).join(', '):'없음'}</td></tr>
   <tr class="fee"><th>입욕료</th><td>₩0 <small>(개발자가 아직 돈 받는 법을 몰라요)</small></td></tr></table><div class="kHint">바꾸고 싶은 단계는 위의 탭을 눌러 다시 고를 수 있어요</div>`;}
-function kMark(){document.querySelectorAll('#kOpt [data-k]').forEach(b=>b.classList.toggle('on',String(kLook[b.dataset.k])===b.dataset.v));
+function kMark(){document.querySelectorAll('#kOpt [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==='am'?(+b.dataset.v?!!(accMask(kLook)&(1<<+b.dataset.v)):!accMask(kLook)):String(kLook[b.dataset.k])===b.dataset.v));
  document.querySelectorAll('#kOpt [data-kc]').forEach(i=>{i.value=hexOf(kLook[i.dataset.kc]);const lab=i.parentNode,cus=!document.querySelector(`#kOpt .ks[data-k="${i.dataset.kc}"].on`);lab.classList.toggle('on',cus);if(cus)lab.style.background=hexOf(kLook[i.dataset.kc]);else lab.style.background='';});}
 function kShow(){const st=$('kSteps');st.innerHTML=KSTEPS.map((s,i)=>`<button data-step="${i}" class="${i===kStep?'on':i<kStep?'done':''}">${i+1} ${s[1]}</button>`).join('');
  const o=$('kOpt');o.innerHTML=kContent();o.scrollTop=0;kMark();
@@ -55,7 +55,9 @@ function kShow(){const st=$('kSteps');st.innerHTML=KSTEPS.map((s,i)=>`<button da
  const on=st.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});}
 function kNeedName(){const h=$('kNickHint');if(!h)return;h.classList.remove('bad');void h.offsetWidth;h.classList.add('bad');h.textContent='닉네임을 먼저 입력해 주세요 (🎲 랜덤도 돼요)';awkwardSnd&&awkwardSnd();}
 function kGo(i){if(i>0&&!kLook.n){kStep=0;kShow();kNeedName();return;}kStep=Math.max(0,Math.min(KSTEPS.length-1,i));tapSnd();kShow();}
-$('kOpt').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=+b.dataset.v;kLook[k]=v;
+$('kOpt').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=+b.dataset.v;
+ if(k==='am'){const m=accMask(kLook);kLook.am=v?m^(1<<v):0;if(v&&(kLook.am&(1<<v)))kLook.acc=ACCS[v][2];syncAc(kLook);tapSnd();kMark();kRefresh();return;}
+ kLook[k]=v;
  const def={tp:['tc',TOPS],bt:['bc',BOTS],ht:['htc',HATS],ac:['acc',ACCS]}[k];if(def)kLook[def[0]]=def[1][v][2];tapSnd();kMark();kRefresh();});
 $('kOpt').addEventListener('input',e=>{const i=e.target;if(!i.dataset||!i.dataset.kc)return;kLook[i.dataset.kc]=parseInt(i.value.slice(1),16);kMark();kRefresh();});
 $('kSteps').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b)kGo(+b.dataset.step);});
@@ -77,4 +79,3 @@ function verNum(v){const p=String(v).split('.');return (+p[0]||0)+parseFloat('0.
 async function checkUpdate(){try{const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const VERSION='([0-9.]+)'/);if(m&&verNum(m[1])>verNum(VERSION)){$('updTxt').textContent=`♨️ 새 버전 v${m[1]}이 나왔어요! 새로고침하면 적용돼요`;$('upd').classList.add('show');}}catch(_){}}
 $('updBtn').onclick=()=>location.reload();
 setTimeout(checkUpdate,15000);setInterval(checkUpdate,90000);
-

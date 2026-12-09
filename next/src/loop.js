@@ -52,7 +52,7 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;
+ me.soak=!!cur;animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
  dirV.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
@@ -64,15 +64,17 @@ function frame(now){
  if(curRoom){const r=curRoom,cp=camera.position;cp.x=Math.max(Math.min(r.x0,r.x1)+.3,Math.min(Math.max(r.x0,r.x1)-.3,cp.x));cp.z=Math.max(Math.min(r.z0,r.z1)+.3,Math.min(Math.max(r.z0,r.z1)-.3,cp.z));cp.y=Math.min(cp.y,Y1+RH-.25);}
  else if(level===-1&&!onS)camera.position.y=Math.min(camera.position.y,-.55);
  else if(level===0&&inBldg(pos.x,pos.z)&&!onS)camera.position.y=Math.min(camera.position.y,ceilY(pos.x,pos.z)-.3);
+ else if(level===1&&pos.x<-15&&pos.z>RXN.z0&&pos.z<RXN.z1)camera.position.y=Math.min(camera.position.y,UH+RXN.hc-.25);
  else if(level===1&&!onS)camera.position.y=Math.min(camera.position.y,H2-.3);
  camera.lookAt(tgt);
  sky.position.copy(camera.position);
  // ---- doors (open for anyone nearby on that floor) ----
  const people=[[pos.x,pos.z,level]];NET.peers.forEach(pp=>people.push([pp.px,pp.pz,lvOf(pp.t.y)]));walkers.forEach(w=>people.push([w.a.g.position.x,w.a.g.position.z,0]));
+ sdoors.forEach(d=>{let want=0;for(const q of people){if(q[2]===d.lv&&Math.abs(q[0]-d.cx)<2.2&&Math.abs(q[1]-d.cz)<2.6){want=1;break;}}d.open+=(want-d.open)*Math.min(1,dt*(want?3.5:2));d.g.position.x=d.k*(.8+1.55*d.open);});
  doors.forEach(d=>{let want=0;if(!d.locked)for(const q of people){if(q[2]===d.lv&&Math.hypot(q[0]-d.cx,q[1]-d.cz)<1.9){want=1;break;}}d.open+=(want-d.open)*Math.min(1,dt*(want?5:2.5));d.piv.rotation.y=d.base+d.sgn*d.open*Math.PI*.5;});
  // ---- 626호 ----
  const labD=level===1?Math.hypot(pos.x-LAB.sx,pos.z-LAB.sz):99;
- if(labD<2.1&&labState===0)labTrigger();else if(labD>3.2&&labState){labState=0;hideAsk();}
+ if(false&&labD<2.1&&labState===0)labTrigger(); // 🧪 개방 시험 중엔 잠김 안내 끔else if(labD>3.2&&labState){labState=0;hideAsk();}
  // ---- effects ----
  const sf=.55+.45*(1-dayF);
  if(window.nxGlowFrame)nxGlowFrame();
@@ -85,7 +87,7 @@ function frame(now){
  for(let k=0;k<14;k++){const i=(Math.random()*BN)|0;const [x,z]=randInPool(tp);bPos[i*3]=x;bPos[i*3+2]=z;}
  for(let i=0;i<BN;i++)bPos[i*3+1]=.07+Math.abs(Math.sin(TT*6+i))*.03;
  bGeo.attributes.position.needsUpdate=true;
- updMandarins(dt);farmFrame(dt,now);roamFrame(dt);nbFrame(dt);rpFrame(dt);v4Frame(dt);if(peelOpen)peelTick(dt);
+ updMandarins(dt);farmFrame(dt,now);roamFrame(dt);nbFrame(dt);rpFrame(dt);v4Frame(dt);displayFrame(dt);g41Frame(dt);sky41Frame(dt);chatFrame(dt);if(peelOpen)peelTick(dt);
  fans.forEach(f=>{f.blades.rotation.z-=dt*22;f.head.rotation.y=Math.sin(TT*.5+f.ph)*.8;});
  chimes.forEach((c,i)=>{c.rotation.z=Math.sin(TT*1.3+i)*.08;c.rotation.x=Math.sin(TT*.9+i*2)*.05;});
  snow.visible=snowOn&&(outdoor||level===2);
@@ -134,7 +136,7 @@ function frame(now){
   const inSS=outdoor&&pos.x>SS.x0&&pos.z>SS.z0;const bellNear=outdoor&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)<2.3;$('bellBtn').classList.toggle('show',bellNear);
   let pl='노곤',sb='';
   const xh=xHud();if(xh){pl=xh[0];sb=xh[1];}
-  else if(cur===juiceP&&!mandarins.some(m=>m.active||m.fly)){pl=`${cur.name} · ${cur.temp}`;sb=FARM.active?'농부 등장!':'귤이 다 떨어졌어요… 곧 농부이 와요';}
+  else if(cur===juiceP&&!mandarins.some(m=>m.active||m.fly)){pl=`${cur.name} · ${cur.temp}`;sb=FARM.active?'농부 이상민 등장!':'귤이 다 떨어졌어요… 곧 농부 이상민이 와요';}
   else if(cur){pl=`${cur.name} · ${cur.temp}`;sb=soakT>180?`담근 지 ${fmt(soakT)} · 슬슬 나와서 우유 한 잔 어때요?`:`담근 지 ${fmt(soakT)} · ${cur.desc}`;}
   else if(onS){pl='계단';sb=onS===STAIRS[0]?(level===0?'내려가면 찜질방이에요':'올라가면 1층 로비예요'):(level===0?'2층: 수면실 · 안마의자 · 만화방 · 626호':'내려가면 1층 로비예요');}
   else if(level===1){const r=f2Hud();pl=r[0];sb=r[1];}
@@ -142,7 +144,7 @@ function frame(now){
   else if(level===-1){if(curRoom){pl=curRoom.name.includes('·')?curRoom.name:curRoom.name;sb=curRoom.sub;}else{pl='지하 · 찜질방';sb=lying?'목침 베고 누워 있어요':mat?'매트에 누울 수 있어요':shopNear?'식혜에 맥반석 계란이죠':'방 6개 · 매트 · 매점 · TV';}}
   else{let near=null,nd=3;pools.forEach(q=>{const e=edgeDist(q,pos.x,pos.z);if(e<nd){nd=e;near=q;}});
    if(inSS){pl='세신 코너';sb=bellNear?'벽에 호출벨이 있어요':'사장님이 안 보이네요…';}
-   else if(Math.hypot(pos.x-ST.x,pos.z-ST.z)<4.5){pl='존나 용감한 노지감귤상';sb='제주 노지에서 비바람을 견딘 귤의 기상';}
+   else if(Math.hypot(pos.x-ST.x,pos.z-ST.z)<4.5){pl='🏸 배드민턴 잘치는 성민서상';sb='라켓 들고 날아올라 내리꽂는 점프 스파이크!';}
    else sb=shopNear?'매점이에요 · 목욕 끝엔 우유죠':near?`앞에 ${near.name}이 있어요 · ${near.temp}`:(pos.z<-22?'담장 너머로 큰 폭포가 보여요':'탕 안으로 걸어 들어가 보세요');}
   $('place').textContent=pl;$('sub').textContent=sb;
   const hh=kstHour();$('timeBtn').textContent=modeI===0?`🕐 실시간 ${String(Math.floor(hh)).padStart(2,'0')}:${String(Math.floor((hh%1)*60)).padStart(2,'0')}`:`🕐 ${modes[modeI][1]}`;

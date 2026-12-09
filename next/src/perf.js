@@ -4,7 +4,7 @@
 // (2) 김(수증기) 스프라이트 ~150개를 인스턴싱 한 번으로 그린다 (mkSprite → SB).
 // (3) 프레임이 낮으면 해상도를 자동으로 낮춘다. 주소에 ?fps를 붙이면 측정값이 보인다.
 const MSIG=new Map();
-function matSig(m){if(m===lampMat)return m.uuid;if(MSIG.has(m))return MSIG.get(m);const k=[m.type,m.color&&m.color.getHex(),m.emissive&&m.emissive.getHex(),m.map&&m.map.uuid,m.side,m.fog,m.vertexColors].join('|');MSIG.set(m,k);return k;}
+function matSig(m){if(m===lampMat||m.userData.keep)return m.uuid;if(MSIG.has(m))return MSIG.get(m);const k=[m.type,m.color&&m.color.getHex(),m.emissive&&m.emissive.getHex(),m.map&&m.map.uuid,m.side,m.fog,m.vertexColors].join('|');MSIG.set(m,k);return k;}
 function mergeable(o){const m=o.material,g=o.geometry;return o.isMesh&&!o.userData.dyn&&o.visible&&!Array.isArray(m)&&(m.type==='MeshLambertMaterial'||m.type==='MeshBasicMaterial')&&!m.transparent&&g.isBufferGeometry&&g.attributes.position&&g.attributes.normal&&g.attributes.uv;}
 const _v=new THREE.Vector3(),_nm=new THREE.Matrix3(),_rel=new THREE.Matrix4(),_inv=new THREE.Matrix4();
 function mergeInto(list,parent){if(list.length<2)return 1;_inv.copy(parent.matrixWorld).invert();

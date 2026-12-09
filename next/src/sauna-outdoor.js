@@ -111,7 +111,7 @@ circles.push({x:-18.2,z:10,r:2.3,lv:0});
 const benchO=new THREE.Mesh(new THREE.BoxGeometry(3,.45,.7),woodMat);benchO.position.set(-13,.35,17);scene.add(benchO);circles.push({x:-13,z:17,r:1,lv:0});
 const shops=[{x:-15.6,z:10,lv:0,r:3.4},{x:3.6,z:31.0,lv:-1,r:2.6}];
 
-// ================= 노지감귤상 (statue) =================
+// ================= 🏸 v4.2 배드민턴 잘치는 성민서상 (statue, 예전 노지감귤상 자리·받침대 그대로) =================
 const ST={x:-8.5,z:22.5};
 {const gran=lam(0xd4cfc4),granD=lam(0xb9b3a6);
  const plat=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.2,.3,24),granD);plat.position.set(ST.x,.15,ST.z);scene.add(plat);
@@ -119,25 +119,51 @@ const ST={x:-8.5,z:22.5};
  const pedTex=canvasTex(128,512,(g,w,h)=>{g.fillStyle='#d8d3c8';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,110,95,.45)';g.lineWidth=2;for(let y=0;y<h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}for(let k=0;k<400;k++){g.fillStyle=`rgba(${Math.random()<.5?60:255},${Math.random()<.5?60:255},60,${Math.random()*.08})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}});
  const ped=new THREE.Mesh(new THREE.BoxGeometry(1.4,4.2,1.4),lam(0xffffff,{map:pedTex}));ped.position.set(ST.x,.8+2.1,ST.z);scene.add(ped);blockers.push(ped);
  const cap=new THREE.Mesh(new THREE.BoxGeometry(1.6,.2,1.6),gran);cap.position.set(ST.x,5.1,ST.z);scene.add(cap);
- const txt=canvasTex(128,1024,(g,w,h)=>{g.clearRect(0,0,w,h);const s='존나 용감한 노지감귤상';const chars=[...s];let y=60;g.textAlign='center';g.textBaseline='middle';
-  chars.forEach(ch=>{if(ch===' '){y+=40;return;}g.font='bold 74px serif';g.fillStyle='#7a5a14';g.fillText(ch,w/2+2,y+2);g.fillStyle='#e0b444';g.fillText(ch,w/2,y);y+=84;});});
+ const txt=canvasTex(128,1024,(g,w,h)=>{g.clearRect(0,0,w,h);const s='배드민턴 잘치는 성민서상';const chars=[...s];let y=52;g.textAlign='center';g.textBaseline='middle';
+  chars.forEach(ch=>{if(ch===' '){y+=34;return;}g.font='bold 68px serif';g.fillStyle='#7a5a14';g.fillText(ch,w/2+2,y+2);g.fillStyle='#e0b444';g.fillText(ch,w/2,y);y+=77;});});
  const tp2=new THREE.Mesh(new THREE.PlaneGeometry(.55,4.0),new THREE.MeshLambertMaterial({map:txt,transparent:true}));tp2.position.set(ST.x,2.95,ST.z-.705);tp2.rotation.y=Math.PI;scene.add(tp2);
- // bronze mandarin general
- const bz=lam(0x4a4636,{emissive:0x0e0d08}),bz2=lam(0x3a3a2c);const F=new THREE.Group();F.position.set(ST.x,5.2,ST.z);F.rotation.y=Math.PI;
- const robe=new THREE.Mesh(new THREE.CylinderGeometry(.42,.78,1.5,14),bz);robe.position.y=.75;F.add(robe);
- const belt=new THREE.Mesh(new THREE.TorusGeometry(.47,.06,6,18),bz2);belt.rotation.x=Math.PI/2;belt.position.y=1.12;F.add(belt);
- const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),bz);shoulders.scale.set(1.1,.55,.8);shoulders.position.y=1.5;F.add(shoulders);
- const mand=new THREE.Mesh(new THREE.SphereGeometry(.55,20,16),bz);mand.scale.set(1,.88,1);mand.position.y=2.05;F.add(mand);
- for(let k=0;k<24;k++){const d=new THREE.Mesh(new THREE.SphereGeometry(.05,5,4),bz2);const a=Math.random()*6.28,b=Math.random()*3.14;d.position.set(Math.cos(a)*Math.sin(b)*.54,2.05+Math.cos(b)*.47,Math.sin(a)*Math.sin(b)*.54);F.add(d);}
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.2,6),bz2);stem.position.y=2.58;F.add(stem);
- for(let k=-1;k<=1;k+=2){const lf=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),bz2);lf.scale.set(1.4,.25,.6);lf.position.set(k*.2,2.6,0);lf.rotation.z=-k*.4;F.add(lf);}
- for(let k=-1;k<=1;k+=2){const e=new THREE.Mesh(new THREE.BoxGeometry(.14,.03,.03),bz2);e.position.set(k*.18,2.12,.52);e.rotation.z=k*.25;F.add(e);}
- const armR=new THREE.Mesh(new THREE.CylinderGeometry(.11,.1,.85,8),bz);armR.position.set(.55,1.25,.18);armR.rotation.set(-.5,0,.25);F.add(armR);
- const armL=new THREE.Mesh(new THREE.CylinderGeometry(.11,.1,.85,8),bz);armL.position.set(-.55,1.15,0);armL.rotation.z=-.2;F.add(armL);
- const sword=new THREE.Group();sword.position.set(.6,.55,.42);F.add(sword);
- const sheath=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,1.9,8),bz2);sheath.position.y=.95;sword.add(sheath);
- const guard=new THREE.Mesh(new THREE.BoxGeometry(.24,.05,.1),bz2);guard.position.y=1.5;sword.add(guard);
- scene.add(F);circles.push({x:ST.x,z:ST.z,r:1.9,lv:0});}
+ // 청동 성민서: 라켓 들고 점프 스파이크(스매시) — 공중에 뜬 몸, 앞발 끝만 청동 받침에 닿음. 앞(+z)이 탕 쪽
+ const bz=lam(0x4a4636,{emissive:0x0e0d08}),bz2=lam(0x3a3a2c),bzG=lam(0x8a7434,{emissive:0x2a2208});const F=new THREE.Group();F.position.set(ST.x,5.2,ST.z);F.rotation.y=Math.PI;
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),_u=V(0,1,0);
+ const seg=(a,b,r0,r1,m,cap)=>{const d=b.clone().sub(a),L=d.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L,10),m||bz);c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(_u,d.normalize());F.add(c);
+  if(cap!==0){const j=new THREE.Mesh(new THREE.SphereGeometry(r1*1.02,10,8),m||bz);j.position.copy(b);F.add(j);}return c;};
+ const ball=(p,r,m,sx,sy,sz)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m||bz);o.position.copy(p);if(sx)o.scale.set(sx,sy,sz);F.add(o);return o;};
+ // 받침(작은 청동 원판 + 발끝을 받치는 소용돌이 기둥)
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.1,22),bz2);disc.position.y=.05;F.add(disc);
+ seg(V(.02,.08,.02),V(.1,.3,.14),.13,.07,bz2);seg(V(.1,.3,.14),V(.15,.44,.24),.07,.045,bz2);
+ // 몸: 골반·몸통(뒤로 활처럼 젖힘)·가슴
+ const hip=V(0,1.24,0),chest=V(0,1.86,-.14),neck=V(0,2.04,-.16);
+ ball(hip,.2,bz,1.15,.8,.85);seg(hip,chest,.17,.2);ball(chest,.22,bz,1.18,.95,.8);seg(chest,neck,.07,.06);
+ // 배드민턴 치마(플레어)
+ const sk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.36,.3,16,1,true),bz);sk.material.side=THREE.DoubleSide;sk.position.set(0,1.12,.01);sk.rotation.x=-.12;F.add(sk);
+ // 머리 + 휘날리는 포니테일
+ const hc=V(0,2.24,-.12);ball(hc,.17,bz,1,1.08,1);
+ ball(V(0,2.31,-.16),.165,bz2,1.04,.9,1.02); // 머리카락
+ seg(V(0,2.34,-.3),V(0,2.3,-.5),.07,.06,bz2);seg(V(0,2.3,-.5),V(.04,2.18,-.72),.06,.025,bz2);
+ for(let s2=-1;s2<=1;s2+=2){const e=new THREE.Mesh(new THREE.BoxGeometry(.05,.02,.02),bz2);e.position.set(s2*.065,2.27,.04);F.add(e);} // 눈
+ const mo=new THREE.Mesh(new THREE.BoxGeometry(.06,.025,.02),bz2);mo.position.set(0,2.16,.035);F.add(mo); // 입(기합!)
+ // 오른팔(라켓 팔, -x쪽): 높이 뻗어 휘두르는 순간
+ const shR=V(-.25,1.92,-.14),elR=V(-.36,2.3,-.14),wrR=V(-.24,2.66,.04);
+ ball(shR,.09);seg(shR,elR,.075,.065);seg(elR,wrR,.065,.055);ball(wrR,.065);
+ // 라켓(청동, 손에서 위쪽 뒤로)
+ const rk=new THREE.Group();rk.position.copy(wrR);rk.quaternion.setFromUnitVectors(_u,V(.25,1,.45).normalize());rk.scale.setScalar(1.25);F.add(rk);
+ const hdl=new THREE.Mesh(new THREE.CylinderGeometry(.022,.026,.3,8),bz2);hdl.position.y=.12;rk.add(hdl);
+ const shf=new THREE.Mesh(new THREE.CylinderGeometry(.009,.012,.34,6),bzG);shf.position.y=.43;rk.add(shf);
+ const fr=new THREE.Mesh(new THREE.TorusGeometry(.13,.017,6,24),bzG);fr.scale.set(1,1.3,1);fr.position.y=.76;rk.add(fr);
+ for(let q=-2;q<=2;q++){const a=new THREE.Mesh(new THREE.BoxGeometry(.004,.31,.004),bzG);a.position.set(q*.045,.76,0);rk.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.24,.004,.004),bzG);b.position.set(0,.76+q*.055,0);rk.add(b);}
+ // 왼팔: 가슴 앞으로 끌어당겨 몸을 비트는 순간
+ const shL=V(.25,1.92,-.14),elL=V(.38,1.74,.16),wrL=V(.22,1.92,.36);
+ ball(shL,.09);seg(shL,elL,.075,.065);seg(elL,wrL,.065,.055);ball(wrL,.06);
+ // 다리: 왼다리는 무릎을 앞으로 끌어올리고, 오른다리는 뒤로 접어 차올림(가위 차기)
+ const hpL=V(.11,1.16,.02),knL=V(.15,.86,.34),ftL=V(.15,.47,.26),hpR=V(-.11,1.16,0),knR=V(-.13,.74,-.12),ftR=V(-.13,.66,-.56);
+ seg(hpL,knL,.1,.085);seg(knL,ftL,.085,.06);seg(hpR,knR,.1,.085);seg(knR,ftR,.085,.06);
+ const shoeL=new THREE.Mesh(new THREE.BoxGeometry(.11,.08,.22),bz2);shoeL.position.set(.15,.43,.3);shoeL.rotation.x=.9;F.add(shoeL);
+ const shoeR=new THREE.Mesh(new THREE.BoxGeometry(.11,.08,.22),bz2);shoeR.position.set(-.13,.7,-.63);shoeR.rotation.x=-1.25;F.add(shoeR);
+ // 셔틀콕(금빛, 라켓 면 바로 앞 — 맞는 순간)
+ const shG=new THREE.Group();shG.position.set(-.04,3.5,.68);shG.rotation.x=2.3;F.add(shG);
+ const ck=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),bzG);shG.add(ck);
+ const ft=new THREE.Mesh(new THREE.CylinderGeometry(.1,.04,.13,12,1,true),bzG);ft.material=bzG;ft.position.y=.09;shG.add(ft);
+ F.scale.setScalar(1.18);scene.add(F);circles.push({x:ST.x,z:ST.z,r:1.9,lv:0});}
 
 // ================= 세신 corner (outdoor, right-back) =================
 const SS={x0:24.6,x1:33.6,z0:20.8,z1:27.6};
@@ -166,4 +192,3 @@ const SS={x0:24.6,x1:33.6,z0:20.8,z1:27.6};
  plane(.75,.94,slipMat,26.2,1.75,SS.z1-.21,Math.PI);
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),signMat('세신 코너','#1e5bd8','#ffffff',512,128,72));sign.position.set(SS.x0+1.2,1.75,SS.z0-.04);sign.rotation.y=Math.PI;scene.add(sign);}
 const BELL={x:32.45,z:26.7};
-

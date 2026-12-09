@@ -28,10 +28,10 @@ function plane(w,h,mat,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(
 function signMat(txt,bg,fg,w,h,fs){return lam(0xffffff,{map:signTex(txt,bg,fg,w,h,fs)});}
 
 // ================= sky =================
-const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,.75,.5)},moonDir:{value:new THREE.Vector3(-.3,.6,-.7).normalize()},night:{value:0}};
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,.75,.5)},moonDir:{value:new THREE.Vector3(-.3,.6,-.7).normalize()},night:{value:0},t:shared.t};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,
 vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:`uniform vec3 top,hor,sunCol,sunDir,moonDir;uniform float night;varying vec3 vD;
+fragmentShader:`uniform vec3 top,hor,sunCol,sunDir,moonDir;uniform float night,t;varying vec3 vD;
 float hash(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}
 void main(){vec3 d=normalize(vD);float h=d.y;
 vec3 c=mix(hor,top,pow(clamp(h,0.,1.),.5));
@@ -39,9 +39,13 @@ if(h<0.)c=mix(hor,hor*.45,clamp(-h*5.,0.,1.));
 float s=max(dot(d,normalize(sunDir)),0.);
 c+=sunCol*(smoothstep(.9985,.9995,s)*2.+pow(s,10.)*.35)*(1.-night);
 float m=max(dot(d,moonDir),0.);
-c+=vec3(.95,.95,1.)*(smoothstep(.9993,.9997,m)*1.1+pow(m,60.)*.12)*night;
-float st=step(.9978,hash(floor(d*280.)))*night*smoothstep(.04,.3,h);
-c+=vec3(st*.9);
+float disc=smoothstep(.99895,.9991,m);vec3 mq=floor(d*900.);float mar=.82+.18*hash(floor(d*160.));
+c=mix(c,vec3(1.,.98,.9)*mar*1.15,disc*night);c+=vec3(.75,.8,1.)*(pow(m,24.)*.22+pow(m,300.)*.35)*night;
+float hz=night*smoothstep(.02,.25,h)*(1.-disc);
+float mw=exp(-pow(dot(d,normalize(vec3(.55,.35,-.75)))*3.2,2.))*(.55+.45*hash(floor(d*60.)));c+=vec3(.22,.24,.32)*mw*hz*.55;
+vec3 q1=floor(d*300.);float h1=hash(q1);float st=step(.9935,h1)*(.35+.65*fract(h1*917.))*(.7+.3*sin(t*(2.+fract(h1*53.)*3.)+h1*40.));
+vec3 q2=floor(d*620.);float h2=hash(q2+7.);st+=step(.990-mw*.012,h2)*.32;
+c+=vec3(.95,.97,1.)*st*hz;
 gl_FragColor=vec4(c,1.);}`}));
 scene.add(sky);
 
@@ -63,4 +67,3 @@ ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-8.5);scene.add(ground);
 const grassMat=lam(0x1d2a1f);
 const BBX0=-24,BBX1=24,BBZ0=28,BBZ1=52; // basement extents
 [[-700,700,-700,27.7],[-700,700,44,700],[-700,-12,27.7,44],[12,700,27.7,44]].forEach(r=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(r[1]-r[0],r[3]-r[2]),grassMat);m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[1])/2,-.03,(r[2]+r[3])/2);scene.add(m);});
-

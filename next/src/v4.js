@@ -14,11 +14,9 @@ $('mgrBtn').onclick=()=>{if(kioskOpen)return;kMode='mgr';const p=MGR.a.g.positio
 $('kioskBtn').onclick=()=>{kMode='kiosk';openKiosk(false);};
 // 건물 문: 남탕·여탕 앞문(노천탕으로), 뒷문(실내 목욕탕으로), 2층 수면실
 {const gm=lam(0xc9b48e),wm=lam(0xdfe1e3);
- makeDoor({hx:-18.8,hz:BZ0+T+.04,dx:1,dz:0,w:1.6,h:2.8,y:0,lv:0,swingX:0,swingZ:1,mat:gm});
- makeDoor({hx:18.8,hz:BZ0+T+.04,dx:-1,dz:0,w:1.6,h:2.8,y:0,lv:0,swingX:0,swingZ:1,mat:gm});
- makeDoor({hx:-18.8,hz:52,dx:1,dz:0,w:1.6,h:2.3,y:0,lv:0,swingX:0,swingZ:1,mat:wm});
- makeDoor({hx:18.8,hz:52,dx:-1,dz:0,w:1.6,h:2.3,y:0,lv:0,swingX:0,swingZ:1,mat:wm});
- makeDoor({hx:-15,hz:33.2,dx:0,dz:1,w:1.4,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x3a4a7a)});}
+// v4.1: 탈의실 문 4개(남탕·여탕 앞문·뒷문)는 없앰 — 문틀만 남고 그냥 지나다님
+ makeDoor({hx:-15,hz:33.2,dx:0,dz:1,w:1.4,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x3a4a7a)});
+ makeDoor({hx:-15,hz:44.9,dx:0,dz:1,w:1.2,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x4a3a2e)}); /* 🧪 626호 */}
 // 23층 타워 3동 + 스카이파크 (바깥에서 보이는 모습, 마리나 베이 샌즈 느낌). 옥상에 올라가면 숨겨진다.
 {const facT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#e9ecef';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#3a5068';g.fillRect(0,y+8,w,18);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,y+8,w,3);}g.fillStyle='#d5d9de';for(let x=0;x<w;x+=32)g.fillRect(x,0,3,h);});
  facT.wrapS=facT.wrapT=THREE.RepeatWrapping;facT.repeat.set(.12,.09);const facM=lam(0xffffff,{map:facT});
