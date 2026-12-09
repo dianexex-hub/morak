@@ -239,6 +239,108 @@ for (x, y, s) in [(-9.5, 2, 1.2), (2.6, 3, .9), (1.5, -7.2, 1.0), (-8.8, -5.8, .
     o.scale = (1.3, 1, .55); o.data.materials.append(M_STONE)
 bpy.ops.mesh.primitive_plane_add(size=300); bpy.context.object.data.materials.append(M_GRND)
 
+# ---------- 내부 배치 (2026-12-09) ----------
+# 구역: 옷 입는 곳 = 본채·동쪽 채 / 수건 구역 = 실내탕(서쪽 작은 채)·사우나동(남쪽 채)·마당 노천탕
+# 탈의실은 서쪽 큰 채 하나뿐. 본채 → 탈의실 → (수건 게이트) → 실내탕 또는 마당. 게이트를 지나면 수건, 되돌아 나오면 옷.
+M_STEEL = mat('steel', (.78,.79,.80), .3, metal=.8)
+M_LOCK  = mat('locker', (.70,.55,.38), .6, 'wood')
+M_TOWEL = mat('towel', (.96,.96,.94), .95)
+M_GREEN = mat('green', (.30,.85,.45), .4)
+M_MIRR  = mat('mirror', (.85,.90,.95), .02, metal=1)
+M_TUB   = mat('tub_edge', (.50,.42,.34), .8, 'stone')
+M_HOT   = mat('hot', (.30,.55,.55), .05)
+M_COLD  = mat('cold', (.35,.60,.80), .05)
+M_SAUNA = mat('sauna', (.72,.52,.30), .7, 'wood')
+M_RED   = mat('red', (.75,.30,.25), .7)
+FZ = .7 + .02          # 한옥 마루 높이
+BZ = .5                # 본채 1층 바닥
+
+def gate(x, y, rz, lanes=3):
+    """지하철 개찰구 같은 수건 게이트. 통로 방향 = 로컬 y. 통과하면 수건으로 갈아입음."""
+    g = empty('towel_gate', (x, y, FZ), rz); W = .75
+    for k in range(lanes + 1):
+        cx = -lanes*W/2 + k*W
+        box(.26, 1.3, 1.0, (cx, 0, .5), M_STEEL, g)
+        box(.27, .3, .04, (cx, -.45, 1.02), M_GREEN, g)            # 초록 표시등
+        box(.27, .3, .04, (cx, .45, 1.02), M_GREEN, g)
+        if k < lanes:
+            box(.28, .03, .5, (cx + .13 + .14, 0, .7), M_GLASS, g)    # 유리 날개
+    box(lanes*W + .5, .12, .3, (0, 0, 2.55), M_WOOD, g)               # 위 안내판
+    for sx in (-1, 1): box(.1, .1, 2.6, (sx*(lanes*W/2 + .25), 0, 1.3), M_WOOD, g)
+    box(lanes*W*.8, .13, .16, (0, -.02, 2.55), M_GREEN, g)            # 「수건 받고 들어가기」 불빛 띠
+    # 옆 수건 선반
+    sh = box(1.0, .5, 1.4, (lanes*W/2 + .9, -.6, .7), M_WOOD, g)
+    for z in (.45, .85, 1.25): box(.8, .4, .14, (lanes*W/2 + .9, -.6, z), M_TOWEL, g)
+    return g
+
+def tub(x, y, w, d, m, depth=.6):
+    box(w + .5, d + .5, .5, (x, y, FZ + .25), M_TUB)
+    box(w, d, .1, (x, y, FZ + .48), m)
+
+# 서쪽 큰 채 = 탈의실 (x -32.6~-17, y -5~21)
+for (x0, y0, n) in [(-31.6, 18, 9), (-31.6, -1, 4)]:                 # 서쪽 벽 사물함
+    for k in range(n):
+        box(.6, 1.9, 2.0, (x0, y0 - k*2.0, FZ + 1.0), M_LOCK)
+for (cx, cy) in [(-26.5, 12), (-26.5, 4)]:                          # 가운데 사물함 섬 + 양쪽 벤치
+    box(1.2, 6.0, 2.0, (cx, cy, FZ + 1.0), M_LOCK)
+    for sx in (-1.4, 1.4): box(.5, 5.0, .45, (cx + sx, cy, FZ + .22), M_WOODL)
+box(9.0, .7, .85, (-25, 20.0, FZ + .42), M_WOODL)                   # 북쪽 벽 화장대 + 거울
+box(9.0, .05, 1.2, (-25, 20.4, FZ + 1.6), M_MIRR)
+for k in range(4): box(.4, .4, .6, (-28.4 + k*2.2, 19.3, FZ + .3), M_RED)   # 둥근 의자 대신 작은 의자
+box(2.0, .6, .9, (-19.5, 19.2, FZ + .45), M_STEEL)                  # 정수기
+# 화장대 위: 드라이기(벽걸이) · 스킨·로션 병 · 빗 꽂힌 파란 소독통
+M_BLUE = mat('comb_jar', (.25,.55,.85), .1, trans=.5)
+for k in range(4):
+    x = -28.4 + k*2.2
+    box(.18, .3, .25, (x + .5, 20.25, FZ + 1.25), M_STEEL)            # 드라이기
+    for j, c in enumerate([(.95,.85,.70), (.80,.90,.95)]):
+        cyl(.05, .05, .22, (x - .5 + j*.15, 19.9, FZ + .96), mat(f'bottle{k}{j}', c, .3))   # 스킨·로션
+    cyl(.08, .08, .26, (x, 19.85, FZ + .98), M_BLUE)                  # 빗 소독통
+    for j in range(3): box(.02, .02, .2, (x - .03 + j*.03, 19.85, FZ + 1.15), M_RIDGE)   # 빗
+# 탈의실 입구 안쪽: 「안 된다더니」 산더미 수건
+for k in range(7):
+    box(1.6 - k*.12, 1.2 - k*.08, .28, (-19.6, 14.2, FZ + .14 + k*.28), M_TOWEL)
+for k in range(5):
+    box(1.2 - k*.1, 1.0 - k*.08, .28, (-19.8, 12.6, FZ + .14 + k*.28), M_TOWEL)
+gate(-25.0, -3.2, 0)              # 남쪽 끝: 실내탕(서쪽 작은 채)으로
+gate(-19.2, 1.5, -math.pi/2)      # 동쪽(마당 쪽): 노천탕으로
+# 본채 ↔ 탈의실 문 자리 (본채 서쪽 코어 옆 복도)
+box(1.6, .3, 2.4, (-17.2, 17.0, FZ + 1.2), M_WOODL, rot=(0, 0, math.pi/2))
+
+# 서쪽 작은 채 = 실내탕 (x -25.2~-16.4, y -22.2~-4.6)
+tub(-20.2, -10.0, 5.0, 4.5, M_HOT)            # 온탕
+tub(-20.6, -17.6, 3.2, 3.2, M_COLD)           # 냉탕
+for k in range(7):                             # 서쪽 벽 샤워 자리 + 목욕 의자
+    y = -6.5 - k*2.1
+    box(.2, 1.6, .9, (-24.4, y, FZ + 1.4), M_STEEL); box(.4, .4, .35, (-23.6, y, FZ + .18), M_RED)
+    box(.04, .9, .7, (-24.25, y, FZ + 1.4), M_MIRR); box(.3, .3, .2, (-24.1, y + .55, FZ + 2.1), M_STEEL)   # 거울·샤워기
+    box(.5, .35, .25, (-23.0, y, FZ + .13), M_STEEL)   # 세숫대야
+
+# 남쪽 채 = 사우나동 (x -17.35~12.95, y -21.6~-12.8)
+box(6.0, 5.0, 2.6, (-12.0, -18.0, FZ + 1.3), M_SAUNA)        # 건식 사우나
+box(5.0, 5.0, 2.6, (-4.5, -18.0, FZ + 1.3), M_SAUNA)         # 소금방(습식)
+box(1.2, .1, 2.0, (-12.0, -15.45, FZ + 1.0), M_GLASS); box(1.2, .1, 2.0, (-4.5, -15.45, FZ + 1.0), M_GLASS)
+for k in range(3): box(3.0, 2.0, .4, (3.0 + k*3.4, -18.5, FZ + .2), M_WOODL)    # 휴게 평상
+tub(9.5, -15.0, 2.4, 2.0, M_COLD)                             # 사우나 뒤 냉수 바가지 탕
+
+# 동쪽 채 = 매점·휴게 (옷 입는 곳, 본채 동쪽 끝에서 들어감) (x 17~25.8, y 4.1~21.7)
+box(.7, 6.0, 1.0, (24.6, 15.5, FZ + .5), M_WOODL)             # 매점 카운터
+box(1.0, 2.0, 1.9, (24.8, 9.0, FZ + .95), M_STEEL)            # 바나나우유 냉장고
+for (x, y) in [(20.0, 16.5), (20.0, 12.0), (20.0, 7.5)]:     # 좌식 상 + 방석
+    box(1.4, 1.0, .35, (x, y, FZ + .18), M_WOOD)
+    for sx in (-1, 1): box(.6, .6, .08, (x + sx*1.1, y, FZ + .04), M_RED)
+box(.3, 1.6, 2.4, (17.6, 18.0, FZ + 1.2), M_WOODL)            # 본채 ↔ 동쪽 채 문 자리
+
+# 본채 1층 = 로비 (x -17.4~17.8, y 12.7~21.5), 입구는 길 쪽(북)
+box(6.0, 1.0, 1.1, (6.0, 18.6, BZ + .55), M_WOODL)            # 카운터 (동네 목욕탕풍)
+box(3.0, .9, 1.1, (-10.5, 16.0, BZ + .55), M_WOODL)            # 수건 나눠주는 곳 (탈의실 가는 길목): 한 사람 두 장
+for k in range(4): box(.6, .5, .12, (-11.4 + k*.6, 16.0, BZ + 1.16), M_TOWEL)
+box(.8, .5, 1.6, (2.0, 20.6, BZ + .8), M_STEEL)               # 셀프 체크인 키오스크 둘
+box(.8, .5, 1.6, (10.0, 20.6, BZ + .8), M_STEEL)
+for k in range(6): box(1.0, .5, 1.6, (11.8 + k*1.05, 21.0, BZ + .8), M_LOCK)   # 신발장
+for (x, y) in [(-6, 15.5), (-1, 15.5), (-6, 18.8)]:           # 라운지 소파
+    box(2.6, .9, .45, (x, y, BZ + .23), M_DECK)
+
 # ---------- 하늘·해·카메라 ----------
 w = bpy.data.worlds.new('w'); sc.world = w
 bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (.60, .72, .88, 1); bg.inputs['Strength'].default_value = .75
@@ -250,8 +352,22 @@ def shot(name, loc, target, lens):
     cam.location = loc; d = Vector(target) - Vector(loc)
     cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens
     sc.render.filepath = f'{OUT}/nogon_{name}.png'; bpy.ops.render.render(write_still=True)
-shot('aerial',  (40, -54, 46), (-3, 1, 0), 30)      # 빠진 남동 모서리 쪽에서 내려다보기
-shot('hanok',   (8, -3, 2.0), (-16, -17, 5.5), 24)  # 마당에서 본 작은 채·남쪽 채
-shot('bonchae', (10, -9, 2.4), (2, 17, 7.5), 22)    # 마당에서 본 본채
+SHOTS = os.environ.get('SHOTS', 'aerial,hanok,bonchae,plan,cut').split(',')
+if 'aerial' in SHOTS: shot('aerial',  (40, -54, 46), (-3, 1, 0), 30)      # 빠진 남동 모서리 쪽에서 내려다보기
+if 'hanok' in SHOTS: shot('hanok',   (8, -3, 2.0), (-16, -17, 5.5), 24)  # 마당에서 본 작은 채·남쪽 채
+if 'bonchae' in SHOTS: shot('bonchae', (10, -9, 2.4), (2, 17, 7.5), 22)  # 마당에서 본 본채
+# 평면도·잘라 본 모습: 지붕과 위층(바닥에서 3.9m 위에서 시작하는 물체)을 숨김
+def lowest(o):
+    return min((o.matrix_world @ Vector(c)).z for c in o.bound_box) if o.type == 'MESH' else 0
+hidden = [o for o in bpy.data.objects if o.type == 'MESH' and lowest(o) > 3.7]
+for o in hidden: o.hide_render = True
+if 'plan' in SHOTS:
+    cam.data.type = 'ORTHO'; cam.data.ortho_scale = 66
+    cam.location = (-3.5, 0, 80); cam.rotation_euler = (0, 0, 0)
+    sc.render.resolution_x, sc.render.resolution_y = 1400, 1100
+    sc.render.filepath = f'{OUT}/nogon_plan.png'; bpy.ops.render.render(write_still=True)
+    cam.data.type = 'PERSP'; sc.render.resolution_x, sc.render.resolution_y = 1280, 760
+if 'cut' in SHOTS: shot('cut', (-6, -16, 22), (-24, 4, 0), 24)      # 탈의실·게이트·실내탕을 위에서 비스듬히
+for o in hidden: o.hide_render = False
 bpy.ops.wm.save_as_mainfile(filepath=OUT + '/nogon.blend')
 print('done')
