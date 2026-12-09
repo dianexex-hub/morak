@@ -779,7 +779,8 @@ function meteorSpawn(){const M=NSKY.met;if(M.length>=NSKY.MAX)return;
  const at=(d)=>NSKY.rad.clone().addScaledVector(NSKY.rt,Math.tan(d)*dx).addScaledVector(NSKY.up,Math.tan(d)*dy).normalize();
  const a=at(d0),b=at(Math.min(1.35,d0+len));if(b.y<.07||a.y<.12)return;
  const big=Math.random()<.12;M.push({a,b,t:0,T:big?rnd(1.1,1.6):rnd(.45,1.05),c:MCOL[Math.random()*MCOL.length|0],k:big?1.35:rnd(.55,1),tl:big?.42:rnd(.22,.34)});}
-function meteorOn(){if(location.hash.includes('meteor'))return true;const k=new Date(Date.now()+324e5),m=k.getUTCHours()*60+k.getUTCMinutes();return m>=1320&&m<1350;} // 🌠 2026-12-09 노곤: 별똥별 세례는 이벤트(매일 밤 10시~10시 반, KST)
+function meteorOn(){return true; // 2026-12-09 다이앤: 일단은 밤이면 무조건 (이벤트 시간은 아래, 나중에 다시)
+ if(location.hash.includes('meteor'))return true;const k=new Date(Date.now()+324e5),m=k.getUTCHours()*60+k.getUTCMinutes();return m>=1320&&m<1350;} // 🌠 2026-12-09 노곤: 별똥별 세례는 이벤트(매일 밤 10시~10시 반, KST)
 function meteorFrame(dt,nf,outside){
  if(nf>.6&&meteorOn()){NSKY.next-=dt;NSKY.burst-=dt;
   if(NSKY.next<=0){meteorSpawn();NSKY.next=rnd(.08,.42);}
