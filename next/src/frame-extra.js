@@ -1,7 +1,7 @@
 // ================= 매 프레임: 엘리베이터 · 옥상 · 놀거리 =================
 const RP={lx:0,lz:0,chk:0,tomT:0,hydroIn:false,fallIn:false,swim:0};
 function poolSp(){return cur===THERM&&pos.z<LANES.z1?2.6:1.4;}
-function lockMove(){return ELV.on||PP.on||EGG.open||SCR.on||MASS.on||DINE.st==='eat';}
+function lockMove(){return ELV.on||PP.on||EGG.open||SCR.on||MASS.on||DINE.st==='eat'||SESH.on;}
 function petNear(){if(level!==2)return null;for(const k of ['cat','dog']){const p=PETS[k].g.position;if(Math.hypot(p.x-pos.x,p.z-pos.z)<1.6)return PETS[k];}return null;}
 function rpFrame(dt){elvFrame(dt);ppFrame(dt);scrubFrame(dt);if(TVCH.osd>0)TVCH.osd-=dt;
  if(EGG.bonk>0){EGG.bonk-=dt;me.body.rotation.x=.5*Math.sin((.5-EGG.bonk)/.5*Math.PI);}
