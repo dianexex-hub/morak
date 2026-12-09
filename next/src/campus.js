@@ -155,7 +155,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
 {solid(40,43.6,cFY,cFY+1.05,29.6,31.4,cWood,1,0);
  const fr=cBox(1.2,2,.7,lam(0xe9ecef,{emissive:0x202830}),42.9,cFY+1,26.8);
  const fg=new THREE.Mesh(new THREE.PlaneGeometry(1,1.7),new THREE.MeshBasicMaterial({color:0xbfe8ff}));fg.position.set(42.25,cFY+1.05,26.8);fg.rotation.y=-Math.PI/2;scene.add(fg);
- const mb=new THREE.Mesh(new THREE.PlaneGeometry(3,.9),signMat('매점 · 식혜 · 맥반석 계란 · 바나나우유','#1c1c1e','#ffd9a0',900,240,52));mb.position.set(41.8,cFY+2.3,31.6);mb.rotation.y=Math.PI;scene.add(mb);
+ const mb=new THREE.Mesh(new THREE.PlaneGeometry(3,.9),signMat('💃 울랄라! 스낵바 · 쉼터점','#ffd23a','#d0201a',900,240,62));mb.position.set(41.8,cFY+2.3,31.6);mb.rotation.y=Math.PI;scene.add(mb);
  for(const z of [3,8,20,25]){solid(38.6,40.6,cFY,cFY+.35,z-.6,z+.6,lam(0x6a4426),1,0);
   for(const [dx,ry] of [[-1.35,Math.PI/2],[1.35,-Math.PI/2]]){cBox(.7,.1,.7,lam(0xc0392b),39.6+dx,cFY+.05,z);seat(39.6+dx,z,ry);}}
  for(const z of [13.5]){solid(37,43,cFY,cFY+.4,z-1.2,z+1.2,cWoodL,1,0);for(const x of [38,40,42])seat(x,z,-Math.PI/2,cFY+.4);}}
@@ -189,7 +189,7 @@ function campusFrame(dt){
  $('wipeBtn').classList.toggle('show',!!CAMPUS.wet&&!cur);
  if(z&&z.k==='sauna'&&pos.x<-15){CAMPUS.hissT=(CAMPUS.hissT||0)-dt;if(CAMPUS.hissT<=0){saunaHiss();CAMPUS.hissT=20;}}else CAMPUS.hissT=0;
  campusNight();
- if(z!==cPrevZone){if(z){const N={link:'유리 복도',change:'탈의실',bath:'실내탕',sauna:pos.x<-15?'건식 사우나':'소금방',snack:'매점 · 쉼터'};popText(`🏯 ${N[z.k]}`);}cPrevZone=z;}
+ if(z!==cPrevZone){if(z){const N={link:'유리 복도',change:'탈의실',bath:'실내탕',sauna:pos.x<-15?'건식 사우나':'소금방',snack:'울랄라! 스낵바 · 쉼터'};popText(`🏯 ${N[z.k]}`);}cPrevZone=z;}
 }
 
 // ===== 날개채 밤·손님 (2026-12-09) =====

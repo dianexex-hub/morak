@@ -25,7 +25,7 @@ const BIN={x:15.7,z:-23.4,cap:10,n:0}; // v4.1 귤탕을 키우면서 바깥으�
  scene.add(g);circles.push({x:BIN.x,z:BIN.z,r:.5,lv:0});}
 function setBin(n){BIN.n=Math.max(0,Math.min(BIN.cap,n));const f=BIN.n/BIN.cap,h=f*.72;BIN.fill.scale.y=Math.max(.001,h);BIN.fill.position.y=.02+h/2;BIN.bits.forEach((b,k)=>{b.visible=k<Math.round(f*16);b.position.y=.05+h;});}
 
-// ---- 농부 이상민 + 말 ----
+// ---- 귤 농부 아저씨 + 말 ----
 const FARM={active:false,t:0,sched:0,flags:{}};
 const farmer=new THREE.Group();farmer.visible=false;scene.add(farmer);
 const horseRoot=new THREE.Group();horseRoot.position.z=-.55;farmer.add(horseRoot); // pivot at hind hooves (for rearing)
@@ -42,14 +42,14 @@ const hM=lam(0x7a4a2a),hD=lam(0x2e1d10);const hLegs=[];
  const sad=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.5),lam(0xa0302a));sad.position.y=1.5;horse.add(sad);}
 const rider=buildAvatar(0xffd6a5,'farmer','hat');scene.remove(rider.g);horse.add(rider.g);rider.g.position.set(0,1.2,-.05);rider.g.scale.setScalar(.95);
 rider.legs.forEach((l,i)=>{l.rotation.x=-1.35;l.rotation.z=(i?1:-1)*.35;});rider.arms.forEach(a=>{a.rotation.x=-1.0;});
-{const rk=makeRacket(0xe2453c);rk.position.set(0,-.33,.02);rk.rotation.set(.35,0,-.25);rider.arms[1].add(rk);} // 🏸 이상민은 배드민턴 라켓을 든다
+
 const basket=new THREE.Group();basket.position.set(0,1.95,.48);horse.add(basket);
 {const bk=new THREE.Mesh(new THREE.CylinderGeometry(.34,.26,.3,14,1,true),new THREE.MeshLambertMaterial({color:0xb0803a,side:THREE.DoubleSide}));basket.add(bk);
  const bb=new THREE.Mesh(new THREE.CircleGeometry(.26,14),lam(0x8a6028));bb.rotation.x=-Math.PI/2;bb.position.y=-.14;basket.add(bb);
  const hd2=new THREE.Mesh(new THREE.TorusGeometry(.3,.025,6,16,Math.PI),lam(0x8a6028));hd2.position.y=.12;basket.add(hd2);}
 const basketFruit=new THREE.Group();basket.add(basketFruit);
 for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),mandM);f.position.set(rnd(-.16,.16),.08+(i>4?.1:0),rnd(-.16,.16));basketFruit.add(f);}
-{const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(320,90,(g)=>{g.fillStyle='rgba(40,110,50,.92)';g.beginPath();g.roundRect?g.roundRect(4,4,312,82,40):g.rect(4,4,312,82);g.fill();g.fillStyle='#fff';g.font='bold 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🌾 농부 이상민',160,47);}),transparent:true,depthWrite:false}));tag.scale.set(1.7,.48,1);tag.position.set(0,3.35,0);farmer.add(tag);}
+{const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(320,90,(g)=>{g.fillStyle='rgba(40,110,50,.92)';g.beginPath();g.roundRect?g.roundRect(4,4,312,82,40):g.rect(4,4,312,82);g.fill();g.fillStyle='#fff';g.font='bold 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🌾 귤 농부 아저씨',160,47);}),transparent:true,depthWrite:false}));tag.scale.set(1.7,.48,1);tag.position.set(0,3.35,0);farmer.add(tag);}
 const FK=[[0,40,-31.3],[1.6,33,-31.3],[2.9,33,-31.3],[4.6,23.6,-26.0],[7.0,23.6,-26.0],[8.0,18.3,-26.0],[9.4,18.3,-26.0],[11.0,18.3,-26.0], // v4.1: 귤 슬라이드 탑을 피해 북쪽 길로
  [12.6,25,-31.3],[14.6,40,-31.3]];
 const F_END=14.6;

@@ -38,7 +38,7 @@ solid(SX0-.25,SX0-.15,0,1,SZ0,SZ1,darkWood,0,0);[SZ0,37,SZ1-.05].forEach(z=>soli
 solid(SX0,SX1,0,1,SZ1-.1,SZ1,darkWood,0,0);
 boxes.push({x0:SX0-.3,x1:12,z0:BBZ0,z1:SZ1-.4,lv:-1});
 solid(11.7,12,Y1,-.3,BZ0,SZ1,inWood,1); // B1 wall east of stairs
-nbSign(6.6,34.6,[2,34.6],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 매점'],'#f6efe0','#8a3b22');
+nbSign(6.6,34.6,[2,34.6],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#8a3b22');
 // ---- 1층 칸막이 ----
 wallX(-12,BZ0+T,52,0,H1,graniteM,0,[[42,43.6]],2.5);wallX(12,BZ0+T,52,0,H1,graniteM,0,[[42,43.6]],2.5);
 wallZ(52,-12,12,0,H1,graniteM,0,[[-4.5,-2.5],[2.5,4.5]],2.5);
@@ -53,7 +53,8 @@ wallX(15,BZ0+T,52,UH,H2,partM,1,[[33.2,34.6],[44.9,46.1]],2.4);wallZ(40,15,BX1-T
 [[-11.85,SX0,28.15,51.85],[SX0,11.85,28.15,SZ0],[SX0,11.85,SZ1,51.85]].forEach(([x0,x1,z0,z1])=>{const o=flat(x1-x0,z1-z0,lobbyFloorM,(x0+x1)/2,(z0+z1)/2,.012);
  const uv=o.geometry.attributes.uv,ps=o.geometry.attributes.position;for(let i=0;i<uv.count;i++){const wx=(x0+x1)/2+ps.getX(i),wz=(z0+z1)/2-ps.getY(i);uv.setXY(i,(wx+11.85)/23.7,1-(wz-28.15)/23.7);}uv.needsUpdate=true;});
 flat(11.55,23.55,maruMat,-17.93,40.08,.012);flat(11.55,23.55,maruMat,17.93,40.08,.012);
-flat(11.55,23.55,lam(0xd9a46a),-17.93,63.93,.012);flat(11.55,23.55,maruMat,17.93,63.93,.012); // 온돌 장판 · 찻방 마루flat(23.7,23.55,maruMat,0,63.93,.012);
+flat(11.55,23.55,lam(0xd9a46a),-17.93,63.93,.012);flat(11.55,23.55,maruMat,17.93,63.93,.012); // 온돌 장판 · 찻방 마루
+flat(23.7,23.55,maruMat,0,63.93,.012);
 flat(30,11.85,carpetM,0,45.93,UH+.012);flat(4.5,11.7,carpetM,-12.75,34.15,UH+.012);flat(4.5,11.7,carpetM,12.75,34.15,UH+.012);
 flat(8.7,11.7,lam(0x1f2540),-19.35,34.15,UH+.012);flat(8.7,11.85,lam(0xd8c8a8),19.35,34.15,UH+.012);flat(8.7,11.85,maruMat,19.35,45.93,UH+.012);
 // ---- 입구 양옆 대계단 (레드카펫, 대리석 난간) ----
@@ -181,8 +182,6 @@ const labTex=canvasTex(512,330,(g,w,h)=>{g.fillStyle='#3a2a1c';g.fillRect(0,0,w,
  g.strokeStyle='#7a5c22';g.lineWidth=6;g.strokeRect(34,34,w-68,h-68);g.fillStyle='#3a2a10';g.textAlign='center';g.font='bold 52px sans-serif';g.fillText('626호',w/2,112);g.font='bold 118px serif';g.fillText('RxN Lab',w/2,248);});
 const LAB={x:-15,z:45.5,w:1.15,h:2.05,sx:-14.2,sz:45.5};
 // 🧪 feature/rxn-lab: 626호 개방 시험 — 잠긴 판문 대신 여닫이문(문 만들기는 makeDoor 정의 뒤, RXN 구역)
-plane(.62,.4,lam(0xffffff,{map:labTex}),-14.93,UH+1.42,LAB.z,Math.PI/2);
-exitSign(-14.83,UH+LAB.h+.3,LAB.z,Math.PI/2);
 const MCH=[];{const cm=lam(0x3a2a24),cs=lam(0x6a4a3a);[30.6,33.2,36,38.4].forEach(z=>{const x=21.8,g=new THREE.Group();g.position.set(x,UH,z);g.rotation.y=-Math.PI/2;scene.add(g);
   const b=(sx,sy,sz,px,py,pz,rx,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||cm);o.position.set(px,py,pz);o.rotation.x=rx||0;g.add(o);};
   b(.8,.45,.9,0,.22,0);b(.8,.9,.25,0,.85,-.42,-.25);b(.18,.3,.9,-.42,.6,0,0,cs);b(.18,.3,.9,.42,.6,0,0,cs);b(.6,.35,.5,0,.2,.6,.4);MCH.push({x:x-.3,z,f:-Math.PI/2});circles.push({x,z,r:.6,lv:1});});
@@ -218,7 +217,7 @@ function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12&&z<52){const pl='1층 · 로비';
   if(Math.hypot(x-KIO.x,z-KIO.z)<2)return [pl,'셀프 체크인 키오스크 · 모습을 다시 꾸밀 수 있어요'];
   if(x<-6&&z>32.5&&z<40.5)return [pl,'프런트 · 지배인 심이 직접 도와드려요'];
-  if(Math.hypot(x,z-42.9)<2.5)return [pl,'엘리베이터 · 지하 1층부터 옥상까지'];
+  if(Math.hypot(x,z-42.9)<2.5)return [pl,'엘리베이터 · 지하 1층 · 1층 · 2층'];
   if(x>6.5&&z>31&&z<42)return [pl,'계단으로 내려가면 찜질방이에요'];
   if(Math.abs(x)<3&&z<30)return [pl,'정문 · 탕은 서쪽 한옥 탈의실을 거쳐 가요'];
   return [pl,'NOGON · 양옆 대계단으로 2층, 안쪽은 엘리베이터'];}
@@ -241,7 +240,7 @@ const doors=[];
 // ===== 🧪 626호 RxN Lab (feature/rxn-lab 시험) =====
 // Blender 모형 assets/rxn_lab.glb (tools/rxn_lab.py). 약 15평(7.5×6.6m): 방 안쪽 x -22.65~-15.15, z 40.15~46.75, 천장 2.7m. 문은 북서 구석(포스터 벽 옆). 게임 좌표 그대로 짜서 y만 UH로 올림.
 const RXN={x0:-22.65,x1:-15.15,z0:40.15,z1:46.75,hc:2.7,box:[[-17.5, -16.0, 46.0, 46.75], [-19.0, -17.5, 46.0, 46.75], [-20.5, -19.0, 46.0, 46.75], [-20.2, -19.4, 44.8, 46.0], [-21.9, -20.65, 46.1, 46.7], [-22.65, -21.7, 44.85, 46.15], [-22.65, -22.15, 43.95, 44.8], [-18.85, -17.35, 42.55, 43.32], [-20.35, -18.85, 42.55, 43.32], [-18.85, -17.35, 43.32, 44.1], [-20.35, -18.85, 43.32, 44.1], [-21.5, -20.35, 42.8, 43.95], [-18.67, -16.03, 40.15, 40.65], [-19.2, -18.7, 40.2, 40.75], [-19.55, -18.85, 40.95, 41.65], [-19.78, -19.62, 40.15, 41.6], [-21.4, -19.75, 40.15, 40.9], [-22.65, -21.4, 40.15, 40.71], [-15.71, -15.2, 40.25, 40.9], [-15.65, -15.15, 41.2, 41.7], [-15.65, -15.2, 41.9, 42.7], [-15.61, -15.2, 42.75, 43.15], [-17.35, -15.75, 41.05, 42.35], [-15.65, -15.2, 46.15, 46.65]]};
-(function(){
+(function(){return; // 2026-12-09 노곤 규칙: 626호 RxN Lab 뺌(코드만 남김)
  [[BX0,-15,46.75,47.1],[BX0,-22.65,40,46.75]].forEach(([x0,x1,z0,z1])=>{solid(x0,x1,UH,H2,z0,z1,lam(0xd8d0bf),1,1).visible=false;}); // 칸막이·창 벽: 충돌·카메라 막기(모양은 모형에)
  RXN.box.forEach(b=>boxes.push({x0:b[0],x1:b[1],z0:b[2],z1:b[3],lv:1}));
  if(!THREE.GLTFLoader)return;

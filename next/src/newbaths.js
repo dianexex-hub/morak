@@ -68,7 +68,7 @@ const rideU=t=>Math.min(1,.1*t+.04*t*t);SLIDE.T=(-.1+Math.sqrt(.01+.16))/.08; //
  // 큰 빨대
  const straw=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,4.2,12),lam(0xffffff,{map:canvasTex(64,256,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#ff6fa0';for(let y=-64;y<h;y+=48){c.beginPath();c.moveTo(0,y);c.lineTo(w,y+40);c.lineTo(w,y+60);c.lineTo(0,y+20);c.fill();}})}));
  straw.position.set(-27.3,1.6,-5.9);straw.rotation.set(.25,0,-.35);scene.add(straw);
- nbSign(-24.4,-10.8,[-18,-6],['🍌 바나나우유탕','달달한 우유 향 · 38℃','마시지 마세요 (진짜로)','나와서 진짜 우유는 매점에서!'],'#fffaf0','#e8a91a');}
+ nbSign(-24.4,-10.8,[-18,-6],['🍌 바나나우유탕','달달한 우유 향 · 38℃','마시지 마세요 (진짜로)','진짜 우유는 울랄라! 스낵바에서'],'#fffaf0','#e8a91a');}
 
 // ---- 🌿 쑥탕: 돌 탕 + 둥둥 약재 주머니 ----
 const ssukBob=[];

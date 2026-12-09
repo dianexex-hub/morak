@@ -117,7 +117,7 @@ function buildHat(G,i,c){if(!i)return;
  case 9:{add(new THREE.TorusGeometry(.272,.05,8,24,Math.PI),c,0,1.18,.0).rotation.x=-.25;for(const k of [-1,1]){const e=add(new THREE.ConeGeometry(.09,.17,4),c,k*.16,1.43,.0);e.rotation.z=-k*.45;e.scale.z=.5;}break;} // 고양이 귀 수건
  case 10:{const b=add(new THREE.BoxGeometry(.2,.09,.06),c,0,1.25,-.28);b.rotation.x=-.4;for(let k=-2;k<=2;k++){const t=add(new THREE.BoxGeometry(.025,.1,.03),darker(c,.8),k*.04,1.19,-.26);t.rotation.x=-.4;}break;} // 집게핀
  }}
-// 🏸 배드민턴 라켓 (손잡이가 원점, +y 방향으로 머리). 액세서리·농부 이상민이 같이 씀
+// 🏸 배드민턴 라켓 (손잡이가 원점, +y 방향으로 머리). 액세서리·귤 농부 아저씨가 같이 씀
 const rkGripM=lam(0x1c1c20),rkShaftM=lam(0x2b2b33),rkNetM=new THREE.MeshLambertMaterial({color:0xf4f6f2,transparent:true,opacity:.55,side:THREE.DoubleSide});
 const rkNetTex=canvasTex(64,64,(g)=>{g.clearRect(0,0,64,64);g.strokeStyle='#ffffff';g.lineWidth=2;for(let k=4;k<64;k+=8){g.beginPath();g.moveTo(k,0);g.lineTo(k,64);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(64,k);g.stroke();}});
 rkNetM.map=rkNetTex;rkNetM.opacity=.9;rkNetM.alphaTest=.3;

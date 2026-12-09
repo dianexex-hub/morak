@@ -64,3 +64,15 @@ function gateSnd(){if(!ok())return;const t=AC.currentTime;S.tone(1850,t,.11,.09,
 function wipeSnd(){if(!ok())return;const t=AC.currentTime;for(let i=0;i<3;i++)S.noise(t+i*.19,.16,.22,'bandpass',1800+i*300,.8);}     // 수건 「슥슥」
 function begSnd(){if(!ok())return;const t=AC.currentTime;S.tone(660,t,.14,.12,'triangle');S.tone(880,t+.13,.22,.12,'triangle');}      // 「한 장만 더~」
 function saunaHiss(){if(!ok())return;const t=AC.currentTime;S.noise(t,1.5,.28,'highpass',3200,.7);S.noise(t,.5,.15,'bandpass',600,1);} // 돌에 물 붓기 「치이익」
+// ---- 2026-12-09 먹거리·휴식존 효과음 (직접 합성) ----
+function pourSnd(){if(!ok())return;const t=AC.currentTime;S.noise(t,1.6,.18,'bandpass',1400,3);for(let i=0;i<8;i++)S.tone(500+i*60,t+i*.18,.12,.03);}            // 뜨거운 물 쪼르륵
+function slurpSnd(){if(!ok())return;const t=AC.currentTime;for(let i=0;i<3;i++)S.noise(t+i*.35,.28,.3,'bandpass',900+i*250,4);}                                // 후루룩
+function buzzSnd(){if(!ok())return;const t=AC.currentTime;for(let i=0;i<6;i++){S.tone(95,t+i*.16,.12,.22,'square');S.noise(t+i*.16,.1,.12,'lowpass',260,1);}}      // 진동벨 드르륵
+function traySnd(){if(!ok())return;const t=AC.currentTime;S.noise(t,.06,.4,'bandpass',2600,2);S.tone(1900,t,.25,.04,'triangle');S.tone(2850,t+.02,.2,.03,'triangle');} // 쟁반 탁 · 수저 짤그랑
+function sizzleSnd(){if(!ok())return;S.noise(AC.currentTime,1.4,.2,'highpass',2600,.6);}                                                                      // 돌솥 치이익
+function punchSnd(){if(!ok())return;const t=AC.currentTime;S.noise(t,.18,.7,'lowpass',260,1);S.tone(70,t,.25,.35);}                                              // 펀치 퍽
+function clawSnd(){if(!ok())return;const t=AC.currentTime;[1320,1660,1980].forEach((f,i)=>S.tone(f,t+i*.1,.2,.06,'square'));}                                 // 인형뽑기 띠링
+function coinSnd(){if(!ok())return;const t=AC.currentTime;S.tone(2400,t,.25,.07,'triangle');S.tone(3200,t+.07,.3,.05,'triangle');}                              // 동전 짤랑
+function waterSnd(){if(!ok())return;const t=AC.currentTime;for(let i=0;i<6;i++)S.tone(320+Math.random()*120,t+i*.13,.1,.06);}                                    // 정수기 꼴꼴
+function windBell(){if(!ok())return;const t=AC.currentTime;[2093,2637,3136].forEach((f,i)=>{S.tone(f,t+i*.35,2.4,.05);S.tone(f*2.76,t+i*.35,.8,.012);});}        // 풍경
+function massHum(k){if(!ok())return;const t=AC.currentTime;if(k==='air')S.noise(t,.6,.2,'bandpass',500,1.5);else S.tone(k==='warm'?110:150,t,.8,.06,'sawtooth');}

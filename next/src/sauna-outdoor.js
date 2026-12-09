@@ -91,7 +91,7 @@ solid(5.6,7.0,Y1,Y1+2,BBZ0+T,29.1,lam(0xeeeeea));
 plane(1.1,1.6,new THREE.MeshBasicMaterial({color:0xdff3ff}),6.3,Y1+1.05,29.12);
 for(let k=0;k<8;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.28,10),lam([0xb5784a,0xf3d36b,0xefe3c4,0x86ad55][k%4]));b.position.set(.9+k*.4,Y1+1.14,29.4);scene.add(b);}
 {const eg=new THREE.SphereGeometry(.09,10,8),em=lam(0x8a5a36);for(let k=0;k<9;k++){const e=new THREE.Mesh(eg,em);e.scale.set(1,1.25,1);e.position.set(4.3+(k%3)*.18,Y1+1.08+Math.floor(k/3)*.05,29.15+Math.floor(k/3)*.15);scene.add(e);}}
-plane(4.2,.7,signMat('매점 · 식혜 · 맥반석계란 · 목욕용품','#f6efe0','#8a3b22',900,150,52),3.6,Y1+2.6,BBZ0+T+.02);
+plane(4.2,.7,signMat('💃 울랄라! 스낵바 · 본점','#ffd23a','#d0201a',900,150,60),3.6,Y1+2.6,BBZ0+T+.02);
 const tvC=document.createElement('canvas');tvC.width=192;tvC.height=108;const tvG=tvC.getContext('2d');const tvTex=new THREE.CanvasTexture(tvC);
 solid(-1.6,1.6,Y1+1.1,Y1+2.9,BBZ1-T-.12,BBZ1-T,lam(0x111111));
 plane(3,1.7,new THREE.MeshBasicMaterial({map:tvTex}),0,Y1+2.0,BBZ1-T-.13,Math.PI);
@@ -104,16 +104,17 @@ plane(2.4,.55,signMat('↑ 1층 로비','#3a2a20','#ffd9a0'),9.65,Y1+2.3,SZ1+.02
 const shop=new THREE.Group();
 [[new THREE.BoxGeometry(5,2.8,.2),lam(0x6b513c),0,1.4,-1.3],[new THREE.BoxGeometry(3.6,1,.9),woodMat,0,.5,.5],[new THREE.BoxGeometry(1.3,2,.8),lam(0xeeeeea),1.7,1,-.7],[new THREE.BoxGeometry(5.6,.2,3.2),darkWood,0,2.9,0]].forEach(([g,m,x,y,z])=>{const me=new THREE.Mesh(g,m);me.position.set(x,y,z);shop.add(me);});
 {const fg=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.6),new THREE.MeshBasicMaterial({color:0xdff3ff}));fg.position.set(1.7,1.05,-.29);shop.add(fg);
- const ss=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),signMat('매점 · 우유 · 목욕용품','#f6efe0','#8a3b22',768,192,64));ss.position.set(0,2.45,1.62);shop.add(ss);
+ const ss=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),signMat('💃 울랄라! 스낵바 · 야외점','#ffd23a','#d0201a',768,192,52));ss.position.set(0,2.45,1.62);shop.add(ss);
  for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.3,10),lam([0xb5784a,0xf3d36b,0xefe3c4,0x86ad55][k%4]));b.position.set(-1.2+k*.3,1.15,.5);shop.add(b);}}
 shop.position.set(-18,0,10);shop.rotation.y=Math.PI/2;scene.add(shop);
 circles.push({x:-18.2,z:10,r:2.3,lv:0});
 const benchO=new THREE.Mesh(new THREE.BoxGeometry(3,.45,.7),woodMat);benchO.position.set(-13,.35,17);scene.add(benchO);circles.push({x:-13,z:17,r:1,lv:0});
-const shops=[{x:-15.6,z:10,lv:0,r:3.4},{x:3.6,z:31.0,lv:-1,r:2.6}];
+const shops=[{x:-15.6,z:10,lv:0,r:3.4,k:'out'},{x:3.6,z:31.0,lv:-1,r:2.6,k:'main'},{x:41.8,z:29.4,lv:0,r:2.4,k:'wing'}]; // 💃 울랄라! 스낵바: 야외점 · 본점(찜질방) · 쉼터점(동쪽 한옥)
 
 // ================= 🏸 v4.2 배드민턴 잘치는 성민서상 (statue, 예전 노지감귤상 자리·받침대 그대로) =================
 const ST={x:-8.5,z:22.5};
-{const gran=lam(0xd4cfc4),granD=lam(0xb9b3a6);
+// 2026-12-09 노곤: 성민서상 삭제(받침대 포함) — 코드만 남기고 안 그림
+if(0){const gran=lam(0xd4cfc4),granD=lam(0xb9b3a6);
  const plat=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.2,.3,24),granD);plat.position.set(ST.x,.15,ST.z);scene.add(plat);
  const plat2=new THREE.Mesh(new THREE.BoxGeometry(2.2,.5,2.2),gran);plat2.position.set(ST.x,.55,ST.z);scene.add(plat2);
  const pedTex=canvasTex(128,512,(g,w,h)=>{g.fillStyle='#d8d3c8';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,110,95,.45)';g.lineWidth=2;for(let y=0;y<h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}for(let k=0;k<400;k++){g.fillStyle=`rgba(${Math.random()<.5?60:255},${Math.random()<.5?60:255},60,${Math.random()*.08})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}});

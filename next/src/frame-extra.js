@@ -18,7 +18,7 @@ function rpFrame(dt){elvFrame(dt);ppFrame(dt);scrubFrame(dt);if(TVCH.osd>0)TVCH.
    if(walk){C.ph+=dt*8;C.legs.forEach((l,i)=>l.rotation.x=Math.sin(C.ph+(i===0||i===3?0:Math.PI))*.45);C.body.scale.set(1,1,1);C.head.rotation.x=0;C.tail.rotation.x=-.4+Math.sin(TT*2)*.15;}
    else{C.legs.forEach(l=>l.rotation.x=1.3);C.body.scale.set(1,.62,1);C.head.rotation.x=.5;C.tail.rotation.x=-1.4;}}
   // 별똥별
-  if(nightF>.35){STAR.next-=dt;if(STAR.next<=0&&STAR.t<0){STAR.next=rnd(18,40);STAR.t=0;const az=Math.random()*6.283,el=rnd(.55,1.0),dir=new THREE.Vector3(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
+  if(nightF>.35&&level===2){STAR.next-=dt;if(STAR.next<=0&&STAR.t<0){STAR.next=rnd(18,40);STAR.t=0;const az=Math.random()*6.283,el=rnd(.55,1.0),dir=new THREE.Vector3(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
    STAR.a=camera.position.clone().addScaledVector(dir,260);STAR.a.y-=RY;STAR.v=new THREE.Vector3(-Math.sin(az),-.35,Math.cos(az)).multiplyScalar(140);STAR.wishUntil=TT+6;}}
   if(STAR.t>=0){STAR.t+=dt;const h=STAR.a.clone().addScaledVector(STAR.v,STAR.t),tl=h.clone().addScaledVector(STAR.v,-.22),P=STAR.line.geometry.attributes.position.array;P[0]=h.x;P[1]=h.y;P[2]=h.z;P[3]=tl.x;P[4]=tl.y;P[5]=tl.z;STAR.line.geometry.attributes.position.needsUpdate=true;
    STAR.line.material.opacity=Math.sin(Math.min(1,STAR.t/1.1)*Math.PI);if(STAR.t>1.1){STAR.t=-1;STAR.line.material.opacity=0;}}

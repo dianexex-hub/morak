@@ -16,9 +16,9 @@ $('kioskBtn').onclick=()=>{kMode='kiosk';openKiosk(false);};
 {const gm=lam(0xc9b48e),wm=lam(0xdfe1e3);
 // v4.1: 탈의실 문 4개(남탕·여탕 앞문·뒷문)는 없앰 — 문틀만 남고 그냥 지나다님
  makeDoor({hx:-15,hz:33.2,dx:0,dz:1,w:1.4,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x3a4a7a)});
- makeDoor({hx:-15,hz:44.9,dx:0,dz:1,w:1.2,h:2.3,y:UH,lv:1,swingX:-1,swingZ:0,mat:lam(0x4a3a2e)}); /* 🧪 626호 */}
-// 23층 타워 3동 + 스카이파크 (바깥에서 보이는 모습, 마리나 베이 샌즈 느낌). 옥상에 올라가면 숨겨진다.
-{const facT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#e9ecef';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#3a5068';g.fillRect(0,y+8,w,18);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,y+8,w,3);}g.fillStyle='#d5d9de';for(let x=0;x<w;x+=32)g.fillRect(x,0,3,h);});
+ /* 626호 문: 노곤에서 뺌 */}
+// 23층 타워 3동 + 스카이파크 — 2026-12-09 노곤: 옥상 제외라 안 그림(코드만 남김)
+if(0){const facT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#e9ecef';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){g.fillStyle='#3a5068';g.fillRect(0,y+8,w,18);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,y+8,w,3);}g.fillStyle='#d5d9de';for(let x=0;x<w;x+=32)g.fillRect(x,0,3,h);});
  facT.wrapS=facT.wrapT=THREE.RepeatWrapping;facT.repeat.set(.12,.09);const facM=lam(0xffffff,{map:facT});
  const sh=new THREE.Shape();sh.moveTo(50,H2);sh.lineTo(68,H2);sh.lineTo(68,RY-2.4);sh.lineTo(47,RY-2.4);sh.quadraticCurveTo(45,36,50,H2);
  const geo=new THREE.ExtrudeGeometry(sh,{depth:12,bevelEnabled:false});

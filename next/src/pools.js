@@ -66,7 +66,7 @@ const juiceSign=canvasTex(640,400,(g,w,h)=>{g.fillStyle='#fff6e8';g.fillRect(0,0
  g.fillStyle='#e8822a';g.font='bold 54px serif';g.textAlign='center';g.fillText('🍊 이벤트탕 · 귤탕',w/2,86);
  g.fillStyle='#4a3020';g.font='26px sans-serif';g.textAlign='left';
  ['노지감귤은 비닐하우스 없이 제주의 햇볕과','바닷바람을 그대로 맞으며 밭에서 자란 귤이에요.','늦가을부터 겨울까지 수확해 새콤달콤한 맛이','진하답니다. 오늘은 통째로 띄워 두었어요.'].forEach((l,i)=>g.fillText(l,44,160+i*48));
- g.fillStyle='#b05a1a';g.font='bold 22px sans-serif';g.fillText('※ 까먹어도 돼요! 껍질은 옆 통에 · 다 떨어지면 농부 이상민이 와요',24,370);});
+ g.fillStyle='#b05a1a';g.font='bold 22px sans-serif';g.fillText('※ 까먹어도 돼요! 껍질은 옆 통에 · 다 떨어지면 귤 농부 아저씨가 와요',24,370);});
 const js=new THREE.Group();const jsPost=new THREE.Mesh(new THREE.BoxGeometry(.12,1.2,.12),darkWood);jsPost.position.y=.6;js.add(jsPost);
 const jsBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1),lam(0xffffff,{map:juiceSign,side:THREE.DoubleSide}));jsBoard.position.y=1.55;js.add(jsBoard);
 js.position.set(16.6,0,-17);js.rotation.y=-Math.PI/4;scene.add(js);circles.push({x:16.6,z:-17,r:.3,lv:0});
@@ -101,12 +101,7 @@ const osongTex=canvasTex(1200,900,(g,w,h)=>{
 const osongMat=new THREE.MeshBasicMaterial({map:osongTex});
 const bezelMat=lam(0x1a1c20),standMat=lam(0x2c2f35);
 const DISPLAYS=[
- {kind:'stand',x:-10.6,z:-21.2,ry:.66,MAXW:3.4,MAXH:2.4,BOT:.9},              // 1층 폭포탕 옆 입간판
- {kind:'pole',x:21,z:-63,ry:-.37,MAXW:15,MAXH:11.25,BOT:7},                        // 큰 폭포 옆 대형 전광판 (담장 너머)
- {kind:'wall',x:-14,z:-33.82,ry:0,MAXW:2.6,MAXH:1.75,BOT:.7},                  // 북쪽 울타리
- {kind:'wall',x:33.82,z:-13.6,ry:-Math.PI/2,MAXW:2.6,MAXH:1.75,BOT:.7,ad:1},   // 동쪽 울타리 · 귤탕 옆 · 오송희 광고
- {kind:'stand',x:-13,z:7,ry:2.2,MAXW:2.4,MAXH:1.8,BOT:.8},                     // 서쪽 마당 작은 입간판
- {kind:'wall',x:11.84,z:36,ry:-Math.PI/2,MAXW:2.6,MAXH:1.9,BOT:1.5},           // 건물 로비 벽걸이
+ {kind:'pole',x:21,z:-63,ry:-.37,MAXW:15,MAXH:11.25,BOT:7,ad:1}, // 2026-12-09 다이앤: 이것 하나만, 오송희 귤 광고로 고정                        // 큰 폭포 옆 대형 전광판 (담장 너머)
 ];
 function buildDisplay(D,aspect){
  const G=D.g||(D.g=new THREE.Group());if(!G.parent){G.position.set(D.x,D.y||0,D.z);G.rotation.y=D.ry;scene.add(G);}
@@ -140,7 +135,7 @@ BANNER_FILES.forEach((f,i)=>new THREE.TextureLoader().load('./'+f+'?v='+VERSION,
 DISPLAYS.forEach(D=>buildDisplay(D,4/3));
 const DISP={t:0};
 function displayFrame(dt){for(const D of DISPLAYS)if(D.needMerge){D.needMerge=false;mergeUnder(D.g);}
- const P=DISPLAYS.find(D=>D.kind==='pole');if(!P||!P.scr)return;DISP.t+=dt;const n=BANNER_FILES.length,per=DISP_HOLD+DISP_FADE,k=Math.floor(DISP.t/per)%n,ph=DISP.t%per;
+ const P=DISPLAYS.find(D=>D.kind==='pole');if(!P||!P.scr||P.ad)return;DISP.t+=dt;const n=BANNER_FILES.length,per=DISP_HOLD+DISP_FADE,k=Math.floor(DISP.t/per)%n,ph=DISP.t%per;
  P.scr.material=bannerMats[k];if(ph>DISP_HOLD){const f=(ph-DISP_HOLD)/DISP_FADE;fadeMat.map=bannerMats[(k+1)%n].map;fadeMat.opacity=f*f*(3-2*f);P.fade.visible=true;}else P.fade.visible=false;}
 
 // ================= big outdoor waterfall =================
@@ -224,8 +219,9 @@ function meteorSpawn(){const M=NSKY.met;if(M.length>=NSKY.MAX)return;
  const at=(d)=>NSKY.rad.clone().addScaledVector(NSKY.rt,Math.tan(d)*dx).addScaledVector(NSKY.up,Math.tan(d)*dy).normalize();
  const a=at(d0),b=at(Math.min(1.35,d0+len));if(b.y<.07||a.y<.12)return;
  const big=Math.random()<.12;M.push({a,b,t:0,T:big?rnd(1.1,1.6):rnd(.45,1.05),c:MCOL[Math.random()*MCOL.length|0],k:big?1.35:rnd(.55,1),tl:big?.42:rnd(.22,.34)});}
+function meteorOn(){if(location.hash.includes('meteor'))return true;const k=new Date(Date.now()+324e5),m=k.getUTCHours()*60+k.getUTCMinutes();return m>=1320&&m<1350;} // 🌠 2026-12-09 노곤: 별똥별 세례는 이벤트(매일 밤 10시~10시 반, KST)
 function meteorFrame(dt,nf,outside){
- if(nf>.6){NSKY.next-=dt;NSKY.burst-=dt;
+ if(nf>.6&&meteorOn()){NSKY.next-=dt;NSKY.burst-=dt;
   if(NSKY.next<=0){meteorSpawn();NSKY.next=rnd(.08,.42);}
   if(NSKY.burst<=0){const n=4+(Math.random()*6|0);for(let k=0;k<n;k++)meteorSpawn();NSKY.burst=rnd(10,22);}
   if(!NSKY.told&&outside&&started){NSKY.told=1;showNotice('🌠 밤하늘에 별똥별 세례가 쏟아져요!\n고개를 들고 소원을 빌어 보세요',3600,'star');}}
