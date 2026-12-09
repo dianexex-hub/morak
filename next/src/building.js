@@ -224,7 +224,7 @@ function f1Hud(){const x=pos.x,z=pos.z;
  if(z<52){const nm=x<0?'신발장':'휴게실';if(lockerNearFn())return [`1층 · ${nm}`,`신발장 · 지금은 ${OUT_LABEL[me.outfit]} 차림`];
   if(MENUB.some(m=>Math.hypot(x-m.x,z-m.z)<3))return [`1층 · ${nm}`,'세신 맛사지 가격표 · 세신대는 야외 오른쪽 구석'];
   return [`1층 · ${nm}`,x<0?'서쪽 유리 복도로 가면 한옥 탈의실':'잠깐 쉬어 가요'];}
- if(Math.abs(x)<12)return ['1층 · 노곤 식당','라면 끓는 냄새… (주문은 아직 못 해요)'];
+ if(Math.abs(x)<12)return ['1층 · 노곤 식당','카운터에서 주문 · 진동벨이 울리면 쟁반 받기 · 반찬은 셀프'];
  return x<0?['1층 · 온돌 휴게실','뜨끈한 장판에 등 지지기']:['1층 · 찻방','따뜻한 차 한 잔'];}
 function f2Hud(){const x=pos.x,z=pos.z;
  if(x<-15&&z>RXN.z0&&z<RXN.z1)return ['2층 · 626호 RxN Lab',"Jang's Favorite LAB 2026 · 사랑넘치는 연구실!"];
