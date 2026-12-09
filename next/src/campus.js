@@ -115,11 +115,14 @@ const GATE={x:-37.4,z0:3.1,z1:6.2,flaps:[],side:0};
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3,.4),signMat('🧺 수건 게이트 · 탕 입구','#1f2a44','#e9f0ff',640,84,40));sg.position.set(GATE.x,cFY+2.3,GATE.z0-.05);scene.add(sg);
  const sg2=sg.clone();sg2.position.set(GATE.x,cFY+2.3,GATE.z1+.05);sg2.rotation.y=Math.PI;scene.add(sg2);}
 // ---- 실내탕 (서쪽 작은 채: x -44~-35, z -34~0. 문 z≈-17) ----
+// 2026-12-09 본채 대욕장(남탕·여탕) 탕을 여기로 옮김: 온탕·열탕·냉탕 + 쑥 반신욕탕. 남탕·여탕 구분 없이 하나
 const INP=[
- {name:'실내 열탕',temp:'42℃',type:'rect',x:-39.2,z:-24.5,w:3.6,d:6,desc:'한옥 지붕 아래 뜨끈한 열탕',deep:0x3a7f9a,shallow:0x9fd8e8},
- {name:'실내 냉탕',temp:'18℃',type:'rect',x:-39.2,z:-8.5,w:3.2,d:4.4,desc:'열탕 갔다 냉탕, 국룰',deep:0x2f78a8,shallow:0xc8ecff,cold:true},
+ {name:'실내 온탕',temp:'40℃',type:'rect',x:-38.8,z:-27.6,w:4.2,d:6,desc:'한옥 지붕 아래 뜨끈한 온탕',deep:0x2a6f80,shallow:0x8fd0d8},
+ {name:'실내 열탕',temp:'43℃',type:'rect',x:-38.8,z:-21.3,w:2.8,d:2.8,desc:'앗 뜨거! 어르신 전용(?)',deep:0x7a4a2a,shallow:0xd0a070},
+ {name:'실내 냉탕',temp:'18℃',type:'rect',x:-38.8,z:-11.2,w:3,d:3.6,desc:'온탕 갔다 냉탕, 국룰',deep:0x2f78a8,shallow:0xc8ecff,cold:true},
+ {name:'반신욕탕',temp:'38℃',type:'rect',x:-38.8,z:-4.6,w:3,d:3.6,desc:'가슴 아래만 담그고 오래오래',deep:0x5f7a3a,shallow:0xb8d08a},
 ];
-INP.forEach(p=>{pools.push(p);const m=new THREE.Mesh(new THREE.PlaneGeometry(p.w,p.d),waterMat(p.deep,p.shallow,1));m.rotation.x=-Math.PI/2;m.position.set(p.x,cFY-.02,p.z);scene.add(m);
+INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randInPool(p);steam.push({s:mkSprite(),p,life:Math.random(),sp:rnd(.08,.16),x,z,drift:rnd(-.3,.3),kind:0});}const m=new THREE.Mesh(new THREE.PlaneGeometry(p.w,p.d),waterMat(p.deep,p.shallow,1));m.rotation.x=-Math.PI/2;m.position.set(p.x,cFY-.02,p.z);scene.add(m);
  const rim=lam(0xe9e4da),t=.25,hw=p.w/2,hd=p.d/2;
  cBox(p.w+2*t,.3,t,rim,p.x,cFY+.0,p.z-hd-t/2);cBox(p.w+2*t,.3,t,rim,p.x,cFY+.0,p.z+hd+t/2);cBox(t,.3,p.d,rim,p.x-hw-t/2,cFY,p.z);cBox(t,.3,p.d,rim,p.x+hw+t/2,cFY,p.z);
  const s=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.32),signMat(`${p.name} ${p.temp}`,'#1f2a44','#ffe6b8',380,76,34));s.position.set(p.x+hw+.3,cFY+1.6,p.z);s.rotation.y=Math.PI/2;scene.add(s);});
@@ -205,3 +208,27 @@ function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.
  guest(-5.6,F+.35,-41.7,0xb7e4c7,'jjim','yang',0,'lie');guest(1.6,F+.35,-41.7,0xffd6a5,'jjim','yang',0);sit();
  guest(38.25,F,8,0xcdb4db,'jjim',null,Math.PI/2);sit();guest(40.95,F,20,0xb7e4c7,'jjim','yang',-Math.PI/2);sit();
  guest(-42.2,F,32.3,0xffd6a5,'clothes',null,0);sit();}
+
+// ===== 실내탕 꾸밈 · 온돌 휴게실 · 찻방 (2026-12-09) =====
+{// 실내탕(서쪽 작은 채): 앞벽 쪽 낮은 나무 칸막이, 바가지 선반, 수건 바구니, 탕 이용 안내, 따뜻한 등
+ const W=lam(0x9a7656);
+ for(const z of [-33,-2.2]){solid(-36.4,-35.4,cFY,cFY+1.1,z-.6,z+.6,lam(0x6a8a4a,{flatShading:true}),1,0);} // 화분(대나무 대신 낮은 덤불)
+ solid(-36.2,-35.6,cFY,cFY+1.3,-31.8,-24.2,W,1,0);for(let k=0;k<7;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.14,12),lam(0xf5c542));b.position.set(-35.9,cFY+1.38,-31.4+k*1.05);scene.add(b);} // 바가지 선반
+ for(const z of [-14.4,-8]){const bk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.4,14,1,true),lam(0xb08a5a,{side:THREE.DoubleSide}));bk.position.set(-36,cFY+.2,z);scene.add(bk);for(let i=0;i<5;i++)cBox(.42,.1,.3,cWhite,-36+rnd(-.08,.08),cFY+.15+i*.07,z,rnd(0,3));}
+ const ru=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.1),signMat('탕 이용 안내 · 샤워 먼저 · 수건은 탕 밖에','#f6efe0','#5a3a1e',640,440,34));ru.position.set(-35.45,cFY+1.9,-19.6);ru.rotation.y=-Math.PI/2;scene.add(ru);
+ for(const z of [-28,-16,-5]){const l=new THREE.PointLight(0xffd9a8,.6,9,1.8);l.position.set(-39.5,2.6,z);scene.add(l);}}
+{// 본채 뒤 서쪽(x -24~-12, z 52~76): 온돌 휴게실 — 평상·목침·좌식 상
+ const pyM=lam(0xc8a878),pillow=lam(0x8a3a2a),tb=lam(0x6a4426);
+ for(const [x,z] of [[-21.5,56],[-21.5,62],[-21.5,68],[-15.5,56],[-15.5,62]]){solid(x-1.2,x+1.2,0,.35,z-1.6,z+1.6,pyM,1,0);cBox(.5,.14,.22,pillow,x,.42,z-1.2);seat(x-.5,z+.4,0,.35);seat(x+.5,z+.4,0,.35);}
+ for(const [x,z] of [[-15.5,69.5]]){solid(x-.7,x+.7,0,.38,z-.5,z+.5,tb,1,0);for(const dx of [-1.1,1.1]){cBox(.6,.08,.6,lam(0xc0392b),x+dx,.04,z);seat(x+dx,z,dx<0?Math.PI/2:-Math.PI/2);}}
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(2,.42),signMat('온돌 휴게실','#5a3a1e','#ffe6b8',520,110,56));sg.position.set(-18,2.95,52.18);scene.add(sg);
+ const l=new THREE.PointLight(0xffc890,.9,16,1.6);l.position.set(-18,3,63);scene.add(l);}
+{// 본채 뒤 동쪽(x 12~24, z 52~76): 찻방 — 좌식 상·방석·다기·찻장
+ const tb=lam(0x5a3a22),cush=lam(0x2f6e5a),cup=lam(0xf4efe2);
+ for(const [x,z] of [[15.5,57],[20.5,57],[15.5,64],[20.5,64],[18,70.5]]){solid(x-.8,x+.8,0,.36,z-.55,z+.55,tb,1,0);
+  for(const dz of [-1,1]){cBox(.6,.08,.6,cush,x,.04,z+dz);seat(x,z+dz,dz<0?0:Math.PI);}
+  const pot=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),lam(0x8a5a3a));pot.position.set(x,.44,z);scene.add(pot);for(const dx of [-.3,.3]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.04,.035,.06,10),cup);c.position.set(x+dx,.39,z);scene.add(c);}}
+ solid(23.1,23.7,0,1.9,55,73,lam(0x7a5236),1,0); // 찻장
+ for(let i=0;i<24;i++){const j=new THREE.Mesh(new THREE.CylinderGeometry(.08,.07,.18,8),lam([0x2f6e5a,0xc9b48e,0x8a3a2a,0xf4efe2][i%4]));j.position.set(23.05,.5+(i%3)*.55,55.6+(i/3|0)*2.2);scene.add(j);}
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.42),signMat('찻방 🍵','#2f4a3a','#e9f0d8',440,110,56));sg.position.set(18,2.95,52.18);scene.add(sg);
+ const l=new THREE.PointLight(0xffe2b8,.8,16,1.6);l.position.set(18,3,63);scene.add(l);}
