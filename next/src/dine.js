@@ -24,8 +24,9 @@ const DMENU=[
  {k:'samgye',n:'🐔 삼계탕',p:'15,000',e:'🍲',msg:'복날엔 줄 서서',season:'bok'},
  {sec:'🍹 마실 것'},
  {k:'sikhye',n:'🍚 식혜',p:'2,000',t:'drink'},{k:'sujeong',n:'🟤 수정과',p:'2,000',t:'drink'},{k:'soda',n:'🥤 탄산음료',p:'2,000',t:'drink'},
+ {k:'beer',n:'🍺 캔맥주 (1인 1병)',p:'4,000',t:'drink',booze:1},{k:'makgeolli',n:'🍶 막걸리 (1인 1병)',p:'4,000',t:'drink',booze:1},
 ];
-Object.assign(DR,{sujeong:{liq:'#8a4a26',label:['수정과'],shape:'cup',msg:'계피 향이 코끝을 찌른다'},soda:{liq:'#e8f4f0',label:['탄산'],shape:'cup',msg:'크으~ 목이 따끔'}});
+Object.assign(DR,{sujeong:{liq:'#8a4a26',label:['수정과'],shape:'cup',msg:'계피 향이 코끝을 찌른다'},soda:{liq:'#e8f4f0',label:['탄산'],shape:'cup',msg:'크으~ 목이 따끔'},beer:{liq:'#e8b83a',label:['맥주'],shape:'cup',msg:'캬— 목욕 뒤 한 모금'},makgeolli:{liq:'#f2ede0',label:['막걸리'],shape:'cup',msg:'걸쭉하니 좋다~'}});
 function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=d.getUTCMonth()+1,day=d.getUTCDate();
  if(s==='w'||s==='s')return kstSeason()===s;
  if(s==='dongji')return m===12&&day>=18&&day<=25;          // 동짓날(12월 21·22일) 앞뒤 사흘
@@ -84,6 +85,7 @@ function dineMenu(){let h='<h3>🍚 노곤 우걱우걱 <span id="menuX">✕</sp
  $('menu').innerHTML=h;$('menuX').onclick=()=>$('menu').classList.remove('show');
  document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>dineOrder(DMENU.find(i=>i.k===b.dataset.k)));$('menu').classList.add('show');}
 function dineOrder(it){if(!it||busy)return;$('menu').classList.remove('show');
+ if(it.booze){if(DINE.booze){showSub('(아주머니) 술은 한 분당 한 병이에요~',2600);awkwardSnd();return;}DINE.booze=1;DINE.drunkUntil=TT+600;setTimeout(()=>{BODY.h=Math.max(BODY.h,.55);},3800);}
  if(it.t==='drink'){if(!eatOk('drink'))return;busy=true;tagAnim();recordTab(it);setTimeout(()=>consume(it,()=>{busy=false;}),1300);return;}
  if(Date.now()<fullUntil){awkwardSnd();showNotice(FULL_MSG,4000,'full');return;}
  tagAnim();recordTab(it);DINE.menu=it;DINE.st='wait';DINE.bell=1+(Math.random()*30|0);DINE.t=rnd(30,60);
@@ -94,7 +96,7 @@ function dineAct(){const s=DINE.st;
  if(s==='tray'){const seat=dineSeat();if(!seat)return;DINE.st='eat';DINE.seat=seat;DINE.t=rnd(15,25);pos.x=seat.x;pos.z=seat.z;faceYaw=seat.ry;
   if(DINE.menu.sz)sizzleSnd();popText(`${DINE.menu.e} 잘 먹겠습니다!`);DINE.chew=0;return;}
  if(s==='done'&&dNear(DINE.ret,1.8)){DINE.st='';DINE.nag=0;traySnd();showSub('(퇴식구) 잘 먹었습니다~',2200);popText('🧺 쟁반 반납 완료');}}
-function dineFrame(dt){const inR=dineIn(),s=DINE.st,el=$('dineT');
+function dineFrame(dt){boozeFrame();const inR=dineIn(),s=DINE.st,el=$('dineT');
  if(s==='wait'){DINE.t-=dt;if(DINE.t<=0){DINE.st='ready';buzzSnd();setTimeout(buzzSnd,1100);showNotice(`📳 드르륵! 드르륵!\n「주문하신 ${DINE.bell}번 나왔습니다~」`,3600);voice([['u',.12],['i',.1],['a',.12],['i',.1],['a',.3]],300,.12,0,false);}}
  if(s==='eat'){DINE.t-=dt;pos.x=DINE.seat.x;pos.z=DINE.seat.z;me.soak=true;faceYaw=DINE.seat.ry;me.arms[1].rotation.x=-1.6+Math.sin(TT*5)*.25;
   DINE.chew-=dt;if(DINE.chew<=0){DINE.chew=4;if(/🍜|🥣|🍲/.test(DINE.menu.e))slurpSnd();else crunch();}
@@ -107,3 +109,9 @@ function dineFrame(dt){const inR=dineIn(),s=DINE.st,el=$('dineT');
  $('sideBtn').classList.toggle('show',inR&&!cur&&s!=='eat'&&dNear(DINE.self,1.8));
  const txt=s==='wait'?`📳 진동벨 ${DINE.bell}번 · 기다리는 중`:s==='ready'?`📳 ${DINE.bell}번 드르륵! 카운터로`:s==='tray'?'🍱 쟁반 들고 있어요 · 빈자리에 앉아요':s==='eat'?`${DINE.menu.e} 먹는 중… ${Math.ceil(DINE.t)}초`:s==='done'?'🧺 빈 쟁반 · 퇴식구에 반납':'';
  el.textContent=txt;el.style.display=txt?'block':'none';}
+
+// 🍺 한 잔 했으면 10분 동안: 볼이 발그레, 열탕(42℃↑)·건식 사우나 앞에서 지배인 한마디
+let dineWarnAt=null;
+function boozeFrame(){if(!DINE.drunkUntil||TT>DINE.drunkUntil)return;BODY.h=Math.max(BODY.h,.4);
+ const z=level===0?campusZone(pos.x,pos.z):null,sauna=z&&z.k==='sauna'&&pos.x<-15,hot=cur&&!cur.cold&&parseInt(cur.temp)>=42,key=sauna?'sauna':hot?cur.name:null;
+ if(key&&key!==dineWarnAt){dineWarnAt=key;showSub('(지배인 심) 한 잔 하셨으면 뜨거운 탕은 쉬어 가세요',3200);}if(!key)dineWarnAt=null;}
