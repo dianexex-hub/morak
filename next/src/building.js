@@ -209,7 +209,7 @@ function lockerNearFn(){if(level!==0||!inBldg(pos.x,pos.z))return false;return L
 function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12&&z<52){const pl='1층 · 로비';
   if(Math.hypot(x-KIO.x,z-KIO.z)<2)return [pl,'셀프 체크인 키오스크 · 모습을 다시 꾸밀 수 있어요'];
-  if(x<-6&&z>32.5&&z<40.5)return [pl,'프런트 · 지배인 심이 직접 도와드려요'];
+  if(x<-6&&z>32.5&&z<40.5)return [pl,'프런트 · 지배인 심에게 수건 두 장 받아 가세요'];
   if(Math.hypot(x,z-42.9)<2.5)return [pl,'엘리베이터 · 지하 1층 · 1층 · 2층'];
   if(x>6.5&&z>31&&z<42)return [pl,'계단으로 내려가면 찜질방이에요'];
   if(Math.abs(x)<3&&z<30)return [pl,'정문 · 탕은 서쪽 한옥 탈의실을 거쳐 가요'];

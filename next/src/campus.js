@@ -180,9 +180,11 @@ function campusFrame(dt){
  const z=level===0?campusZone(pos.x,pos.z):null;
  if(SIT.on){pos.x=SIT.on.x;pos.z=SIT.on.z;pos.y=SIT.on.y;me.soak=true;}
  $('sitBtn').classList.toggle('show',!!SIT.on||(!!z&&!!campusSeat()&&!cur));
- // 탈의실 들어가면 수건 2장
- if(z&&z.k==='change'&&CAMPUS.towels===0&&Math.hypot(pos.x-CAMPUS.counter.x,pos.z-CAMPUS.counter.z)<2.2){CAMPUS.towels=2;showNotice('🧺 수건 두 장 받았어요',2400);}
- $('moreBtn').classList.toggle('show',CAMPUS.towels===2&&!!z&&z.k==='change'&&Math.hypot(pos.x-CAMPUS.counter.x,pos.z-CAMPUS.counter.z)<2.6);
+ // 수건 2장은 로비 프런트(지배인 심)에서 받음 (2026-12-09 다이앤 규칙). 「한 장만 더」도 프런트에서 조름. 깜빡하고 탈의실까지 오면 카운터에서 줌
+ const atFront=level===0&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.2;
+ if(atFront&&CAMPUS.towels===0){CAMPUS.towels=2;showSub('(지배인 심) 수건 두 장 드릴게요. 탈의실은 서쪽 유리 복도로 가세요',3200);showNotice('🧺 수건 두 장 받았어요',2400);}
+ if(z&&z.k==='change'&&CAMPUS.towels===0&&Math.hypot(pos.x-CAMPUS.counter.x,pos.z-CAMPUS.counter.z)<2.2){CAMPUS.towels=2;showNotice('🧺 로비에서 깜빡하셨네요~ 수건 두 장',2600);}
+ $('moreBtn').classList.toggle('show',CAMPUS.towels===2&&level===0&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.6);
  if(z&&z.k==='change'&&!CAMPUS.pileSeen&&CAMPUS.beg>=4&&Math.hypot(pos.x-CAMPUS.pile.x,pos.z-CAMPUS.pile.z)<4){CAMPUS.pileSeen=true;showNotice('……수건이 산더미처럼 쌓여 있다.',3200);}
  // 수건 게이트: 탈의실 쪽(서) ↔ 탕 쪽(동)으로 지나가면 옷이 바뀜
  if(level===0&&pos.z>GATE.z0&&pos.z<GATE.z1&&Math.abs(pos.x-GATE.x)<1.2){const side=pos.x>GATE.x?1:-1;
