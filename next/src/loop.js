@@ -98,6 +98,7 @@ function frame(now){
  const clock=Date.now()/1000;
  walkers.forEach(w=>{const d=(w.rev?-1:1)*clock*w.v+w.o;const [x,z,yaw]=pathAt(w.P,d);w.a.g.position.set(x,w.kid?Math.abs(Math.sin(clock*9+w.o))*.12:0,z);w.a.g.rotation.y=yaw+(w.rev?Math.PI:0);animWalk(w.a,true,dt,w.kid?16:8);
   w.next-=dt;if(w.next<0){w.next=rnd(18,40);if(w.kid&&started&&level===0){const d2=Math.hypot(x-pos.x,z-pos.z);if(d2<25){bubbleAt(x,1.4,z,'꺄르르~');const v=new THREE.Vector3(x-camera.position.x,0,z-camera.position.z).normalize();giggle(v.x*Math.cos(camYaw)-v.z*Math.sin(camYaw),.12*(1-d2/25));}}}});
+ npcAvoid(dt);   // NPC가 나·다른 NPC를 비켜 감(crowd.js)
  for(let i=pops.length-1;i>=0;i--){const o=pops[i];o.life+=dt/2.6;o.s.position.y=o.y0+o.life*.7;o.s.material.opacity=o.life<.15?o.life/.15:Math.max(0,1-(o.life-.15)/.85);if(o.life>=1){scene.remove(o.s);o.s.material.dispose();pops.splice(i,1);}}
  tvT-=dt;if(tvT<0){tvT=.12;drawTVch(TT);}
  if(rA.pl)rA.pl.intensity=1.6+Math.sin(TT*7)*.25+Math.sin(TT*13)*.15;

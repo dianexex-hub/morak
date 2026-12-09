@@ -58,6 +58,7 @@ function collide(nx,nz){
  for(const b of boxes){if(!lvHit(b))continue;
   if(nx>b.x0-R&&nx<b.x1+R&&nz>b.z0-R&&nz<b.z1+R){const pl=nx-(b.x0-R),pr=(b.x1+R)-nx,pt=nz-(b.z0-R),pb=(b.z1+R)-nz;const m=Math.min(pl,pr,pt,pb);if(m===pl)nx=b.x0-R;else if(m===pr)nx=b.x1+R;else if(m===pt)nz=b.z0-R;else nz=b.z1+R;}}
  for(const c of circles){if(c.lv!==level)continue;const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>0){const k=(c.r+R)/d;nx=c.x+dx*k;nz=c.z+dz*k;}}
+ [nx,nz]=pushPeople(nx,nz);   // 사람끼리 충돌(crowd.js)
  return [nx,nz];
 }
 

@@ -1495,6 +1495,7 @@ function collide(nx,nz){
  for(const b of boxes){if(!lvHit(b))continue;
   if(nx>b.x0-R&&nx<b.x1+R&&nz>b.z0-R&&nz<b.z1+R){const pl=nx-(b.x0-R),pr=(b.x1+R)-nx,pt=nz-(b.z0-R),pb=(b.z1+R)-nz;const m=Math.min(pl,pr,pt,pb);if(m===pl)nx=b.x0-R;else if(m===pr)nx=b.x1+R;else if(m===pt)nz=b.z0-R;else nz=b.z1+R;}}
  for(const c of circles){if(c.lv!==level)continue;const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>0){const k=(c.r+R)/d;nx=c.x+dx*k;nz=c.z+dz*k;}}
+ [nx,nz]=pushPeople(nx,nz);   // 사람끼리 충돌(crowd.js)
  return [nx,nz];
 }
 // ===== 인트로 B/C 무작위 =====
@@ -2776,6 +2777,37 @@ function v4Frame(dt){massFrame(dt);
  $('mgrBtn').classList.toggle('show',free&&level===0&&pos.x>-9.2&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.9);
  $('massBtn').classList.toggle('show',free&&!!massNear());
  MGR.next-=.25;const p=MGR.a.g.position;if(MGR.next<0&&level===0&&started){MGR.next=rnd(14,30);const d=Math.hypot(pos.x-p.x,pos.z-p.z);if(d<9){bubbleAt(p.x,2.45,p.z,MGR_LINES[(Math.random()*MGR_LINES.length)|0]);voice([['o',.1],['a',.12],['e',.12],['yo',.3]],rnd(120,140),.12*(1-d/9),0);}}}
+// ===== 사람끼리 충돌 =====
+// 나·온라인 손님·NPC(돌아다니는 손님·아이·탕 손님)가 서로 통과하지 못하게.
+// 나: collide()에서 다른 사람 둘레를 밀려남. 온라인 손님은 각자 화면에서 똑같이 막히므로 서로 겹치지 않음.
+// NPC: 공유 시계로 같은 길을 돌기 때문에 길 자체는 그대로 두고, 내 화면에서만 나·다른 NPC와 겹치면 옆으로 비켜 보이게 함.
+const CROWD_R=.3,CROWD_KID=.2;
+function crowdList(){
+ const L=[];
+ NET.peers.forEach(p=>{if(lvOf(p.t.y)===level)L.push([p.a.g.position.x,p.a.g.position.z,CROWD_R,null]);});
+ if(level===0)walkers.forEach(w=>L.push([w.a.g.position.x,w.a.g.position.z,w.kid?CROWD_KID:CROWD_R,w]));
+ guests.forEach(g=>{if(g.pose==='lie')return;const q=g.a.g.position;if(lvOf(q.y)===level)L.push([q.x,q.z,CROWD_R,null]);});
+ return L;
+}
+function pushPeople(nx,nz){
+ for(const [x,z,r] of crowdList()){const dx=nx-x,dz=nz-z,d=Math.hypot(dx,dz),rr=r+CROWD_R;
+  if(d<rr){if(d<1e-4){nx=x+rr;continue;}const k=rr/d;nx=x+dx*k;nz=z+dz*k;}}
+ return [nx,nz];
+}
+// 매 프레임 NPC 위치를 정한 뒤 부름: 나와 다른 NPC에게서 비켜 섬(보이는 위치만, 부드럽게)
+function npcAvoid(dt){
+ const ws=walkers;
+ for(let i=0;i<ws.length;i++){const w=ws[i],q=w.a.g.position,r=w.kid?CROWD_KID:CROWD_R;
+  let ox=0,oz=0;
+  const others=[[pos.x,pos.z,CROWD_R,level===0]];
+  NET.peers.forEach(p=>others.push([p.a.g.position.x,p.a.g.position.z,CROWD_R,lvOf(p.t.y)===0]));
+  for(let j=0;j<ws.length;j++)if(j!==i){const o=ws[j].a.g.position;others.push([o.x,o.z,ws[j].kid?CROWD_KID:CROWD_R,true]);}
+  for(const [x,z,ro,on] of others){if(!on)continue;const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz),rr=r+ro+.05;
+   if(d<rr){const s=d<1e-4?1:d;ox+=dx/s*(rr-d);oz+=dz/s*(rr-d);if(d<1e-4)ox+=rr;}}
+  w.off=w.off||{x:0,z:0};const k=Math.min(1,dt*10);w.off.x+=(ox*1.1-w.off.x)*k;w.off.z+=(oz*1.1-w.off.z)*k;   // 부드럽게 비켜서고 돌아옴
+  q.x+=w.off.x;q.z+=w.off.z;
+ }
+}
 // ================= loop =================
 const ray=new THREE.Raycaster();const tgt=new THREE.Vector3(),dirV=new THREE.Vector3();
 let last=performance.now(),TT=0,bloopT=0,hudT=0,tvT=0,crT=0,chimeT=5,warnedClothes=false,curRoom=null,heatT=0;
@@ -2876,6 +2908,7 @@ function frame(now){
  const clock=Date.now()/1000;
  walkers.forEach(w=>{const d=(w.rev?-1:1)*clock*w.v+w.o;const [x,z,yaw]=pathAt(w.P,d);w.a.g.position.set(x,w.kid?Math.abs(Math.sin(clock*9+w.o))*.12:0,z);w.a.g.rotation.y=yaw+(w.rev?Math.PI:0);animWalk(w.a,true,dt,w.kid?16:8);
   w.next-=dt;if(w.next<0){w.next=rnd(18,40);if(w.kid&&started&&level===0){const d2=Math.hypot(x-pos.x,z-pos.z);if(d2<25){bubbleAt(x,1.4,z,'꺄르르~');const v=new THREE.Vector3(x-camera.position.x,0,z-camera.position.z).normalize();giggle(v.x*Math.cos(camYaw)-v.z*Math.sin(camYaw),.12*(1-d2/25));}}}});
+ npcAvoid(dt);   // NPC가 나·다른 NPC를 비켜 감(crowd.js)
  for(let i=pops.length-1;i>=0;i--){const o=pops[i];o.life+=dt/2.6;o.s.position.y=o.y0+o.life*.7;o.s.material.opacity=o.life<.15?o.life/.15:Math.max(0,1-(o.life-.15)/.85);if(o.life>=1){scene.remove(o.s);o.s.material.dispose();pops.splice(i,1);}}
  tvT-=dt;if(tvT<0){tvT=.12;drawTVch(TT);}
  if(rA.pl)rA.pl.intensity=1.6+Math.sin(TT*7)*.25+Math.sin(TT*13)*.15;
