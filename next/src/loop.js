@@ -71,7 +71,7 @@ function frame(now){
  sky.position.copy(camera.position);
  // ---- doors (open for anyone nearby on that floor) ----
  const people=[[pos.x,pos.z,level]];NET.peers.forEach(pp=>people.push([pp.px,pp.pz,lvOf(pp.t.y)]));walkers.forEach(w=>people.push([w.a.g.position.x,w.a.g.position.z,0]));
- sdoors.forEach(d=>{let want=0;for(const q of people){if(q[2]===d.lv&&Math.abs(q[0]-d.cx)<2.2&&Math.abs(q[1]-d.cz)<2.6){want=1;break;}}d.open+=(want-d.open)*Math.min(1,dt*(want?3.5:2));d.g.position.x=d.k*(.8+1.55*d.open);});
+ sdoors.forEach(d=>{let want=0;for(const q of people){if(q[2]===d.lv&&Math.abs(q[0]-d.cx)<2.2&&Math.abs(q[1]-d.cz)<2.6){want=1;break;}}if(d.lock)want=0;d.open+=(want-d.open)*Math.min(1,dt*(want?3.5:2));if(d.ax==='z')d.g.position.z=d.c0+d.k*(.8+1.55*d.open);else d.g.position.x=d.k*(.8+1.55*d.open);});
  doors.forEach(d=>{let want=0;if(!d.locked)for(const q of people){if(q[2]===d.lv&&Math.hypot(q[0]-d.cx,q[1]-d.cz)<1.9){want=1;break;}}d.open+=(want-d.open)*Math.min(1,dt*(want?5:2.5));d.piv.rotation.y=d.base+d.sgn*d.open*Math.PI*.5;});
  // ---- 626호 ----
  const labD=level===1?Math.hypot(pos.x-LAB.sx,pos.z-LAB.sz):99;

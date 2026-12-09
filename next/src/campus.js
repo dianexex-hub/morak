@@ -33,7 +33,7 @@ if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/wings.glb',gl=>{
 // 모양 수치는 next/tools/nogon_wings.py WINGS와 같아야 함(열린 칸 = 문).
 CAMPUS.FY=.25;
 const WING=[ // L 길이, D 깊이, 중심, rz(Blender), 열린 칸
- {k:'change',L:34,D:10,cx:-40,cz:17,rz:Math.PI/2,op:[2,9]},
+ {k:'change',L:34,D:10,cx:-40,cz:17,rz:Math.PI/2,op:[0,9]}, // 0 = 북쪽 끝(유리 복도에서 들어옴), 9 = 수건 게이트 → 마당
  {k:'bath',L:34,D:8.8,cx:-39.4,cz:-17,rz:Math.PI/2,op:[5]},
  {k:'sauna',L:40,D:8.8,cx:-15,cz:-39.4,rz:0,op:[3,8]},
  {k:'snack',L:34,D:8.8,cx:39.4,cz:15,rz:-Math.PI/2,op:[5]},
@@ -54,12 +54,26 @@ const SEATS=[],SIT={on:null};
   // 천장(나무 서까래 느낌)과 실내등
   const cl=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),lam(0x8a6a4a));cl.rotation.x=Math.PI/2;cl.position.set((x0+x1)/2,ZT-.06,(z0+z1)/2);scene.add(cl);
   const L=new THREE.PointLight(w.k==='sauna'?0xffa860:0xffe6c0,.9,Math.max(x1-x0,z1-z0)*.8,1.5);L.position.set((x0+x1)/2,ZT-.6,(z0+z1)/2);scene.add(L);});
- CAMPUS.W=Object.fromEntries(WING.map(w=>[w.k,w]));}
-function campusZone(x,z){for(const w of WING){const b=w.zone;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return w;}return null;}
+ CAMPUS.W=Object.fromEntries(WING.map(w=>[w.k,w]));
+ // 유리 복도(본채 서쪽 벽 ↔ 탈의실 북쪽 끝 문). 걸어 다닐 수 있음
+ CAMPUS.link={k:'link',zone:[BX0-11.4,BX0+.1,28.75,32.85],plinth:[BX0-11.4,BX0-.05,28.3,33]};
+ // 마당에서 탈의실 앞 기단을 따라 복도로 새지 않게 막음(대나무 울타리 한 칸)
+ solid(-35.6,-33.2,0,1.2,27.6,27.9,lam(0x8c7c4c),1,0);}
+// 본채 정문(로비 ↔ 마당)은 잠금: 탕은 탈의실·수건 게이트로만. 자동문은 유리 복도 입구로 옮김
+sdoors.forEach(d=>{d.lock=1;});solid(-1.6,1.6,0,2.9,BZ0,BZ0+T+.1,new THREE.MeshBasicMaterial({visible:false}),0,0);
+{const lb=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.34),signMat('정문 닫힘 · 탕은 ← 서쪽 한옥 탈의실로','#2a2d31','#ffd9a0',760,100,40));lb.position.set(0,2.4,BZ0+T+.12);scene.add(lb);}
+{const gl=new THREE.MeshLambertMaterial({color:0xbfe3ee,transparent:true,opacity:.32,depthWrite:false}),fr=lam(0x9aa3ab),xx=BX0+T/2,zc=30.8;
+ [-1,1].forEach(k=>{const g=new THREE.Group();g.userData.dyn=1;g.rotation.y=Math.PI/2;
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(1.56,2.84,.03),gl);pane.position.y=1.45;g.add(pane);
+  for(const x of [-.79,.79]){const v=new THREE.Mesh(new THREE.BoxGeometry(.05,2.9,.06),fr);v.position.set(x,1.45,0);g.add(v);}
+  for(const y of [.03,2.88]){const h=new THREE.Mesh(new THREE.BoxGeometry(1.62,.06,.06),fr);h.position.set(0,y,0);g.add(h);}
+  g.position.set(xx,0,zc+k*.8);scene.add(g);sdoors.push({g,k,open:0,cx:xx,cz:zc,lv:0,ax:'z',c0:zc});});
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.36),signMat('🧺 탈의실 · 유리 복도','#2f9e6e','#fff',600,100,46));sg.position.set(xx+.2,3.4,zc);sg.rotation.y=Math.PI/2;scene.add(sg);}
+function campusZone(x,z){for(const w of WING){const b=w.zone;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return w;}const b=CAMPUS.link.zone;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.link;return null;}
 function campusClamp(nx,nz){const w=campusZone(nx,nz);
  if(w){const b=w.zone;return [Math.max(b[0]+.05,Math.min(b[1]-.05,nx)),Math.max(b[2]+.05,Math.min(b[3]-.05,nz))];}
  nx=Math.max(-33.4,Math.min(33.4,nx));nz=Math.max(-33.4,nz);if(Math.abs(nx)>12.2)nz=Math.min(nz,27.5);return [nx,nz];}
-function campusY(x,z){for(const w of WING){const b=w.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.FY;}return 0;}
+function campusY(x,z){for(const w of WING){const b=w.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.FY;}const b=CAMPUS.link.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return .15;return 0;}
 // ---- 바닥·도우미 ----
 const cFY=CAMPUS.FY;
 const cBox=(w,h,d,m,x,y,z,ry)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;scene.add(o);return o;};
@@ -85,12 +99,12 @@ cFloor('change',maruMat);cFloor('snack',maruMat);cFloor('bath',cTile);
  cBox(.16,.18,.16,lam(0x5fb8e6),-38.6,cFY+.94,33.3);for(let k=0;k<4;k++){const c=cBox(.03,.22,.015,cDark,-38.65+k*.035,cFY+1.08,33.3);c.rotation.z=(k-1.5)*.12;}
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.3),signMat('화장대 · 드라이기 · 스킨 · 빗','#2a2d31','#ffe6b8',512,70,30));lab.position.set(-41.3,cFY+2.35,33.66);lab.rotation.y=Math.PI;scene.add(lab);
  // 수건 산더미 (개그: 「한 장만 더」 졸랐는데 안에 이렇게 많음)
- for(let i=0;i<46;i++){const r=Math.random()*1.3,a=Math.random()*7,h=(1.3-r)*1.1;const t=cBox(.5,.12,.36,cWhite,-43.3+Math.cos(a)*r,cFY+.06+Math.random()*h,29+Math.sin(a)*r*.8,Math.random()*3);t.rotation.z=(Math.random()-.5)*.3;}
- const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건 무제한','#c0392b','#fff',320,70,36));pl.position.set(-43.3,cFY+2.1,30.9);pl.rotation.y=Math.PI/2;scene.add(pl);
+ for(let i=0;i<46;i++){const r=Math.random()*1.3,a=Math.random()*7,h=(1.3-r)*1.1;const t=cBox(.5,.12,.36,cWhite,-37.6+Math.cos(a)*r*.8,cFY+.06+Math.random()*h,10+Math.sin(a)*r,Math.random()*3);t.rotation.z=(Math.random()-.5)*.3;}
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건 무제한','#c0392b','#fff',320,70,36));pl.position.set(-37.6,cFY+2.1,8.4);scene.add(pl);
  // 수건 카운터(입구 안쪽)
- solid(-37.2,-35.6,cFY,cFY+1.05,22.4,23.3,cWood,1,0);for(let k=0;k<3;k++)cBox(.5,.1,.36,cWhite,-36.4,cFY+1.1+k*.1,22.85);
- const tc=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건 2장 드려요','#2f9e6e','#fff',320,70,34));tc.position.set(-36.4,cFY+1.6,23.32);scene.add(tc);
- CAMPUS.counter={x:-36.4,z:24};CAMPUS.pile={x:-43.3,z:29};}
+ solid(-37.4,-35.8,cFY,cFY+1.05,28.6,29.5,cWood,1,0);for(let k=0;k<3;k++)cBox(.5,.1,.36,cWhite,-36.6,cFY+1.1+k*.1,29.05);
+ const tc=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건 2장 드려요','#2f9e6e','#fff',320,70,34));tc.position.set(-36.6,cFY+1.6,29.52);scene.add(tc);
+ CAMPUS.counter={x:-36.6,z:30.6};CAMPUS.pile={x:-37.6,z:10};}
 // ---- 수건 게이트 (지하철 개찰구처럼, 탈의실 남쪽 문 안쪽) ----
 const GATE={x:-37.4,z0:3.1,z1:6.2,flaps:[],side:0};
 {const body=lam(0xc9ced4),top=lam(0x2a2d31),fl=new THREE.MeshLambertMaterial({color:0xff6a6a,transparent:true,opacity:.7});
@@ -170,5 +184,5 @@ function campusFrame(dt){
  if(cPrevPool&&!cur){CAMPUS.wet=1;}cPrevPool=cur;
  if(CAMPUS.wipe>0){CAMPUS.wipe-=dt;me.arms[1].rotation.x=-2+Math.sin(CAMPUS.wipe*18)*.5;}
  $('wipeBtn').classList.toggle('show',!!CAMPUS.wet&&!cur);
- if(z!==cPrevZone){if(z){const N={change:'탈의실',bath:'실내탕',sauna:pos.x<-15?'건식 사우나':'소금방',snack:'매점 · 쉼터'};popText(`🏯 ${N[z.k]}`);}cPrevZone=z;}
+ if(z!==cPrevZone){if(z){const N={link:'유리 복도',change:'탈의실',bath:'실내탕',sauna:pos.x<-15?'건식 사우나':'소금방',snack:'매점 · 쉼터'};popText(`🏯 ${N[z.k]}`);}cPrevZone=z;}
 }
