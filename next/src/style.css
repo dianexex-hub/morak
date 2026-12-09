@@ -209,3 +209,7 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 /* 2026-12-09 노곤 규칙: 채팅 안 넣음 · 계란 박치기는 가려 둠(코드 유지) */
 #chatBtn,#chat{display:none!important}
 #eggBtn{display:none!important}
+
+/* 2026-12-09 다이앤: 알림 글씨가 너무 두꺼움 → 가는 본문 글꼴로 */
+.pop{font-family:var(--f-body)!important;font-weight:500!important}
+#notice{font-family:var(--f-body)!important;font-weight:500!important}

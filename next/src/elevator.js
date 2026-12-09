@@ -31,8 +31,8 @@ drawElv();
 // 층 정보: 문 가운데(x,z), 복도 쪽 방향 n, 바닥 높이 y. 칸 안은 문에서 -n 쪽으로 0.15~2.35m.
 const EFL=[
  {k:'B1',num:-1,lv:-1,y:Y1,x:0,z:44,n:[0,-1],wall:hallWall,SH:3.68,kr:true},
- {k:'1',num:1,lv:0,y:0,x:0,z:49.65,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true},
- {k:'2',num:2,lv:1,y:UH,x:0,z:49.65,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true}, // 2026-12-09 노곤: 1·2층 운행 재개
+ {k:'1',num:1,lv:0,y:0,x:0,z:51.85,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true},
+ {k:'2',num:2,lv:1,y:UH,x:0,z:51.85,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true}, // 2026-12-09 노곤: 1·2층 운행 재개
  {k:'R',num:23,lv:2,y:RY,x:0,z:44,n:[0,1],wall:lam(0xece4d4),SH:3.2,kr:false,off:1}, // 옥상: 노곤에서는 제외(off)
 ];
 function cabWorld(F,lx,lz){const th=Math.atan2(F.n[0],F.n[1]),c=Math.cos(th),s=Math.sin(th);return [F.x+lx*c+lz*s,F.z-lx*s+lz*c];}
@@ -75,7 +75,7 @@ EFL.forEach(buildCab);ELV.at=EFL[0];
   for(const y of [.95,.6]){const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.03),barM);b.position.y=y;bar.add(b);}
   const a=cabWorld(F,-.85,.75),b=cabWorld(F,.85,.95);boxes.push({x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),z0:Math.min(a[1],b[1]),z1:Math.max(a[1],b[1]),lv:F.lv});});}
 // 각 층 칸 주변 표시판 (B1·1F)
-plane(1.6,.36,signMat('🛗 B1 · 1 · 2','#2a2d31','#ffd9a0',760,170,50),0,3.25,44-.19,Math.PI);
+plane(1.3,.3,signMat('🛗 B1 · 1 · 2','#2a2d31','#ffd9a0',760,170,50),0,2.75,51.83,Math.PI); // 2026-12-09: 칸은 뒷벽 뒤(z 52~54.2), 로비엔 문만
 function elvNear(){for(const F of EFL){if(F.lv!==level||F.broken||F.off)continue;if(Math.hypot(pos.x-F.H[0],pos.z-F.H[1])<1.7)return F;}return null;}
 function elvDing(){if(!ok())return;const t=AC.currentTime;S.tone(1318.5,t,1.2,.1);S.tone(2637,t,.5,.025);}
 function elvSay(F,kr,fr){const french=F.lv===2;showSub(french?fr[0]:kr[0],2000);voice(french?fr[1]:kr[1],290,.12,0,false);}
@@ -106,3 +106,6 @@ function elvArrive(){const D=ELV.dst,prev=level;elvHum(false);ELV.arrow=0;drawEl
  pos.x=D.C[0];pos.z=D.C[1];level=D.lv;pos.y=levelY(level);ELV.at=D;const face=Math.atan2(D.n[0],D.n[1]);faceYaw=face;camYaw=face+Math.PI;
  if(D.lv===2&&prev!==2)enterRoof();else if(prev===2&&D.lv!==2)leaveRoof();
  ELV.ph='arrive';ELV.t=0;ELV.opened=false;elvDing();annFloor(D);}
+// 승강로: 식당(1층)·2층 뒤쪽에서 보이는 칸 바깥 벽 (2026-12-09). 앞(z 52)은 문, 나머지 세 면만 막음
+{const sm=lam(0xd8d0c4);for(const [y0,y1,lv] of [[0,H1,0],[UH,H2,1]]){
+ solid(-.9,.9,y0,y1-.02,54.3,54.55,sm,1,lv);solid(-.9,-.75,y0,y1-.02,52.15,54.3,sm,1,lv);solid(.75,.9,y0,y1-.02,52.15,54.3,sm,1,lv);}}

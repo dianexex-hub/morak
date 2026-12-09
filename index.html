@@ -219,6 +219,10 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 /* 2026-12-09 노곤 규칙: 채팅 안 넣음 · 계란 박치기는 가려 둠(코드 유지) */
 #chatBtn,#chat{display:none!important}
 #eggBtn{display:none!important}
+
+/* 2026-12-09 다이앤: 알림 글씨가 너무 두꺼움 → 가는 본문 글꼴로 */
+.pop{font-family:var(--f-body)!important;font-weight:500!important}
+#notice{font-family:var(--f-body)!important;font-weight:500!important}
 </style>
 </head>
 <body>
@@ -344,7 +348,7 @@ window.dispatchEvent(new Event('net-ready'));
 <script>
 (function(){
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
-const VERSION='5.1',BUILD_TIME='2026.12.09 19:50';
+const VERSION='5.2',BUILD_TIME='2026.12.09 20:10';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>로비에서 시작해요 · 탕은 서쪽 한옥 탈의실을 거쳐 가요';
@@ -861,7 +865,7 @@ const slipMat=lam(0xffffff,{map:slipTex});
 // ================= building (v4.0 NOGON: 48×48m, 1층 로비·탈의실·목욕탕·식당 / 2층 갤러리·방들) =================
 // 땅 위 건물: x -24~24, z 28~76. 앞쪽 절반(z 28~52)은 지하 찜질방 바로 위. 엘리베이터는 지하·1층·2층 모두 (0,44).
 // 1층: 로비(x -12~12, z 28~52; 앞쪽 z<40은 2층까지 뚫린 높은 천장), 남탕 탈의실(서쪽), 여탕 탈의실(동쪽),
-//      뒤쪽 z 52~76: 남탕 목욕탕 · 노곤 식당 · 여탕 목욕탕.
+//      뒤쪽 z 52~76: 남탕 목욕탕 · 노곤 우걱우걱 · 여탕 목욕탕.
 // 2층(바닥 UH=4): 로비 위 갤러리(z 40~44)와 살롱(z 44~52), 서쪽 수면실·626호, 동쪽 안마의자 라운지·만화방. 입구 양옆 대계단으로 올라감.
 const BX0=-24,BX1=24,BZ0=28,BZ1=76,T=.3,H1=3.7,H2=8,UH=4,Y1=-4;
 const extMat=lam(0x5a4332),inWood=lam(0x9a7656);
@@ -904,11 +908,11 @@ solid(11.7,12,Y1,-.3,BZ0,SZ1,inWood,1); // B1 wall east of stairs
 nbSign(6.6,34.6,[2,34.6],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#8a3b22');
 // ---- 1층 칸막이 ----
 wallX(-12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5);wallX(12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5);
-wallZ(52,-12,12,0,H1,plasterM,0,[[-4.5,-2.5],[2.5,4.5]],2.5);
+wallZ(52,-12,12,0,H1,plasterM,0,[[-4.5,-2.5],[-.62,.62],[2.5,4.5]],2.5);
 wallZ(52,BX0+T,-12,0,H1,partM,0,[[-18.8,-17.2]],2.4);wallZ(52,12,BX1-T,0,H1,partM,0,[[17.2,18.8]],2.4); // 뒤쪽: 예전 대욕장 → 온돌 휴게실(서)·찻방(동), 2026-12-09
 wallX(-12,52,BZ1-T,0,H1,partM,0);wallX(12,52,BZ1-T,0,H1,partM,0);
 // ---- 2층 칸막이 (바닥 4 ~ 천장 8) ----
-wallZ(52,BX0+T,BX1-T,UH,H2,partM,1);
+wallZ(52,BX0+T,BX1-T,UH,H2,partM,1,[[-.62,.62]],2.5);
 wallX(-15,BZ0+T,52,UH,H2,partM,1,[[33.2,34.6],[44.9,46.1]],2.4);wallZ(40,BX0+T,-15,UH,H2,partM,1);
 wallX(15,BZ0+T,52,UH,H2,partM,1,[[33.2,34.6],[44.9,46.1]],2.4);wallZ(40,15,BX1-T,UH,H2,partM,1);
 // ---- 바닥 무늬 ----
@@ -920,15 +924,17 @@ flat(11.55,23.55,lam(0xd9a46a),-17.93,63.93,.012);flat(11.55,23.55,maruMat,17.93
 flat(23.7,23.55,maruMat,0,63.93,.012);
 flat(30,11.85,carpetM,0,45.93,UH+.012);flat(4.5,11.7,carpetM,-12.75,34.15,UH+.012);flat(4.5,11.7,carpetM,12.75,34.15,UH+.012);
 flat(8.7,11.7,lam(0x1f2540),-19.35,34.15,UH+.012);flat(8.7,11.85,lam(0xd8c8a8),19.35,34.15,UH+.012);flat(8.7,11.85,maruMat,19.35,45.93,UH+.012);
-// ---- 입구 양옆 대계단 (레드카펫, 대리석 난간) ----
-const GS={x0:2.5,x1:10.5,z0:28.6,z1:31,n:16};const stairWhite=oakM;
-for(const s of [-1,1])for(let i=0;i<GS.n;i++){const a=GS.x0+i*.5,b=a+.5,top=(i+1)*UH/GS.n;const x0=s>0?a:-b,x1=s>0?b:-a;solid(x0,x1,0,top,GS.z0,GS.z1,stairWhite,1);solid(x0,x1,top,top+.01,GS.z0+.45,GS.z1-.45,runnerM);}
-{const post=new THREE.CylinderGeometry(.05,.07,.9,8),pm=goldM;
- for(const s of [-1,1]){for(let i=0;i<=GS.n;i+=2){const x=s*(GS.x0+i*.5),y=i*UH/GS.n;const p=new THREE.Mesh(post,pm);p.position.set(x,y+.45,GS.z1+.05);scene.add(p);}
-  const L=Math.hypot(GS.x1-GS.x0,UH),rail=new THREE.Mesh(new THREE.BoxGeometry(L,.08,.12),goldM);rail.position.set(s*(GS.x0+GS.x1)/2,UH/2+.92,GS.z1+.05);rail.rotation.z=s*Math.atan2(UH,GS.x1-GS.x0);scene.add(rail);
-  solid(s>0?GS.x0:-GS.x1,s>0?GS.x1:-GS.x0,0,.01,GS.z1,GS.z1+.15,pm,0,0);}}
+// ---- 가운데 대계단 (2026-12-09 로비 재배치: 입구 양옆 두 계단 → 뚫린 천장 가운데 넓은 오크 계단 하나, 북쪽으로 올라 2층 갤러리 z 40에 닿음) ----
+const GS={x0:-2,x1:2,z0:32,z1:40,n:16};const stairWhite=oakM;
+for(let i=0;i<GS.n;i++){const a=GS.z0+i*.5,top=(i+1)*UH/GS.n;solid(GS.x0,GS.x1,0,top,a,a+.5,stairWhite,1);solid(GS.x0+.45,GS.x1-.45,top,top+.01,a,a+.5,runnerM);}
+{const post=new THREE.CylinderGeometry(.03,.03,.9,6);
+ for(const x of [GS.x0+.04,GS.x1-.04]){for(let i=0;i<=GS.n;i+=2){const z=GS.z0+i*.5,y=i*UH/GS.n;const p=new THREE.Mesh(post,goldM);p.position.set(x,y+.45,z);scene.add(p);}
+  const L=Math.hypot(GS.z1-GS.z0,UH),rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,L),goldM);rail.position.set(x,UH/2+.92,(GS.z0+GS.z1)/2);rail.rotation.x=-Math.atan2(UH,GS.z1-GS.z0);scene.add(rail);}
+ // 옆면 오크 판(계단 아래가 덩어리로 보이지 않게 짙은 판으로 마감)
+ const sideM=lam(0x5a3e26);for(const x of [GS.x0-.03,GS.x1+.03]){const sh=new THREE.Shape();sh.moveTo(GS.z0,0);sh.lineTo(GS.z1,UH);sh.lineTo(GS.z1,0);sh.lineTo(GS.z0,0);
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),sideM);m.rotation.y=-Math.PI/2;m.position.set(x,0,0);m.material.side=THREE.DoubleSide;scene.add(m);}}
 // ---- 2층 갤러리 난간 (로비 위 뚫린 곳) ----
-{const R=[[-10.5,31,-10.5,40],[-10.5,40,10.5,40],[10.5,31,10.5,40],[-10.5,BZ0+T,-10.5,GS.z0],[10.5,BZ0+T,10.5,GS.z0]];const pts=[];
+{const R=[[-10.5,BZ0+T,-10.5,40],[-10.5,40,GS.x0,40],[GS.x1,40,10.5,40],[10.5,BZ0+T,10.5,40]];const pts=[];
  R.forEach(([x0,z0,x1,z1])=>{boxes.push({x0:Math.min(x0,x1)-.08,x1:Math.max(x0,x1)+.08,z0:Math.min(z0,z1)-.08,z1:Math.max(z0,z1)+.08,lv:1});
   const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.32));for(let k=0;k<=n;k++)pts.push([x0+(x1-x0)*k/n,z0+(z1-z0)*k/n]);
   const r=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)+.14,.08,Math.abs(z1-z0)+.14),goldM);r.position.set((x0+x1)/2,UH+1.02,(z0+z1)/2);scene.add(r);});
@@ -986,7 +992,7 @@ solid(-8.95,-7.85,0,.74,31.55,32.65,lam(0x7a5a3a),1,0);
  bx(.24,.025,.04,gr,0,.84,.15);bx(.12,.08,.05,gr,.13,.74,.15);}
 // 남탕·여탕 입구 표지
 for(const [x,t,bg,ry] of [[-11.84,'← 탈의실 가는 길','#2f9e6e',Math.PI/2],[11.84,'휴게실 →','#2a2d31',-Math.PI/2]])plane(1.5,.45,signMat(t,bg,'#ffffff',512,154,80),x,2.95,42.8,ry);
-plane(1.4,.4,signMat('노곤 식당','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 식당','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
+plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
 // 신발장 · 소파 · 화분
 const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.4,7.2,0,1.05,31.25,31.75,shoeM,1,0);
 const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
@@ -1028,11 +1034,11 @@ const menuTex=canvasTex(900,1060,(g,w,h)=>{
  g.fillStyle='#444';g.font='bold 22px sans-serif';g.fillText('세신대는 야외 오른쪽 구석 →',w/2-110,h-60);});
 const MENUB=[{x:-21.4,z:51.83},{x:21.4,z:51.83}];MENUB.forEach(m=>plane(1.7,2.0,lam(0xffffff,{map:menuTex}),m.x,1.75,m.z,Math.PI));
 // ---- 1층 뒤쪽 양옆: 예전 대욕장(남탕·여탕) 자리 → 온돌 휴게실(서)·찻방(동). 탕은 한옥 실내탕으로 옮김(campus.js INP), 꾸밈도 campus.js ----
-// ---- 1층 가운데 뒤쪽: 노곤 식당 ----
+// ---- 1층 가운데 뒤쪽: 노곤 우걱우걱 ----
 {const tb=lam(0x6a4426),st=lam(0xc8a46a);for(const x of [-7,0,7])for(const z of [57.5,64]){solid(x-.8,x+.8,.74,.8,z-.55,z+.55,tb);const lg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.74,8),tb);lg.position.set(x,.37,z);scene.add(lg);circles.push({x,z,r:.8,lv:0});
   for(const [dx,dz] of [[-1.2,0],[1.2,0]]){const s2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,.46,10),st);s2.position.set(x+dx,.23,z+dz);scene.add(s2);}}
  solid(-6,6,0,1.05,72.4,73.2,lam(0x7a4a2a),1,0);solid(-6.1,6.1,1.05,1.12,72.3,73.3,blackTopM);
- const mt=canvasTex(900,420,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=6;g.strokeRect(12,12,w-24,h-24);g.fillStyle='#ffd9a0';g.font='bold 58px serif';g.textAlign='center';g.fillText('노곤 식당',w/2,84);
+ const mt=canvasTex(900,420,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=6;g.strokeRect(12,12,w-24,h-24);g.fillStyle='#ffd9a0';g.font='bold 58px serif';g.textAlign='center';g.fillText('노곤 우걱우걱',w/2,84);
   g.font='bold 34px sans-serif';g.textAlign='left';[['🍜 라면','3,500'],['🍙 김밥','3,000'],['🥚 맥반석 계란','2,000'],['🍚 식혜','2,500'],['🍧 팥빙수 (여름만)','6,000']].forEach(([a,b],i)=>{g.fillStyle='#fff';g.fillText(a,70,160+i*52);g.textAlign='right';g.fillText(b,w-70,160+i*52);g.textAlign='left';});});
  plane(4.2,2.0,lam(0xffffff,{map:mt}),0,2.3,BZ1-T-.01,Math.PI);
  for(const x of [-8,0,8])ceilPanel(x,61,H1-.01,1.4);
@@ -1070,14 +1076,14 @@ function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12&&z<52){const pl='1층 · 로비';
   if(Math.hypot(x-KIO.x,z-KIO.z)<2)return [pl,'셀프 체크인 키오스크 · 모습을 다시 꾸밀 수 있어요'];
   if(x<-6&&z>32.5&&z<40.5)return [pl,'프런트 · 지배인 심에게 수건 두 장 받아 가세요'];
-  if(Math.hypot(x,z-42.9)<2.5)return [pl,'엘리베이터 · 지하 1층 · 1층 · 2층'];
+  if(Math.hypot(x,z-50.4)<2.2)return [pl,'엘리베이터 · 지하 1층 · 1층 · 2층'];
   if(x>6.5&&z>31&&z<42)return [pl,'계단으로 내려가면 찜질방이에요'];
   if(Math.abs(x)<3&&z<30)return [pl,'정문 · 탕은 서쪽 한옥 탈의실을 거쳐 가요'];
-  return [pl,'NOGON · 양옆 대계단으로 2층, 안쪽은 엘리베이터'];}
+  return [pl,'NOGON · 가운데 대계단으로 2층, 안쪽은 엘리베이터'];}
  if(z<52){const nm=x<0?'신발장':'휴게실';if(lockerNearFn())return [`1층 · ${nm}`,`신발장 · 지금은 ${OUT_LABEL[me.outfit]} 차림`];
   if(MENUB.some(m=>Math.hypot(x-m.x,z-m.z)<3))return [`1층 · ${nm}`,'세신 맛사지 가격표 · 세신대는 야외 오른쪽 구석'];
   return [`1층 · ${nm}`,x<0?'서쪽 유리 복도로 가면 한옥 탈의실':'잠깐 쉬어 가요'];}
- if(Math.abs(x)<12)return ['1층 · 노곤 식당','카운터에서 주문 · 진동벨이 울리면 쟁반 받기 · 반찬은 셀프'];
+ if(Math.abs(x)<12)return ['1층 · 노곤 우걱우걱','카운터에서 주문 · 진동벨이 울리면 쟁반 받기 · 반찬은 셀프'];
  return x<0?['1층 · 온돌 휴게실','뜨끈한 장판에 등 지지기']:['1층 · 찻방','따뜻한 차 한 잔'];}
 function f2Hud(){const x=pos.x,z=pos.z;
  if(x<-15&&z<40)return ['2층 · 거창 휴게실 · 수면실',lying?'쿨쿨… 💤 (화면이 어두워져요)':'쉿… 매트에 누울 수 있어요'];
@@ -1134,11 +1140,11 @@ const sdoors=[];
  const im=new THREE.InstancedMesh(slat,oakM,n.length);im.userData.dyn=1;n.forEach(([x,z,r],i)=>{dm.position.set(x,(H1-.2)/2+.1,z);dm.rotation.set(0,r,0);dm.scale.set(1,1,1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});scene.add(im);
  // 물확
  const st=lam(0x8a8478),wM=new THREE.MeshBasicMaterial({color:0x6a9aa8});
- const bs=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.05,.55,24),st);bs.position.set(0,.275,38.2);scene.add(bs);
- const wt=new THREE.Mesh(new THREE.CircleGeometry(.8,24),wM);wt.rotation.x=-Math.PI/2;wt.position.set(0,.53,38.2);wt.userData.dyn=1;scene.add(wt);
- const bam=lam(0x8aa04a);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.0,8),bam);sp.rotation.z=2.102;sp.position.set(.92,1.0,38.2);scene.add(sp);
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.3,8),bam);pole.position.set(1.35,.65,38.2);scene.add(pole);
- circles.push({x:0,z:38.2,r:1.05,lv:0});
+ const bs=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.05,.55,24),st);bs.position.set(0,.275,43.6);scene.add(bs);
+ const wt=new THREE.Mesh(new THREE.CircleGeometry(.8,24),wM);wt.rotation.x=-Math.PI/2;wt.position.set(0,.53,43.6);wt.userData.dyn=1;scene.add(wt);
+ const bam=lam(0x8aa04a);const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.0,8),bam);sp.rotation.z=2.102;sp.position.set(.92,1.0,43.6);scene.add(sp);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.3,8),bam);pole.position.set(1.35,.65,43.6);scene.add(pole);
+ circles.push({x:0,z:43.6,r:1.05,lv:0});
 }
 // ================= B1 찜질방 (3x) =================
 const RH=3.4; // room wall height
@@ -1746,8 +1752,7 @@ canvas.addEventListener('wheel',e=>{camDist=Math.max(2,Math.min(9,camDist+e.delt
 // stairs: down to B1 (along z) and up to the 626호 landing (along x)
 const STAIRS=[
  {in:(x,z)=>x>SX0&&x<SX1&&z>SZ0&&z<SZ1,y:(x,z)=>-4*(z-SZ0)/(SZ1-SZ0),mid:-2,lo:-1,hi:0,canEnter:(p,lv)=>(lv===0&&p.z<=SZ0+.05)||(lv===-1&&p.z>=SZ1-.05),clamp:(x,z)=>[Math.max(SX0+.3,Math.min(SX1-.3,x)),z]},
- {in:(x,z)=>x>-GS.x1&&x<-GS.x0&&z>GS.z0&&z<GS.z1,y:(x,z)=>UH*(-GS.x0-x)/(GS.x1-GS.x0),mid:UH/2,lo:0,hi:1,canEnter:(p,lv)=>(lv===0&&p.x>=-GS.x0-.05)||(lv===1&&p.x<=-GS.x1+.05),clamp:(x,z)=>[x,Math.max(GS.z0+.3,Math.min(GS.z1-.3,z))]},
- {in:(x,z)=>x>GS.x0&&x<GS.x1&&z>GS.z0&&z<GS.z1,y:(x,z)=>UH*(x-GS.x0)/(GS.x1-GS.x0),mid:UH/2,lo:0,hi:1,canEnter:(p,lv)=>(lv===0&&p.x<=GS.x0+.05)||(lv===1&&p.x>=GS.x1-.05),clamp:(x,z)=>[x,Math.max(GS.z0+.3,Math.min(GS.z1-.3,z))]},
+ {in:(x,z)=>x>GS.x0&&x<GS.x1&&z>GS.z0&&z<GS.z1,y:(x,z)=>UH*(z-GS.z0)/(GS.z1-GS.z0),mid:UH/2,lo:0,hi:1,canEnter:(p,lv)=>(lv===0&&p.z<=GS.z0+.05)||(lv===1&&p.z>=GS.z1-.05),clamp:(x,z)=>[Math.max(GS.x0+.3,Math.min(GS.x1-.3,x)),z]}, // 가운데 대계단(2026-12-09)
 ];
 const stairAt=(x,z)=>STAIRS.find(s=>s.in(x,z))||null;
 const inBldg=(x,z)=>x>BX0+T&&x<BX1-T&&z>BZ0+T&&z<BZ1-T;
@@ -2588,8 +2593,8 @@ drawElv();
 // 층 정보: 문 가운데(x,z), 복도 쪽 방향 n, 바닥 높이 y. 칸 안은 문에서 -n 쪽으로 0.15~2.35m.
 const EFL=[
  {k:'B1',num:-1,lv:-1,y:Y1,x:0,z:44,n:[0,-1],wall:hallWall,SH:3.68,kr:true},
- {k:'1',num:1,lv:0,y:0,x:0,z:49.65,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true},
- {k:'2',num:2,lv:1,y:UH,x:0,z:49.65,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true}, // 2026-12-09 노곤: 1·2층 운행 재개
+ {k:'1',num:1,lv:0,y:0,x:0,z:51.85,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true},
+ {k:'2',num:2,lv:1,y:UH,x:0,z:51.85,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true}, // 2026-12-09 노곤: 1·2층 운행 재개
  {k:'R',num:23,lv:2,y:RY,x:0,z:44,n:[0,1],wall:lam(0xece4d4),SH:3.2,kr:false,off:1}, // 옥상: 노곤에서는 제외(off)
 ];
 function cabWorld(F,lx,lz){const th=Math.atan2(F.n[0],F.n[1]),c=Math.cos(th),s=Math.sin(th);return [F.x+lx*c+lz*s,F.z-lx*s+lz*c];}
@@ -2632,7 +2637,7 @@ EFL.forEach(buildCab);ELV.at=EFL[0];
   for(const y of [.95,.6]){const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.03),barM);b.position.y=y;bar.add(b);}
   const a=cabWorld(F,-.85,.75),b=cabWorld(F,.85,.95);boxes.push({x0:Math.min(a[0],b[0]),x1:Math.max(a[0],b[0]),z0:Math.min(a[1],b[1]),z1:Math.max(a[1],b[1]),lv:F.lv});});}
 // 각 층 칸 주변 표시판 (B1·1F)
-plane(1.6,.36,signMat('🛗 B1 · 1 · 2','#2a2d31','#ffd9a0',760,170,50),0,3.25,44-.19,Math.PI);
+plane(1.3,.3,signMat('🛗 B1 · 1 · 2','#2a2d31','#ffd9a0',760,170,50),0,2.75,51.83,Math.PI); // 2026-12-09: 칸은 뒷벽 뒤(z 52~54.2), 로비엔 문만
 function elvNear(){for(const F of EFL){if(F.lv!==level||F.broken||F.off)continue;if(Math.hypot(pos.x-F.H[0],pos.z-F.H[1])<1.7)return F;}return null;}
 function elvDing(){if(!ok())return;const t=AC.currentTime;S.tone(1318.5,t,1.2,.1);S.tone(2637,t,.5,.025);}
 function elvSay(F,kr,fr){const french=F.lv===2;showSub(french?fr[0]:kr[0],2000);voice(french?fr[1]:kr[1],290,.12,0,false);}
@@ -2663,6 +2668,9 @@ function elvArrive(){const D=ELV.dst,prev=level;elvHum(false);ELV.arrow=0;drawEl
  pos.x=D.C[0];pos.z=D.C[1];level=D.lv;pos.y=levelY(level);ELV.at=D;const face=Math.atan2(D.n[0],D.n[1]);faceYaw=face;camYaw=face+Math.PI;
  if(D.lv===2&&prev!==2)enterRoof();else if(prev===2&&D.lv!==2)leaveRoof();
  ELV.ph='arrive';ELV.t=0;ELV.opened=false;elvDing();annFloor(D);}
+// 승강로: 식당(1층)·2층 뒤쪽에서 보이는 칸 바깥 벽 (2026-12-09). 앞(z 52)은 문, 나머지 세 면만 막음
+{const sm=lam(0xd8d0c4);for(const [y0,y1,lv] of [[0,H1,0],[UH,H2,1]]){
+ solid(-.9,.9,y0,y1-.02,54.3,54.55,sm,1,lv);solid(-.9,-.75,y0,y1-.02,52.15,54.3,sm,1,lv);solid(.75,.9,y0,y1-.02,52.15,54.3,sm,1,lv);}}
 // ================= 옥상 꾸미기 (v4.0: 66×56m, 엘리베이터는 가운데 (0,44)에서 북쪽으로 나옴) =================
 function rbox(x0,x1,y0,y1,z0,z1,m,col,blk){const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);ROOF.g.add(o);if(col)boxes.push({x0,x1,z0,z1,lv:2});if(blk)blockers.push(o);return o;}
 function rmesh(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);(p||ROOF.g).add(o);return o;}
@@ -3406,8 +3414,8 @@ function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.
  for(let i=0;i<24;i++){const j=new THREE.Mesh(new THREE.CylinderGeometry(.08,.07,.18,8),lam([0x2f6e5a,0xc9b48e,0x8a3a2a,0xf4efe2][i%4]));j.position.set(23.05,.5+(i%3)*.55,55.6+(i/3|0)*2.2);scene.add(j);}
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.42),signMat('찻방 🍵','#2f4a3a','#e9f0d8',440,110,56));sg.position.set(18,2.95,52.18);scene.add(sg);
  const l=new THREE.PointLight(0xffe2b8,.8,16,1.6);l.position.set(18,3,63);scene.add(l);}
-// ================= 🍚 노곤 식당 (DINE, 2026-12-09) =================
-// 메뉴: claude/울랄라스낵바_메뉴구성안.md 2번. 이름은 아직 미정이라 「노곤 식당」.
+// ================= 🍚 노곤 우걱우걱 (DINE, 2026-12-09) =================
+// 메뉴: claude/울랄라스낵바_메뉴구성안.md 2번. 이름은 「노곤 우걱우걱」(2026-12-09 다이앤).
 // 흐름: 카운터 주문(팔찌 삑) → 진동벨 → 30~60초(돌아다녀도 됨, 셀프 코너에서 반찬) → 드르륵 → 카운터에서 쟁반 받기
 //       → 빈 의자에서 먹기(15~25초) → 퇴식구에 쟁반 반납. 반납 안 하고 나가면 아주머니가 한마디.
 // 방: 1층 본채 가운데 뒤쪽 x -12~12, z 52~76. 카운터 z 72.4~73.2, 셀프 코너 서쪽 벽, 퇴식구 동쪽 벽.
@@ -3443,7 +3451,7 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
 // ---- 꾸밈: 큰 사진 메뉴판 · 진동벨 꽂이 · 셀프 코너 · 퇴식구 · 평상 2 · 아주머니 ----
 {const W=1800,H=760;
  const mt=canvasTex(W,H,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
-  g.fillStyle='#ffd9a0';g.textAlign='center';g.font='bold 70px HsSaemaul,sans-serif';g.fillText('노곤 식당',w/2,92);g.font='28px sans-serif';g.fillStyle='#e9cf8a';g.fillText('주문은 카운터에서 · 진동벨이 울리면 가지러 오세요 · 반찬은 셀프',w/2,136);
+  g.fillStyle='#ffd9a0';g.textAlign='center';g.font='bold 70px HsSaemaul,sans-serif';g.fillText('노곤 우걱우걱',w/2,92);g.font='28px sans-serif';g.fillStyle='#e9cf8a';g.fillText('주문은 카운터에서 · 진동벨이 울리면 가지러 오세요 · 반찬은 셀프',w/2,136);
   const items=DMENU.filter(i=>!i.sec&&!i.t);const cols=8,cw=(w-60)/cols,ch=148;
   items.forEach((it,i)=>{const c=i%cols,r=(i/cols)|0,x=30+c*cw,y=160+r*ch;g.fillStyle=it.season?'#4a2a1a':'#3a2a1c';g.fillRect(x+6,y+6,cw-12,ch-12);
    g.font='58px sans-serif';g.fillText(it.e,x+cw/2,y+68);g.fillStyle='#fff';g.font='bold 24px sans-serif';g.fillText(it.n.replace(/^\S+\s/,''),x+cw/2,y+104);
@@ -3485,7 +3493,7 @@ function cBoxD(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
 function dineIn(){return level===0&&Math.abs(pos.x)<12&&pos.z>52&&pos.z<76;}
 const dNear=(p,r)=>Math.hypot(pos.x-p.x,pos.z-p.z)<r;
 function dineSeat(){let best=null,bd=1.1;for(const s of DINE.seats){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
-function dineMenu(){let h='<h3>🍚 노곤 식당 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
+function dineMenu(){let h='<h3>🍚 노곤 우걱우걱 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};
  DMENU.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}if(!dineSeasonOk(it.season))return;
   buf+=`<button data-k="${it.k}">${it.n}${it.season?'<em style="font-size:9px;color:#c0392b;font-style:normal"> 한정</em>':''}<small>${it.p}원</small></button>`;cnt++;});flush();
@@ -3617,7 +3625,7 @@ function restFrame(dt){const lv1=level===1;
  else if(!sleeping&&REST.noise){const n=REST.noise;n.g.gain.linearRampToValueAtTime(0,AC.currentTime+.6);setTimeout(()=>{try{n.s.stop();}catch(_){}},800);REST.noise=null;}}
 // ---- 계단 안내 (2026-12-09): 대계단 발치 위에 걸린 안내판 · 2층 계단참에 1층 안내 ----
 {const up=signMat('↑ 2층 · 거창 휴게실 (수면실 · 안마의자 · 오락기)','#3a2a1c','#ffe2b0',1100,150,46),dn=signMat('↓ 1층 로비 · 식당 · 한옥 탈의실','#3a2a1c','#ffe2b0',1000,150,48);
- for(const s of [-1,1]){plane(3.2,.44,up,s*4.6,2.9,31.06,0);plane(3,.44,dn,s*11.2,UH+2.4,31.06,0);}}
+ plane(3.6,.46,up,0,2.75,31.9,Math.PI);plane(3.4,.46,dn,0,UH+2.6,40.35,0);}
 // ===== 🗺 마당 탕 구역별 재배치 (2026-12-09, 다이앤 「둘 다」) =====
 // 뜨거운 탕은 서쪽(수건 게이트 쪽), 노는 탕은 동쪽, 차가운 탕은 본채 앞.
 //  히노키탕 42℃ (15,-8) → 서쪽 (-28.6,-7) · 바나나우유탕 (-28.6,-7) → 동쪽 (15,-8) · 얼음 냉탕 (16,19.5) → 본채 앞 (-4,20.5)

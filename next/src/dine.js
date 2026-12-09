@@ -1,5 +1,5 @@
-// ================= 🍚 노곤 식당 (DINE, 2026-12-09) =================
-// 메뉴: claude/울랄라스낵바_메뉴구성안.md 2번. 이름은 아직 미정이라 「노곤 식당」.
+// ================= 🍚 노곤 우걱우걱 (DINE, 2026-12-09) =================
+// 메뉴: claude/울랄라스낵바_메뉴구성안.md 2번. 이름은 「노곤 우걱우걱」(2026-12-09 다이앤).
 // 흐름: 카운터 주문(팔찌 삑) → 진동벨 → 30~60초(돌아다녀도 됨, 셀프 코너에서 반찬) → 드르륵 → 카운터에서 쟁반 받기
 //       → 빈 의자에서 먹기(15~25초) → 퇴식구에 쟁반 반납. 반납 안 하고 나가면 아주머니가 한마디.
 // 방: 1층 본채 가운데 뒤쪽 x -12~12, z 52~76. 카운터 z 72.4~73.2, 셀프 코너 서쪽 벽, 퇴식구 동쪽 벽.
@@ -35,7 +35,7 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
 // ---- 꾸밈: 큰 사진 메뉴판 · 진동벨 꽂이 · 셀프 코너 · 퇴식구 · 평상 2 · 아주머니 ----
 {const W=1800,H=760;
  const mt=canvasTex(W,H,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
-  g.fillStyle='#ffd9a0';g.textAlign='center';g.font='bold 70px HsSaemaul,sans-serif';g.fillText('노곤 식당',w/2,92);g.font='28px sans-serif';g.fillStyle='#e9cf8a';g.fillText('주문은 카운터에서 · 진동벨이 울리면 가지러 오세요 · 반찬은 셀프',w/2,136);
+  g.fillStyle='#ffd9a0';g.textAlign='center';g.font='bold 70px HsSaemaul,sans-serif';g.fillText('노곤 우걱우걱',w/2,92);g.font='28px sans-serif';g.fillStyle='#e9cf8a';g.fillText('주문은 카운터에서 · 진동벨이 울리면 가지러 오세요 · 반찬은 셀프',w/2,136);
   const items=DMENU.filter(i=>!i.sec&&!i.t);const cols=8,cw=(w-60)/cols,ch=148;
   items.forEach((it,i)=>{const c=i%cols,r=(i/cols)|0,x=30+c*cw,y=160+r*ch;g.fillStyle=it.season?'#4a2a1a':'#3a2a1c';g.fillRect(x+6,y+6,cw-12,ch-12);
    g.font='58px sans-serif';g.fillText(it.e,x+cw/2,y+68);g.fillStyle='#fff';g.font='bold 24px sans-serif';g.fillText(it.n.replace(/^\S+\s/,''),x+cw/2,y+104);
@@ -77,7 +77,7 @@ function cBoxD(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
 function dineIn(){return level===0&&Math.abs(pos.x)<12&&pos.z>52&&pos.z<76;}
 const dNear=(p,r)=>Math.hypot(pos.x-p.x,pos.z-p.z)<r;
 function dineSeat(){let best=null,bd=1.1;for(const s of DINE.seats){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
-function dineMenu(){let h='<h3>🍚 노곤 식당 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
+function dineMenu(){let h='<h3>🍚 노곤 우걱우걱 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};
  DMENU.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}if(!dineSeasonOk(it.season))return;
   buf+=`<button data-k="${it.k}">${it.n}${it.season?'<em style="font-size:9px;color:#c0392b;font-style:normal"> 한정</em>':''}<small>${it.p}원</small></button>`;cnt++;});flush();

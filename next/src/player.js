@@ -47,8 +47,7 @@ canvas.addEventListener('wheel',e=>{camDist=Math.max(2,Math.min(9,camDist+e.delt
 // stairs: down to B1 (along z) and up to the 626호 landing (along x)
 const STAIRS=[
  {in:(x,z)=>x>SX0&&x<SX1&&z>SZ0&&z<SZ1,y:(x,z)=>-4*(z-SZ0)/(SZ1-SZ0),mid:-2,lo:-1,hi:0,canEnter:(p,lv)=>(lv===0&&p.z<=SZ0+.05)||(lv===-1&&p.z>=SZ1-.05),clamp:(x,z)=>[Math.max(SX0+.3,Math.min(SX1-.3,x)),z]},
- {in:(x,z)=>x>-GS.x1&&x<-GS.x0&&z>GS.z0&&z<GS.z1,y:(x,z)=>UH*(-GS.x0-x)/(GS.x1-GS.x0),mid:UH/2,lo:0,hi:1,canEnter:(p,lv)=>(lv===0&&p.x>=-GS.x0-.05)||(lv===1&&p.x<=-GS.x1+.05),clamp:(x,z)=>[x,Math.max(GS.z0+.3,Math.min(GS.z1-.3,z))]},
- {in:(x,z)=>x>GS.x0&&x<GS.x1&&z>GS.z0&&z<GS.z1,y:(x,z)=>UH*(x-GS.x0)/(GS.x1-GS.x0),mid:UH/2,lo:0,hi:1,canEnter:(p,lv)=>(lv===0&&p.x<=GS.x0+.05)||(lv===1&&p.x>=GS.x1-.05),clamp:(x,z)=>[x,Math.max(GS.z0+.3,Math.min(GS.z1-.3,z))]},
+ {in:(x,z)=>x>GS.x0&&x<GS.x1&&z>GS.z0&&z<GS.z1,y:(x,z)=>UH*(z-GS.z0)/(GS.z1-GS.z0),mid:UH/2,lo:0,hi:1,canEnter:(p,lv)=>(lv===0&&p.z<=GS.z0+.05)||(lv===1&&p.z>=GS.z1-.05),clamp:(x,z)=>[Math.max(GS.x0+.3,Math.min(GS.x1-.3,x)),z]}, // 가운데 대계단(2026-12-09)
 ];
 const stairAt=(x,z)=>STAIRS.find(s=>s.in(x,z))||null;
 const inBldg=(x,z)=>x>BX0+T&&x<BX1-T&&z>BZ0+T&&z<BZ1-T;

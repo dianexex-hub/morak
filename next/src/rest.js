@@ -100,4 +100,4 @@ function restFrame(dt){const lv1=level===1;
  else if(!sleeping&&REST.noise){const n=REST.noise;n.g.gain.linearRampToValueAtTime(0,AC.currentTime+.6);setTimeout(()=>{try{n.s.stop();}catch(_){}},800);REST.noise=null;}}
 // ---- 계단 안내 (2026-12-09): 대계단 발치 위에 걸린 안내판 · 2층 계단참에 1층 안내 ----
 {const up=signMat('↑ 2층 · 거창 휴게실 (수면실 · 안마의자 · 오락기)','#3a2a1c','#ffe2b0',1100,150,46),dn=signMat('↓ 1층 로비 · 식당 · 한옥 탈의실','#3a2a1c','#ffe2b0',1000,150,48);
- for(const s of [-1,1]){plane(3.2,.44,up,s*4.6,2.9,31.06,0);plane(3,.44,dn,s*11.2,UH+2.4,31.06,0);}}
+ plane(3.6,.46,up,0,2.75,31.9,Math.PI);plane(3.4,.46,dn,0,UH+2.6,40.35,0);}
