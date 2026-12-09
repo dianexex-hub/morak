@@ -34,7 +34,7 @@ const REST={dim:0,noise:null,lieT:0,bellDone:0,arc:null};
   {k:'leg',n:'🦶 레그 마에스트로',z:36.6,col:0x5a1a26,trim:0x2a1a14,dur:12,snd:'air',start:['꾹-꾹-쉬익… 종아리 코스'],end:'오늘 하루 수고한 다리에게 박수를 👏'},
   {k:'citrus',n:'🍊 시트러스 시그니처',z:38.9,col:0xf08a24,trim:0xffffff,dur:12,snd:'warm',start:['No. 001 / 100 · (누가 앉아도 늘 001번)'],end:'귤향 김이 한 줄 피어오른다 🍊'},
  ];
- C.forEach(c=>{const x=21.6,g=new THREE.Group();g.position.set(x,UH,c.z);g.rotation.y=-Math.PI/2;scene.add(g);
+ C.forEach(c=>{const x=21.6,g=new THREE.Group();g.position.set(x,UH,c.z);g.rotation.y=-Math.PI/2;scene.add(g);c.g=g;
   const cm=lam(c.col),tm=lam(c.trim,c.k==='body'?{emissive:0x2a2208}:{});
   const b=(sx,sy,sz,px,py,pz,rx,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||cm);o.position.set(px,py,pz);o.rotation.x=rx||0;g.add(o);return o;};
   b(1.7,.12,2.1,0,.06,.1,0,ped);const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.5),glowM);gl.rotation.x=-Math.PI/2;gl.position.set(0,.13,.1);g.add(gl);
