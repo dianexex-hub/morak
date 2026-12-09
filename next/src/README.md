@@ -32,6 +32,7 @@
 | `frame-extra.js` | 매 프레임: 엘리베이터·옥상·놀거리 |
 | `v4.js` | 지배인 심, 건물 문, 타워 외관, 탁구채, TV 소파, 안마의자 |
 | `campus.js` | 새 건물: 본채 통유리 멀리언·층 띠, 유리 복도, 한옥 날개채 모형(`assets/wings.glb`) |
+| `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
 | `loop.js` | 메인 루프 `frame` |
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
