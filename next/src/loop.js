@@ -53,7 +53,7 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;campusFrame(dt);ramenFrame(dt);dineFrame(dt);animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
+ me.soak=!!cur;campusFrame(dt);ramenFrame(dt);dineFrame(dt);restFrame(dt);animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
  dirV.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
@@ -139,7 +139,7 @@ function frame(now){
   const xh=xHud();if(xh){pl=xh[0];sb=xh[1];}
   else if(cur===juiceP&&!mandarins.some(m=>m.active||m.fly)){pl=`${cur.name} · ${cur.temp}`;sb=FARM.active?'귤 농부 아저씨 등장!':'귤이 다 떨어졌어요… 곧 귤 농부 아저씨가 와요';}
   else if(cur){pl=`${cur.name} · ${cur.temp}`;sb=soakT>180?`담근 지 ${fmt(soakT)} · 슬슬 나와서 우유 한 잔 어때요?`:`담근 지 ${fmt(soakT)} · ${cur.desc}`;}
-  else if(onS){pl='계단';sb=onS===STAIRS[0]?(level===0?'내려가면 찜질방이에요':'올라가면 1층 로비예요'):(level===0?'2층: 수면실 · 안마의자 · 만화방 · 626호':'내려가면 1층 로비예요');}
+  else if(onS){pl='계단';sb=onS===STAIRS[0]?(level===0?'내려가면 찜질방이에요':'올라가면 1층 로비예요'):(level===0?'2층: 거창 휴게실(수면실·안마의자·오락기)':'내려가면 1층 로비예요');}
   else if(level===1){const r=f2Hud();pl=r[0];sb=r[1];}
   else if(in1F){const r=f1Hud();pl=r[0];sb=r[1];}
   else if(level===-1){if(curRoom){pl=curRoom.name.includes('·')?curRoom.name:curRoom.name;sb=curRoom.sub;}else{pl='지하 · 찜질방';sb=lying?'목침 베고 누워 있어요':mat?'매트에 누울 수 있어요':shopNear?'식혜에 맥반석 계란이죠':'방 6개 · 매트 · 매점 · TV';}}

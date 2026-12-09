@@ -182,17 +182,7 @@ const labTex=canvasTex(512,330,(g,w,h)=>{g.fillStyle='#3a2a1c';g.fillRect(0,0,w,
  g.strokeStyle='#7a5c22';g.lineWidth=6;g.strokeRect(34,34,w-68,h-68);g.fillStyle='#3a2a10';g.textAlign='center';g.font='bold 52px sans-serif';g.fillText('626호',w/2,112);g.font='bold 118px serif';g.fillText('RxN Lab',w/2,248);});
 const LAB={x:-15,z:45.5,w:1.15,h:2.05,sx:-14.2,sz:45.5};
 // 🧪 feature/rxn-lab: 626호 개방 시험 — 잠긴 판문 대신 여닫이문(문 만들기는 makeDoor 정의 뒤, RXN 구역)
-const MCH=[];{const cm=lam(0x3a2a24),cs=lam(0x6a4a3a);[30.6,33.2,36,38.4].forEach(z=>{const x=21.8,g=new THREE.Group();g.position.set(x,UH,z);g.rotation.y=-Math.PI/2;scene.add(g);
-  const b=(sx,sy,sz,px,py,pz,rx,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||cm);o.position.set(px,py,pz);o.rotation.x=rx||0;g.add(o);};
-  b(.8,.45,.9,0,.22,0);b(.8,.9,.25,0,.85,-.42,-.25);b(.18,.3,.9,-.42,.6,0,0,cs);b(.18,.3,.9,.42,.6,0,0,cs);b(.6,.35,.5,0,.2,.6,.4);MCH.push({x:x-.3,z,f:-Math.PI/2});circles.push({x,z,r:.6,lv:1});});
- plane(2.2,.5,signMat('안마의자 라운지 · 15분 ₩0','#3a2a24','#ffd9a0',680,156,52),14.83,UH+2.75,33.9,-Math.PI/2);}
-{const shelfM=lam(0x8a6a4a);solid(23.1,23.7,UH,UH+2.2,41,51,shelfM,1,1);solid(16,23.7,UH,UH+2.2,51.2,51.85,shelfM,1,1);
- const books=new THREE.InstancedMesh(new THREE.BoxGeometry(.06,.3,.22),lam(0xffffff),260);books.userData.dyn=1;let bi=0;const c=new THREE.Color();
- for(let r=0;r<5;r++){for(let k=0;k<30&&bi<260;k++){dm.position.set(23.05,UH+.25+r*.42,41.3+k*.32);dm.rotation.set(0,0,rnd(-.08,.08));dm.scale.set(1,rnd(.8,1.15),1);dm.updateMatrix();books.setMatrixAt(bi,dm.matrix);books.setColorAt(bi++,c.setHSL(Math.random(),.6,.5));}
-  for(let k=0;k<22&&bi<260;k++){dm.position.set(16.3+k*.32,UH+.25+r*.42,51.15);dm.rotation.set(0,Math.PI/2,0);dm.updateMatrix();books.setMatrixAt(bi,dm.matrix);books.setColorAt(bi++,c.setHSL(Math.random(),.6,.5));}}
- books.count=bi;scene.add(books);
- for(const [x,z,col] of [[18,44,0xe86a3a],[20,47,0x3a7ad8],[17.5,48.5,0x6ac04a]]){const bb=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),lam(col));bb.scale.set(1,.6,1);bb.position.set(x,UH+.3,z);scene.add(bb);circles.push({x,z,r:.5,lv:1});}
- plane(1.4,.42,signMat('만화방 📚','#2a3a5a','#ffffff',512,154,72),14.83,UH+2.75,45.5,-Math.PI/2);}
+const MCH=[]; // 2026-12-09: 안마의자 5종·오락기는 rest.js (휴식존 REST). 예전 안마의자 4대·만화방은 뺌
 sofa(-7,48.6,Math.PI/2,2.4,1,UH);sofa(7,48.6,-Math.PI/2,2.4,1,UH);[[-13.5,51],[13.5,51]].forEach(([x,z])=>potPlant(x,z,UH));
 for(const [x,z] of [[-12.5,34],[12.5,34],[-19,34],[19,46],[0,48],[-8,46],[8,46]])ceilPanel(x,z,H2-.01);
 // ---- 조명 (로비 2 + 탈의실 2) ----
@@ -227,11 +217,10 @@ function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12)return ['1층 · 노곤 식당','카운터에서 주문 · 진동벨이 울리면 쟁반 받기 · 반찬은 셀프'];
  return x<0?['1층 · 온돌 휴게실','뜨끈한 장판에 등 지지기']:['1층 · 찻방','따뜻한 차 한 잔'];}
 function f2Hud(){const x=pos.x,z=pos.z;
- if(x<-15&&z>RXN.z0&&z<RXN.z1)return ['2층 · 626호 RxN Lab',"Jang's Favorite LAB 2026 · 사랑넘치는 연구실!"];
- if(Math.hypot(x-LAB.sx,z-LAB.sz)<2.5)return ['2층 · 626호 앞','RxN Lab · 문이 열려 있어요'];
- if(x<-15&&z<40)return ['2층 · 수면실',lying?'쿨쿨… 💤':'쉿… 매트에 누울 수 있어요'];
- if(x>15&&z<40)return ['2층 · 안마의자 라운지','의자 앞에서 안마를 받아 보세요'];
- if(x>15)return ['2층 · 만화방','빈백에 기대 만화책 한 권'];
+ if(x<-15&&z<40)return ['2층 · 거창 휴게실 · 수면실',lying?'쿨쿨… 💤 (화면이 어두워져요)':'쉿… 매트에 누울 수 있어요'];
+ if(x<-15)return ['2층 · 거창 휴게실 · 조용히 구역','정수기 · 아무도 안 보는 바둑 TV'];
+ if(x>15&&z<40)return ['2층 · 거창 휴게실 · 안마의자 쇼룸','체험가 ₩0 · 정가 문의 · 36개월 무이자(상담원 없음)'];
+ if(x>15)return ['2층 · 거창 휴게실 · 오락기','점수는 화면에만 잠깐 떠요'];
  if(z>44)return ['2층 · 살롱','엘리베이터 · 소파에서 잠깐 쉬어요'];
  return ['2층 · 갤러리','아래로 로비가 내려다보여요 · 양옆 계단으로 내려가요'];}
 

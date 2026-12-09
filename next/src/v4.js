@@ -34,11 +34,9 @@ sofa(0,49.2,0,3,-1,Y1);
 // 안마의자 (2층 라운지)
 const MASS={on:false,t:0,ch:null};
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='massBtn';b.textContent='💺 안마 받기';$('peelBtn').after(b);}
-function massNear(){if(level!==1)return null;return MCH.find(c=>Math.hypot(pos.x-c.x+.3,pos.z-c.z)<1.4)||null;}
-$('massBtn').onclick=()=>{const c=massNear();if(!c||MASS.on)return;MASS.on=true;MASS.t=8;MASS.ch=c;pos.x=c.x+.3;pos.z=c.z;faceYaw=-Math.PI/2;popText('위이잉~ 안마 시작 (8초)');};
-function massFrame(dt){if(!MASS.on)return;MASS.t-=dt;const c=MASS.ch;pos.x=c.x+.3;pos.z=c.z;faceYaw=-Math.PI/2;me.body.position.y=.25+Math.sin(TT*28)*.015;camera.position.x+=rnd(-.006,.006);
- if(Math.random()<dt*3&&ok())S.noise(AC.currentTime,.12,.05,'lowpass',140);if(MASS.t<=0){MASS.on=false;popText(['으아아 시원하다~','어깨가 사르르 녹았다','한 판 더…? (₩0)'][(Math.random()*3)|0]);}}
-// 수면실 매트
+function massNear(){if(level!==1)return null;return MCH.find(c=>Math.hypot(pos.x-c.sx,pos.z-c.sz)<1.3)||null;}
+$('massBtn').onclick=()=>{const c=massNear();if(!c||MASS.on)return;massStart(c);}; // 의자별 코스는 rest.js
+function massFrame(dt){if(!MASS.on)return;MASS.t-=dt;massTick(dt);camera.position.x+=rnd(-.004,.004);if(MASS.t<=0){MASS.on=false;massEnd(MASS.ch);}}
 function nearSleep(){let best=null,bd=1.1;SLEEP.forEach(m=>{const d=Math.hypot(pos.x-m.x,pos.z-m.z);if(d<bd){bd=d;best=m;}});return best;}
 // 매 프레임 (지배인 말풍선, 버튼)
 const V4={chk:0};
