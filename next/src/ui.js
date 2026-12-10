@@ -43,7 +43,7 @@ function buildMenu(kind){shopKind=kind;const out=kind==='out',ss=kstSeason();
   buf+=`<button data-k="${it.k}">${it.n}${it.season?`<em style="font-size:9px;color:#c0392b;font-style:normal"> ${it.season==='w'?'겨울':'여름'} 한정</em>`:''}<small>${it.p}원</small></button>`;cnt++;});flush();
  $('menu').innerHTML=h; document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>buyItem(ITEMS.find(i=>i.k===b.dataset.k)));}
 $('shopBtn').onclick=()=>{const m=$('menu');if(m.classList.contains('show')){m.classList.remove('show');return;}
- const s=shops.find(s=>s.lv===level&&Math.hypot(pos.x-s.x,pos.z-s.z)<s.r);buildMenu(s&&s.k||'main');m.classList.add('show');};
+ const s=shops.find(s=>s.lv===level&&Math.hypot(pos.x-s.x,pos.z-s.z)<s.r);buildMenu(s&&s.k||'main');m.dataset.own='shop';m.classList.add('show');};
 const DR={coffee:{liq:'#b5784a',label:['커피','우유'],shape:'bottle',msg:'캬~ 목욕 끝엔 커피우유'},banana:{liq:'#f3d36b',label:['바나나','우유'],shape:'jar',msg:'달다 달아~'},sikhye:{liq:'#efe3c4',label:['식혜'],shape:'cup',msg:'살얼음 사각사각~'},greentea:{liq:'#86ad55',label:['녹차'],shape:'yunomi',msg:'후~ 속이 따뜻해요'}};
 Object.assign(DR,{banana:{liq:'#f3d36b',label:['바나나','우유'],shape:'jar',msg:'역시 목욕 끝엔 이거지'},coffee:{liq:'#b5784a',label:['커피','우유'],shape:'bottle',msg:'허리에 손 얹고 원샷!'},sikhye:{liq:'#efe3c4',label:['식혜'],shape:'cup',msg:'캬~ 마지막 밥알이 안 나온다…'},
  berry:{liq:'#f5a3b8',label:['딸기','우유'],shape:'jar',msg:'분홍분홍해졌다'},ion:{liq:'#d4ecf8',label:['이온','음료'],shape:'bottle',msg:'땀 뺀 만큼 채운다!'},misu:{liq:'#d9bf8f',label:['미숫','가루'],shape:'cup',msg:'고소함이 목을 타고 흐른다'},

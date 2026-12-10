@@ -1833,7 +1833,7 @@ function buildMenu(kind){shopKind=kind;const out=kind==='out',ss=kstSeason();
   buf+=`<button data-k="${it.k}">${it.n}${it.season?`<em style="font-size:9px;color:#c0392b;font-style:normal"> ${it.season==='w'?'겨울':'여름'} 한정</em>`:''}<small>${it.p}원</small></button>`;cnt++;});flush();
  $('menu').innerHTML=h; document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>buyItem(ITEMS.find(i=>i.k===b.dataset.k)));}
 $('shopBtn').onclick=()=>{const m=$('menu');if(m.classList.contains('show')){m.classList.remove('show');return;}
- const s=shops.find(s=>s.lv===level&&Math.hypot(pos.x-s.x,pos.z-s.z)<s.r);buildMenu(s&&s.k||'main');m.classList.add('show');};
+ const s=shops.find(s=>s.lv===level&&Math.hypot(pos.x-s.x,pos.z-s.z)<s.r);buildMenu(s&&s.k||'main');m.dataset.own='shop';m.classList.add('show');};
 const DR={coffee:{liq:'#b5784a',label:['커피','우유'],shape:'bottle',msg:'캬~ 목욕 끝엔 커피우유'},banana:{liq:'#f3d36b',label:['바나나','우유'],shape:'jar',msg:'달다 달아~'},sikhye:{liq:'#efe3c4',label:['식혜'],shape:'cup',msg:'살얼음 사각사각~'},greentea:{liq:'#86ad55',label:['녹차'],shape:'yunomi',msg:'후~ 속이 따뜻해요'}};
 Object.assign(DR,{banana:{liq:'#f3d36b',label:['바나나','우유'],shape:'jar',msg:'역시 목욕 끝엔 이거지'},coffee:{liq:'#b5784a',label:['커피','우유'],shape:'bottle',msg:'허리에 손 얹고 원샷!'},sikhye:{liq:'#efe3c4',label:['식혜'],shape:'cup',msg:'캬~ 마지막 밥알이 안 나온다…'},
  berry:{liq:'#f5a3b8',label:['딸기','우유'],shape:'jar',msg:'분홍분홍해졌다'},ion:{liq:'#d4ecf8',label:['이온','음료'],shape:'bottle',msg:'땀 뺀 만큼 채운다!'},misu:{liq:'#d9bf8f',label:['미숫','가루'],shape:'cup',msg:'고소함이 목을 타고 흐른다'},
@@ -3508,13 +3508,14 @@ function cBoxD(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
  s.onclick=()=>{const k=DINE.side++;traySnd();if(k===4)waterSnd();popText(`🥢 ${SIDES[k%5]} 담았다`);if(k===6)setTimeout(()=>showNotice('…「남기지 마세요」 팻말이 유난히 눈에 띈다',3200),900);};}
 function dineIn(){return level===0&&Math.abs(pos.x)<12&&pos.z>52&&pos.z<76;}
 const dNear=(p,r)=>Math.hypot(pos.x-p.x,pos.z-p.z)<r;
-function dineSeat(){let best=null,bd=1.1;for(const s of DINE.seats){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
+const dCounter=()=>level===0&&Math.abs(pos.x)<4.2&&pos.z>68.8&&pos.z<72.6; // 카운터 앞 넓게
+function dineSeat(){let best=null,bd=1.7;for(const s of DINE.seats){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
 function dineMenu(){let h='<h3>🍚 노곤 우걱우걱 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};
  DMENU.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}if(!dineSeasonOk(it.season))return;
   buf+=`<button data-k="${it.k}">${it.n}${it.season?'<em style="font-size:9px;color:#c0392b;font-style:normal"> 한정</em>':''}<small>${it.p}원</small></button>`;cnt++;});flush();
  $('menu').innerHTML=h;$('menuX').onclick=()=>$('menu').classList.remove('show');
- document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>dineOrder(DMENU.find(i=>i.k===b.dataset.k)));$('menu').classList.add('show');}
+ document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>dineOrder(DMENU.find(i=>i.k===b.dataset.k)));$('menu').dataset.own='dine';$('menu').classList.add('show');}
 function dineOrder(it){if(!it||busy)return;$('menu').classList.remove('show');
  if(it.booze){if(DINE.booze){showSub('(아주머니) 술은 한 분당 한 병이에요~',2600);awkwardSnd();return;}DINE.booze=1;DINE.drunkUntil=TT+600;setTimeout(()=>{BODY.h=Math.max(BODY.h,.55);},3800);}
  if(it.t==='drink'){if(!eatOk('drink'))return;busy=true;tagAnim();recordTab(it);setTimeout(()=>consume(it,()=>{busy=false;}),1300);return;}
@@ -3522,11 +3523,11 @@ function dineOrder(it){if(!it||busy)return;$('menu').classList.remove('show');
  tagAnim();recordTab(it);DINE.menu=it;DINE.st='wait';DINE.bell=1+(Math.random()*30|0);DINE.t=rnd(30,60);
  setTimeout(()=>{showSub(`(아주머니) ${DINE.bell}번 진동벨이요~ 울리면 가지러 오세요`,3000);popText(`📳 진동벨 ${DINE.bell}번`);},1100);}
 function dineAct(){const s=DINE.st;
- if(!s&&dNear(DINE.counter,1.8))return dineMenu();
- if(s==='ready'&&dNear(DINE.counter,1.8)){DINE.st='tray';traySnd();popText(`🍱 ${DINE.menu.n.replace(/^\S+\s/,'')} 쟁반 받았다 · 빈자리에 앉아요`);return;}
+ if(!s&&dCounter())return dineMenu();
+ if(s==='ready'&&dCounter()){DINE.st='tray';traySnd();popText(`🍱 ${DINE.menu.n.replace(/^\S+\s/,'')} 쟁반 받았다 · 빈자리에 앉아요`);return;}
  if(s==='tray'){const seat=dineSeat();if(!seat)return;DINE.st='eat';DINE.seat=seat;DINE.t=rnd(15,25);pos.x=seat.x;pos.z=seat.z;faceYaw=seat.ry;
   if(DINE.menu.sz)sizzleSnd();popText(`${DINE.menu.e} 잘 먹겠습니다!`);DINE.chew=0;return;}
- if(s==='done'&&dNear(DINE.ret,1.8)){DINE.st='';DINE.nag=0;traySnd();showSub('(퇴식구) 잘 먹었습니다~',2200);popText('🧺 쟁반 반납 완료');}}
+ if(s==='done'&&dNear(DINE.ret,2.6)){DINE.st='';DINE.nag=0;traySnd();showSub('(퇴식구) 잘 먹었습니다~',2200);popText('🧺 쟁반 반납 완료');}}
 function dineFrame(dt){boozeFrame();const inR=dineIn(),s=DINE.st,el=$('dineT');
  if(s==='wait'){DINE.t-=dt;if(DINE.t<=0){DINE.st='ready';buzzSnd();setTimeout(buzzSnd,1100);showNotice(`📳 드르륵! 드르륵!\n「주문하신 ${DINE.bell}번 나왔습니다~」`,3600);voice([['u',.12],['i',.1],['a',.12],['i',.1],['a',.3]],300,.12,0,false);}}
  if(s==='eat'){DINE.t-=dt;pos.x=DINE.seat.x;pos.z=DINE.seat.z;me.soak=true;faceYaw=DINE.seat.ry;me.arms[1].rotation.x=-1.6+Math.sin(TT*5)*.25;
@@ -3535,7 +3536,7 @@ function dineFrame(dt){boozeFrame();const inR=dineIn(),s=DINE.st,el=$('dineT');
  if(s==='done'&&!inR&&!DINE.nag){DINE.nag=1;const a=DINE.aunt;bubbleAt(a.x,2.1,a.z,'쟁반은 저기 반납이요~');showSub('(아주머니) 쟁반은 저기 반납이요~',2600);}
  if(s==='done'&&inR&&DINE.nag===1)DINE.nag=2;
  // 버튼
- let lab='';if(inR&&!cur){if(!s&&dNear(DINE.counter,1.8))lab='🍚 주문하기';else if(s==='ready'&&dNear(DINE.counter,1.8))lab='🍱 쟁반 받기';else if(s==='tray'&&dineSeat())lab='🍽 앉아서 먹기';else if(s==='done'&&dNear(DINE.ret,1.8))lab='🧺 쟁반 반납';}
+ let lab='';if(inR&&!cur){if(!s&&dCounter())lab='🍚 주문하기';else if(s==='ready'&&dCounter())lab='🍱 쟁반 받기';else if(s==='tray'&&dineSeat())lab='🍽 앉아서 먹기';else if(s==='done'&&dNear(DINE.ret,2.6))lab='🧺 쟁반 반납';}
  const b=$('dineBtn');if(lab)b.textContent=lab;b.classList.toggle('show',!!lab);
  $('sideBtn').classList.toggle('show',inR&&!cur&&s!=='eat'&&dNear(DINE.self,1.8));
  const txt=s==='wait'?`📳 진동벨 ${DINE.bell}번 · 기다리는 중`:s==='ready'?`📳 ${DINE.bell}번 드르륵! 카운터로`:s==='tray'?'🍱 쟁반 들고 있어요 · 빈자리에 앉아요':s==='eat'?`${DINE.menu.e} 먹는 중… ${Math.ceil(DINE.t)}초`:s==='done'?'🧺 빈 쟁반 · 퇴식구에 반납':'';
@@ -3770,7 +3771,7 @@ function seshSoak(){return Object.values(CO.soak).reduce((a,b)=>a+b,0);}
 $('bellBtn').onclick=()=>{dingdong();if(SESH.on)return;const s=seshSoak();
  setTimeout(()=>{if(s<SESH.NEED){showSub(`(민재) 아따, 아직 덜 불었당께. 탕에서 쪼까 더 불리고 오쑈잉 (${Math.floor(s/60)}분 / 8분)`,4200);return;}
   showSub('(민재) 왔소잉~ 뭐로 해 드릴까라?',2600);let h='<h3>🧽 세신 · 민재 <span id="menuX">✕</span></h3><div class="note">팔찌로 「삑」 · 세신대에 누워서 20초</div><div class="grid">';
-  SESH_C.forEach(c=>h+=`<button data-k="${c.k}">${c.n}<small>${c.p}원</small></button>`);h+='</div>';$('menu').innerHTML=h;$('menu').classList.add('show');
+  SESH_C.forEach(c=>h+=`<button data-k="${c.k}">${c.n}<small>${c.p}원</small></button>`);h+='</div>';$('menu').innerHTML=h;$('menu').dataset.own='sesh';$('menu').classList.add('show');
   $('menuX').onclick=()=>$('menu').classList.remove('show');document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>seshStart(SESH_C.find(c=>c.k===b.dataset.k)));},900);};
 function seshStart(c){$('menu').classList.remove('show');tagAnim();recordTab(c);SESH.on=true;SESH.t=20;SESH.course=c.k;SESH.say=0;
  pos.x=28.6;pos.z=24.4;faceYaw=Math.PI/2;lying={x:28.6,z:24.4};}
@@ -3917,7 +3918,8 @@ const roomAt=(x,z)=>level===-1?rooms.find(r=>x>Math.min(r.x0,r.x1)+.2&&x<Math.ma
 const levelY=lv=>lv===-1?Y1:lv===1?UH:lv===2?RY:0;
 function frame(now){
  requestAnimationFrame(frame);
- const dt=Math.max(0,Math.min(.05,(now-last)/1000)); // 첫 프레임은 now<last라 음수가 될 수 있음 → 0으로(음수면 전광판 재질이 비고 물 셰이더가 깨졌음)last=now;TT+=dt;shared.t.value=TT;
+ const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now; // 첫 프레임은 now<last라 음수가 될 수 있음 → 0으로(음수면 전광판 재질이 비고 물 셰이더가 깨졌음)
+ TT+=dt;shared.t.value=TT;
  updateSky(hourNow());
  // ---- movement ----
  let moving=false;
@@ -3929,7 +3931,7 @@ function frame(now){
   if(l>.08){
    if(lying)lying=null;
    if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}
-   moving=true;const sp=cur?poolSp():3.4;
+   moving=true;const sp=cur?poolSp():2.8;
    const mx=-Math.sin(camYaw)*fw+Math.cos(camYaw)*st,mz=-Math.cos(camYaw)*fw-Math.sin(camYaw)*st;
    let nx=pos.x+mx*sp*dt,nz=pos.z+mz*sp*dt;
    const was=stairAt(pos.x,pos.z),nowS=stairAt(nx,nz);
@@ -3987,7 +3989,8 @@ function frame(now){
  doors.forEach(d=>{let want=0;if(!d.locked)for(const q of people){if(q[2]===d.lv&&Math.hypot(q[0]-d.cx,q[1]-d.cz)<1.9){want=1;break;}}d.open+=(want-d.open)*Math.min(1,dt*(want?5:2.5));d.piv.rotation.y=d.base+d.sgn*d.open*Math.PI*.5;});
  // ---- 626호 ----
  const labD=level===1?Math.hypot(pos.x-LAB.sx,pos.z-LAB.sz):99;
- if(false&&labD<2.1&&labState===0)labTrigger(); // 🧪 개방 시험 중엔 잠김 안내 끔else if(labD>3.2&&labState){labState=0;hideAsk();}
+ if(false&&labD<2.1&&labState===0)labTrigger(); // 🧪 개방 시험 중엔 잠김 안내 끔
+ else if(labD>3.2&&labState){labState=0;hideAsk();}
  // ---- effects ----
  const sf=.55+.45*(1-dayF);
  if(window.nxGlowFrame)nxGlowFrame();
@@ -4020,7 +4023,8 @@ function frame(now){
  if(rB.pl)rB.pl.intensity=1.5+Math.sin(TT*3)*.4;
  // ---- audio ----
  if(AC){const at=AC.currentTime;
-  const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300:16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
+  const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리
+  const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300:16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
   const dw=me.g.position.distanceTo(wfPos);wfGain.gain.setTargetAtTime(.85*Math.pow(Math.max(0,1-dw/32),2),at,.2);
   const db=Math.hypot(pos.x-BIG.x,pos.z-(-75));bigGain.gain.setTargetAtTime(.75*Math.max(0,Math.min(1,1-(db-25)/90)),at,.3);
   humGain.gain.setTargetAtTime(level===-1?.05:0,at,.5);
@@ -4043,7 +4047,7 @@ function frame(now){
   const lockerNear=lockerNearFn();
   const kioNear=level===0&&Math.hypot(pos.x-KIO.x,pos.z-KIO.z)<2;$('kioskBtn').classList.toggle('show',kioNear);$('dressBtn').classList.toggle('show',lockerNear);if(lockerNear)updDress();
   const shopNear=!cur&&shops.some(s=>s.lv===level&&Math.hypot(pos.x-s.x,pos.z-s.z)<s.r&&(level===-1||outdoor||s.k==='wing'));
-  $('shopBtn').classList.toggle('show',shopNear);if(!shopNear)$('menu').classList.remove('show');
+  $('shopBtn').classList.toggle('show',shopNear);{const M=$('menu'),o=M.dataset.own;if(M.classList.contains('show')&&((o==='shop'&&!shopNear)||(o==='dine'&&!dCounter())||(o==='sesh'&&!SESH.on&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)>4)))M.classList.remove('show');}
   const mat=nearMat();$('lieBtn').classList.toggle('show',!!(mat||lying));$('lieBtn').textContent=lying?'🛏 일어나기':'🛏 눕기';
   $('peelBtn').classList.toggle('show',cur===juiceP&&!peelOpen&&mandarins.some(m=>m.active));
   const inSS=outdoor&&pos.x>SS.x0&&pos.z>SS.z0;const bellNear=outdoor&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)<2.3;$('bellBtn').classList.toggle('show',bellNear);

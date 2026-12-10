@@ -77,13 +77,14 @@ function cBoxD(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
  s.onclick=()=>{const k=DINE.side++;traySnd();if(k===4)waterSnd();popText(`🥢 ${SIDES[k%5]} 담았다`);if(k===6)setTimeout(()=>showNotice('…「남기지 마세요」 팻말이 유난히 눈에 띈다',3200),900);};}
 function dineIn(){return level===0&&Math.abs(pos.x)<12&&pos.z>52&&pos.z<76;}
 const dNear=(p,r)=>Math.hypot(pos.x-p.x,pos.z-p.z)<r;
-function dineSeat(){let best=null,bd=1.1;for(const s of DINE.seats){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
+const dCounter=()=>level===0&&Math.abs(pos.x)<4.2&&pos.z>68.8&&pos.z<72.6; // 카운터 앞 넓게
+function dineSeat(){let best=null,bd=1.7;for(const s of DINE.seats){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
 function dineMenu(){let h='<h3>🍚 노곤 우걱우걱 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};
  DMENU.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}if(!dineSeasonOk(it.season))return;
   buf+=`<button data-k="${it.k}">${it.n}${it.season?'<em style="font-size:9px;color:#c0392b;font-style:normal"> 한정</em>':''}<small>${it.p}원</small></button>`;cnt++;});flush();
  $('menu').innerHTML=h;$('menuX').onclick=()=>$('menu').classList.remove('show');
- document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>dineOrder(DMENU.find(i=>i.k===b.dataset.k)));$('menu').classList.add('show');}
+ document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>dineOrder(DMENU.find(i=>i.k===b.dataset.k)));$('menu').dataset.own='dine';$('menu').classList.add('show');}
 function dineOrder(it){if(!it||busy)return;$('menu').classList.remove('show');
  if(it.booze){if(DINE.booze){showSub('(아주머니) 술은 한 분당 한 병이에요~',2600);awkwardSnd();return;}DINE.booze=1;DINE.drunkUntil=TT+600;setTimeout(()=>{BODY.h=Math.max(BODY.h,.55);},3800);}
  if(it.t==='drink'){if(!eatOk('drink'))return;busy=true;tagAnim();recordTab(it);setTimeout(()=>consume(it,()=>{busy=false;}),1300);return;}
@@ -91,11 +92,11 @@ function dineOrder(it){if(!it||busy)return;$('menu').classList.remove('show');
  tagAnim();recordTab(it);DINE.menu=it;DINE.st='wait';DINE.bell=1+(Math.random()*30|0);DINE.t=rnd(30,60);
  setTimeout(()=>{showSub(`(아주머니) ${DINE.bell}번 진동벨이요~ 울리면 가지러 오세요`,3000);popText(`📳 진동벨 ${DINE.bell}번`);},1100);}
 function dineAct(){const s=DINE.st;
- if(!s&&dNear(DINE.counter,1.8))return dineMenu();
- if(s==='ready'&&dNear(DINE.counter,1.8)){DINE.st='tray';traySnd();popText(`🍱 ${DINE.menu.n.replace(/^\S+\s/,'')} 쟁반 받았다 · 빈자리에 앉아요`);return;}
+ if(!s&&dCounter())return dineMenu();
+ if(s==='ready'&&dCounter()){DINE.st='tray';traySnd();popText(`🍱 ${DINE.menu.n.replace(/^\S+\s/,'')} 쟁반 받았다 · 빈자리에 앉아요`);return;}
  if(s==='tray'){const seat=dineSeat();if(!seat)return;DINE.st='eat';DINE.seat=seat;DINE.t=rnd(15,25);pos.x=seat.x;pos.z=seat.z;faceYaw=seat.ry;
   if(DINE.menu.sz)sizzleSnd();popText(`${DINE.menu.e} 잘 먹겠습니다!`);DINE.chew=0;return;}
- if(s==='done'&&dNear(DINE.ret,1.8)){DINE.st='';DINE.nag=0;traySnd();showSub('(퇴식구) 잘 먹었습니다~',2200);popText('🧺 쟁반 반납 완료');}}
+ if(s==='done'&&dNear(DINE.ret,2.6)){DINE.st='';DINE.nag=0;traySnd();showSub('(퇴식구) 잘 먹었습니다~',2200);popText('🧺 쟁반 반납 완료');}}
 function dineFrame(dt){boozeFrame();const inR=dineIn(),s=DINE.st,el=$('dineT');
  if(s==='wait'){DINE.t-=dt;if(DINE.t<=0){DINE.st='ready';buzzSnd();setTimeout(buzzSnd,1100);showNotice(`📳 드르륵! 드르륵!\n「주문하신 ${DINE.bell}번 나왔습니다~」`,3600);voice([['u',.12],['i',.1],['a',.12],['i',.1],['a',.3]],300,.12,0,false);}}
  if(s==='eat'){DINE.t-=dt;pos.x=DINE.seat.x;pos.z=DINE.seat.z;me.soak=true;faceYaw=DINE.seat.ry;me.arms[1].rotation.x=-1.6+Math.sin(TT*5)*.25;
@@ -104,7 +105,7 @@ function dineFrame(dt){boozeFrame();const inR=dineIn(),s=DINE.st,el=$('dineT');
  if(s==='done'&&!inR&&!DINE.nag){DINE.nag=1;const a=DINE.aunt;bubbleAt(a.x,2.1,a.z,'쟁반은 저기 반납이요~');showSub('(아주머니) 쟁반은 저기 반납이요~',2600);}
  if(s==='done'&&inR&&DINE.nag===1)DINE.nag=2;
  // 버튼
- let lab='';if(inR&&!cur){if(!s&&dNear(DINE.counter,1.8))lab='🍚 주문하기';else if(s==='ready'&&dNear(DINE.counter,1.8))lab='🍱 쟁반 받기';else if(s==='tray'&&dineSeat())lab='🍽 앉아서 먹기';else if(s==='done'&&dNear(DINE.ret,1.8))lab='🧺 쟁반 반납';}
+ let lab='';if(inR&&!cur){if(!s&&dCounter())lab='🍚 주문하기';else if(s==='ready'&&dCounter())lab='🍱 쟁반 받기';else if(s==='tray'&&dineSeat())lab='🍽 앉아서 먹기';else if(s==='done'&&dNear(DINE.ret,2.6))lab='🧺 쟁반 반납';}
  const b=$('dineBtn');if(lab)b.textContent=lab;b.classList.toggle('show',!!lab);
  $('sideBtn').classList.toggle('show',inR&&!cur&&s!=='eat'&&dNear(DINE.self,1.8));
  const txt=s==='wait'?`📳 진동벨 ${DINE.bell}번 · 기다리는 중`:s==='ready'?`📳 ${DINE.bell}번 드르륵! 카운터로`:s==='tray'?'🍱 쟁반 들고 있어요 · 빈자리에 앉아요':s==='eat'?`${DINE.menu.e} 먹는 중… ${Math.ceil(DINE.t)}초`:s==='done'?'🧺 빈 쟁반 · 퇴식구에 반납':'';

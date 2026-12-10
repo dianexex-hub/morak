@@ -5,7 +5,8 @@ const roomAt=(x,z)=>level===-1?rooms.find(r=>x>Math.min(r.x0,r.x1)+.2&&x<Math.ma
 const levelY=lv=>lv===-1?Y1:lv===1?UH:lv===2?RY:0;
 function frame(now){
  requestAnimationFrame(frame);
- const dt=Math.max(0,Math.min(.05,(now-last)/1000)); // 첫 프레임은 now<last라 음수가 될 수 있음 → 0으로(음수면 전광판 재질이 비고 물 셰이더가 깨졌음)last=now;TT+=dt;shared.t.value=TT;
+ const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now; // 첫 프레임은 now<last라 음수가 될 수 있음 → 0으로(음수면 전광판 재질이 비고 물 셰이더가 깨졌음)
+ TT+=dt;shared.t.value=TT;
  updateSky(hourNow());
  // ---- movement ----
  let moving=false;
@@ -17,7 +18,7 @@ function frame(now){
   if(l>.08){
    if(lying)lying=null;
    if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}
-   moving=true;const sp=cur?poolSp():3.4;
+   moving=true;const sp=cur?poolSp():2.8;
    const mx=-Math.sin(camYaw)*fw+Math.cos(camYaw)*st,mz=-Math.cos(camYaw)*fw-Math.sin(camYaw)*st;
    let nx=pos.x+mx*sp*dt,nz=pos.z+mz*sp*dt;
    const was=stairAt(pos.x,pos.z),nowS=stairAt(nx,nz);
@@ -75,7 +76,8 @@ function frame(now){
  doors.forEach(d=>{let want=0;if(!d.locked)for(const q of people){if(q[2]===d.lv&&Math.hypot(q[0]-d.cx,q[1]-d.cz)<1.9){want=1;break;}}d.open+=(want-d.open)*Math.min(1,dt*(want?5:2.5));d.piv.rotation.y=d.base+d.sgn*d.open*Math.PI*.5;});
  // ---- 626호 ----
  const labD=level===1?Math.hypot(pos.x-LAB.sx,pos.z-LAB.sz):99;
- if(false&&labD<2.1&&labState===0)labTrigger(); // 🧪 개방 시험 중엔 잠김 안내 끔else if(labD>3.2&&labState){labState=0;hideAsk();}
+ if(false&&labD<2.1&&labState===0)labTrigger(); // 🧪 개방 시험 중엔 잠김 안내 끔
+ else if(labD>3.2&&labState){labState=0;hideAsk();}
  // ---- effects ----
  const sf=.55+.45*(1-dayF);
  if(window.nxGlowFrame)nxGlowFrame();
@@ -108,7 +110,8 @@ function frame(now){
  if(rB.pl)rB.pl.intensity=1.5+Math.sin(TT*3)*.4;
  // ---- audio ----
  if(AC){const at=AC.currentTime;
-  const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300:16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
+  const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리
+  const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300:16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
   const dw=me.g.position.distanceTo(wfPos);wfGain.gain.setTargetAtTime(.85*Math.pow(Math.max(0,1-dw/32),2),at,.2);
   const db=Math.hypot(pos.x-BIG.x,pos.z-(-75));bigGain.gain.setTargetAtTime(.75*Math.max(0,Math.min(1,1-(db-25)/90)),at,.3);
   humGain.gain.setTargetAtTime(level===-1?.05:0,at,.5);
@@ -131,7 +134,7 @@ function frame(now){
   const lockerNear=lockerNearFn();
   const kioNear=level===0&&Math.hypot(pos.x-KIO.x,pos.z-KIO.z)<2;$('kioskBtn').classList.toggle('show',kioNear);$('dressBtn').classList.toggle('show',lockerNear);if(lockerNear)updDress();
   const shopNear=!cur&&shops.some(s=>s.lv===level&&Math.hypot(pos.x-s.x,pos.z-s.z)<s.r&&(level===-1||outdoor||s.k==='wing'));
-  $('shopBtn').classList.toggle('show',shopNear);if(!shopNear)$('menu').classList.remove('show');
+  $('shopBtn').classList.toggle('show',shopNear);{const M=$('menu'),o=M.dataset.own;if(M.classList.contains('show')&&((o==='shop'&&!shopNear)||(o==='dine'&&!dCounter())||(o==='sesh'&&!SESH.on&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)>4)))M.classList.remove('show');}
   const mat=nearMat();$('lieBtn').classList.toggle('show',!!(mat||lying));$('lieBtn').textContent=lying?'🛏 일어나기':'🛏 눕기';
   $('peelBtn').classList.toggle('show',cur===juiceP&&!peelOpen&&mandarins.some(m=>m.active));
   const inSS=outdoor&&pos.x>SS.x0&&pos.z>SS.z0;const bellNear=outdoor&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)<2.3;$('bellBtn').classList.toggle('show',bellNear);

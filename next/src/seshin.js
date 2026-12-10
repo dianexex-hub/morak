@@ -9,7 +9,7 @@ function seshSoak(){return Object.values(CO.soak).reduce((a,b)=>a+b,0);}
 $('bellBtn').onclick=()=>{dingdong();if(SESH.on)return;const s=seshSoak();
  setTimeout(()=>{if(s<SESH.NEED){showSub(`(민재) 아따, 아직 덜 불었당께. 탕에서 쪼까 더 불리고 오쑈잉 (${Math.floor(s/60)}분 / 8분)`,4200);return;}
   showSub('(민재) 왔소잉~ 뭐로 해 드릴까라?',2600);let h='<h3>🧽 세신 · 민재 <span id="menuX">✕</span></h3><div class="note">팔찌로 「삑」 · 세신대에 누워서 20초</div><div class="grid">';
-  SESH_C.forEach(c=>h+=`<button data-k="${c.k}">${c.n}<small>${c.p}원</small></button>`);h+='</div>';$('menu').innerHTML=h;$('menu').classList.add('show');
+  SESH_C.forEach(c=>h+=`<button data-k="${c.k}">${c.n}<small>${c.p}원</small></button>`);h+='</div>';$('menu').innerHTML=h;$('menu').dataset.own='sesh';$('menu').classList.add('show');
   $('menuX').onclick=()=>$('menu').classList.remove('show');document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>seshStart(SESH_C.find(c=>c.k===b.dataset.k)));},900);};
 function seshStart(c){$('menu').classList.remove('show');tagAnim();recordTab(c);SESH.on=true;SESH.t=20;SESH.course=c.k;SESH.say=0;
  pos.x=28.6;pos.z=24.4;faceYaw=Math.PI/2;lying={x:28.6,z:24.4};}
