@@ -139,11 +139,11 @@ soakAt(coldP,16.9,20.5,0xb5d8eb,'towel');
 soakAt(pools[0],2.8,-10.8,0xf7c59f,null);soakAt(pools[0],-4.9,-3.4,0xb7e4c7,'towel');
 soakAt(ssukP,-18.6,-28.3,0xe9c4a0,'towel');inkUp(guests[guests.length-1].a); // 쑥탕 잉어 문신 할아버지
 // 꽃집 형님: 등에 용, 팔에 잉어 — 냉탕 둘레를 산책
-const ink={a:buildAvatar(0xe9b98f,'towel','towel'),P:mkPath([[11.5,15.4],[22,15.4],[22,23.5],[11.5,23.5]]),v:.85,o:3,kid:false,next:rnd(10,30)};
+const ink={a:buildAvatar(0xe9b98f,'towel','towel'),P:mkPath([[-19.3,17.2],[-9.9,17.2],[-9.9,25.6],[-19.3,25.6]]),v:.85,o:3,kid:false,next:rnd(10,30)};
 inkUp(ink.a);ink.a.g.scale.setScalar(1.15);{const ns=nameSprite('🌸 꽃집 형님');ns.position.y=1.98;ink.a.g.add(ns);}
 walkers.push(ink,
- {a:buildAvatar(0xffe0b8,'towel',null),P:mkPath([[-22.8,-12],[-22.8,1.5]]),v:.8,o:4,kid:false,next:rnd(10,30)},
- {a:buildAvatar(0xf7c59f,'jjim','yang'),P:mkPath([[-14,-28.6],[8,-28.6]]),v:.9,o:11,kid:false,next:rnd(10,30)});
+ {a:buildAvatar(0xffe0b8,'towel',null),P:mkPath([[-86,-70],[-73,-87.4],[-54,-88.6],[-73,-87.4]]),v:.8,o:4,kid:false,next:rnd(10,30)},
+ {a:buildAvatar(0xf7c59f,'jjim','yang'),P:mkPath([[-4,-49.2],[16,-49.2]]),v:.9,o:11,kid:false,next:rnd(10,30)});
 const INK_LINES=['이거요? 딸이 고른 도안이에요','꽃 사러 오세요~ 꽃집 해요 🌸','냉탕은 30초가 국룰입니다','무서워 보여도 바나나우유 좋아해요','등 밀어드릴까요? 아 사장님은…','수건 떨어졌어요~ 여기요'];
 // 슬라이드 타는 꼬마: 공통 시계로 26초마다 한 번씩 (모두에게 같은 장면)
 const SK={a:buildAvatar(0xffd6a5,'kid',null),T:26,o:7,prev:-1};SK.a.g.scale.setScalar(.66);
@@ -153,10 +153,10 @@ const S_END=(()=>{const p=SLIDE.curve.getPointAt(1),t=SLIDE.curve.getTangentAt(1
 function seatPose(a,on){a.legs.forEach(l=>{l.rotation.x=on?-1.45:l.rotation.x;});if(on)a.arms.forEach(l=>{l.rotation.x=-2.5;});}
 function kidFrame(dt){const a=SK.a,c=(Date.now()/1000+SK.o)%SK.T,L=SLIDE.lad,t1=1.6,t2=2.2,t3=t2+SLIDE.T,t4=t3+1.4;let x,y,z,yaw,mv=false,seat=false;
  if(c<t1){x=L.x-.1;z=L.z;y=c/t1*6.1;yaw=Math.PI/2;mv=true;}
- else if(c<t2){const f=(c-t1)/(t2-t1);x=30.3+f*1.2;z=9.5-f*1.2;y=6.1;yaw=Math.PI*.75;mv=true;}
+ else if(c<t2){const f=(c-t1)/(t2-t1);x=L.x+.55+f*1.2;z=L.z-f*1.2;y=6.1;yaw=Math.PI*.75;mv=true;}
  else if(c<t3){[x,y,z,yaw]=onSlide(c-t2);seat=true;}
  else if(c<t4){x=S_END.x;z=S_END.z;y=-.32+Math.sin(c*5)*.04;yaw=S_END.yaw;}
- else{const pts=[[S_END.x,S_END.z],[29.4,7.8],[L.x-.6,L.z]];let d=(c-t4)*1.3;x=pts[2][0];z=pts[2][1];yaw=Math.PI/2;y=0;
+ else{const pts=[[S_END.x,S_END.z],[L.x-.35,L.z-1.7],[L.x-.6,L.z]];let d=(c-t4)*1.3;x=pts[2][0];z=pts[2][1];yaw=Math.PI/2;y=0;
   for(let i=0;i<2;i++){const A=pts[i],B=pts[i+1],l=Math.hypot(B[0]-A[0],B[1]-A[1]);if(d<l){x=A[0]+(B[0]-A[0])*d/l;z=A[1]+(B[1]-A[1])*d/l;yaw=Math.atan2(B[0]-A[0],B[1]-A[1]);mv=true;break;}d-=l;}
   if(Math.hypot(x-slideP.x,z-slideP.z)<slideP.r-.3)y=-.32;}
  a.g.position.set(x,y,z);a.g.rotation.y=yaw;animWalk(a,mv,dt,12);seatPose(a,seat);
@@ -167,7 +167,7 @@ function kidFrame(dt){const a=SK.a,c=(Date.now()/1000+SK.o)%SK.T,L=SLIDE.lad,t1=
 // 내가 슬라이드 타기
 function slideRide(dt){const R=SLIDE.ride;if(R.g)return gSlideRide(dt);R.t+=dt;const L=SLIDE.lad;
  if(R.ph===0){if(R.t<1.5){pos.set(L.x-.05,R.t/1.5*6.1,L.z);faceYaw=Math.PI/2;me.legs[0].rotation.x=Math.sin(R.t*14)*.5;me.legs[1].rotation.x=-Math.sin(R.t*14)*.5;}
-  else if(R.t<2.1){const f=(R.t-1.5)/.6;pos.set(30.3+f*1.2,6.1,9.5-f*1.2);faceYaw=Math.PI*.75;}
+  else if(R.t<2.1){const f=(R.t-1.5)/.6;pos.set(L.x+.55+f*1.2,6.1,L.z-f*1.2);faceYaw=Math.PI*.75;}
   else{R.ph=1;R.t=0;whoosh();voice([['u',.15],['a',.3],['a',.7]],rnd(200,250),.16,0,true);}}
  if(R.ph===1){const [x,y,z,yaw]=onSlide(R.t);pos.set(x,y,z);faceYaw=yaw;camYaw=angLerp(camYaw,yaw+Math.PI,Math.min(1,dt*2.5));camPitch+=(.38-camPitch)*Math.min(1,dt*2);seatPose(me,true);
   if(R.t>=SLIDE.T){R.ph=2;R.t=0;}}

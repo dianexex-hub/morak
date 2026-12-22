@@ -18,13 +18,13 @@ const CAMPUS={wings:null};
  const link=(x0,x1,z0,z1)=>{solid(x0,x1,0,.15,z0,z1,sl);solid(x0,x1,3.4,3.7,z0,z1,sl);
   for(const z of [z0,z1]){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,3.25,.04),gl);m.position.set((x0+x1)/2,1.78,z);m.userData.dyn=1;scene.add(m);
    for(let x=x0;x<=x1+.01;x+=(x1-x0)/6)solid(x-.05,x+.05,.15,3.4,z-.05,z+.05,fr);}};
- link(-35.2,BX0,28.3,33);link(BX1,35.2,28.3,31.8);}
+ link(-35.2,BX0,28.3,33);}
 // ---- 한옥 날개채 모형 ----
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/wings.glb',gl=>{
  gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
   const fk={wood:'wood',wood_light:'wood',hanji:'hanji',plaster:'hanji'}[m.name],col=m.color.clone().convertLinearToSRGB();
   o.material=fk?finMat(fk,col,{side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide});o.userData.dyn=1;});
- gl.scene.updateMatrixWorld(true);bayOpen(gl.scene,WING[0],0,2);
+ gl.scene.updateMatrixWorld(true);bayOpen(gl.scene,WING[0],0,2);wingSplit(gl.scene);
  scene.add(gl.scene);CAMPUS.wings=gl.scene;
 },undefined,e=>console.warn('날개채 모형 불러오기 실패',e));
 
@@ -38,12 +38,25 @@ function bayOpen(root,w,src,dst){const X=w.cx+w.D/2,zc=i=>w.cz+w.L/2-w.bx*(i+.5)
    if(front&&at(dst)){hit=1;continue;}push(0);if(front&&at(src)){hit=1;push(dz);}}
   if(!hit)return;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(p.length/3*2),2));o.geometry=G;});}
 
+// 모형 하나에 붙어 있는 네 채 중 사우나채·쉼터채를 새 구역으로 옮김(2026-12-22). 이어진 면 덩어리의 가운데로 어느 채인지 가름
+function wingSplit(root){const a=new THREE.Vector3(),inv=new THREE.Matrix4();
+ root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,P=g.attributes.position,n=P.count,W=new Float32Array(n*3),par=new Int32Array(n),seen=new Map();
+  const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;},join=(i,j)=>{i=find(i);j=find(j);if(i!==j)par[i]=j;};
+  for(let i=0;i<n;i++){par[i]=i;a.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);W[i*3]=a.x;W[i*3+1]=a.y;W[i*3+2]=a.z;}
+  for(let i=0;i<n;i++){const k=Math.round(W[i*3]*200)+','+Math.round(W[i*3+1]*200)+','+Math.round(W[i*3+2]*200),j=seen.get(k);if(j===undefined)seen.set(k,i);else join(i,j);}
+  const I=g.index?g.index.array:null,m=I?I.length:n;for(let t=0;t<m;t+=3){const x=I?I[t]:t,y=I?I[t+1]:t+1,z=I?I[t+2]:t+2;join(x,y);join(y,z);}
+  const B=new Map();for(let i=0;i<n;i++){const r=find(i);let b=B.get(r);if(!b)B.set(r,b=[1e9,-1e9,1e9,-1e9]);const x=W[i*3],z=W[i*3+2];if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(z<b[2])b[2]=z;if(z>b[3])b[3]=z;}
+  B.forEach(b=>{const x=(b[0]+b[1])/2,z=(b[2]+b[3])/2;b.d=x>20?ZMOVE.D:(z<-33.6&&x>-36.8&&!(x<-34.6&&z>-34.9))?ZMOVE.sauna:null;});
+  inv.copy(o.matrixWorld).invert();
+  for(let i=0;i<n;i++){const d=B.get(find(i)).d;if(!d)continue;a.set(W[i*3]+d[0],W[i*3+1],W[i*3+2]+d[1]).applyMatrix4(inv);P.setXYZ(i,a.x,a.y,a.z);}
+  P.needsUpdate=true;g.computeBoundingSphere();g.computeBoundingBox();});}
+
 // ===== 날개채 안 (2026-12-09, 임의 배치) =====
 // 서쪽 큰 채 = 탈의실(하나뿐): 마당 쪽 입구(북) → 수건 카운터(2장, 「한 장만 더」 조르기) → 사물함·화장대 → 수건 게이트(남) → 마당(탕)
 // 서쪽 작은 채 = 실내탕(열탕·냉탕·샤워 7자리) · 남쪽 채 = 건식 사우나 + 소금방 · 동쪽 채 = 매점·쉼터
 // 바닥 높이 CAMPUS.FY(기단 위), 들어가면 그만큼 올라감. 의자·벤치는 전부 SEATS에 있어 「🪑 앉기」로 앉음.
 // 모양 수치는 next/tools/nogon_wings.py WINGS와 같아야 함(열린 칸 = 문).
-CAMPUS.FY=.25;
+CAMPUS.FY=.25;CAMPUS.saltX=-15; // saltX: 사우나|소금방 경계(옮기면 relayout.js가 고침)
 const WING=[ // L 길이, D 깊이, 중심, rz(Blender), 열린 칸
  {k:'change',L:34,D:10,cx:-40,cz:17,rz:Math.PI/2,op:[0,2,9]}, // 0 = 북쪽 끝(유리 복도에서 들어옴), 2 = 지름길 게이트 → 마당 탕, 9 = 안쪽 게이트 → 실내탕 쪽
  {k:'bath',L:34,D:8.8,cx:-39.4,cz:-17,rz:Math.PI/2,op:[5]},
@@ -85,9 +98,9 @@ function campusZone(x,z){for(const w of WING){const b=w.zone;if(x>b[0]&&x<b[1]&&
 // 방금 있던 곳(pos)이 유리 복도이거나 복도와 나란한 북쪽 끝(z>27.6)이면 마당이 아니라 그 구역 안으로 붙잡음.
 // (예전엔 한 걸음이 큰 느린 기기에서 유리벽을 넘는 순간 마당 z 27.5로 튕겨 수건 게이트를 건너뛸 수 있었음)
 function campusClamp(nx,nz){let w=campusZone(nx,nz);
- if(!w){const p=campusZone(pos.x,pos.z);if(p&&(p===CAMPUS.link||pos.z>27.6))w=p;}
+ if(!w){const p=campusZone(pos.x,pos.z);if(p&&(p===CAMPUS.link||(p.k==='change'&&pos.z>27.6)))w=p;}
  if(w){const b=w.zone;return [Math.max(b[0]+.05,Math.min(b[1]-.05,nx)),Math.max(b[2]+.05,Math.min(b[3]-.05,nz))];}
- nx=Math.max(-33.4,Math.min(33.4,nx));nz=Math.max(-33.4,nz);if(Math.abs(nx)>12.2)nz=Math.min(nz,27.5);return [nx,nz];}
+ return zoneClamp(nx,nz);} // 구역(출발역·숲·폭포·장터) 안에 머물게: zonedef.js
 function campusY(x,z){for(const w of WING){const b=w.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.FY;}const b=CAMPUS.link.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return .15;return 0;}
 // ---- 바닥·도우미 ----
 const cFY=CAMPUS.FY;
@@ -207,9 +220,9 @@ function campusFrame(dt){
  if(cPrevPool&&!cur){CAMPUS.wet=1;}cPrevPool=cur;
  if(CAMPUS.wipe>0){CAMPUS.wipe-=dt;me.arms[1].rotation.x=-2+Math.sin(CAMPUS.wipe*18)*.5;}
  $('wipeBtn').classList.toggle('show',!!CAMPUS.wet&&!cur);
- if(z&&z.k==='sauna'&&pos.x<-15){CAMPUS.hissT=(CAMPUS.hissT||0)-dt;if(CAMPUS.hissT<=0){saunaHiss();CAMPUS.hissT=20;}}else CAMPUS.hissT=0;
+ if(z&&z.k==='sauna'&&pos.x<CAMPUS.saltX){CAMPUS.hissT=(CAMPUS.hissT||0)-dt;if(CAMPUS.hissT<=0){saunaHiss();CAMPUS.hissT=20;}}else CAMPUS.hissT=0;
  campusNight();
- if(z!==cPrevZone){if(z){const N={link:'유리 복도',change:'탈의실',bath:'실내탕',sauna:pos.x<-15?'건식 사우나':'소금방',snack:'울랄라! 스낵바 · 쉼터'};popText(`🏯 ${N[z.k]}`);}cPrevZone=z;}
+ if(z!==cPrevZone){if(z){const N={link:'유리 복도',change:'탈의실',bath:'실내탕',sauna:pos.x<CAMPUS.saltX?'건식 사우나':'소금방',snack:'울랄라! 스낵바 · 쉼터'};popText(`🏯 ${N[z.k]}`);}cPrevZone=z;}
 }
 
 // ===== 날개채 밤·손님 (2026-12-09) =====

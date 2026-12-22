@@ -34,6 +34,7 @@ function frame(now){
  const onS=stairAt(pos.x,pos.z);
  if(onS){pos.y=onS.y(pos.x,pos.z);level=pos.y<onS.mid?onS.lo:onS.hi;}else{pos.y=levelY(level);if(level===0)pos.y+=campusY(pos.x,pos.z);}
  if(SLIDE.ride)slideRide(dt);
+ trainFrame(dt);
  const outdoor=level===0&&!inBldg(pos.x,pos.z)&&!onS;
  const p=((level===0&&!onS&&pos.y<.3)||(level===2&&!ELV.on))?(pools.find(q=>(q.lv||0)===level&&inPool(q,pos.x,pos.z))||null):null;
  if(p!==cur){if(p&&!cur){splash();soakT=0;if(p.juice)setTimeout(()=>showNotice('내가 오렌지 쥬스가 되어가는 기분이다.',3200,'juice'),350);else if(me.outfit==='clothes'&&!warnedClothes){warnedClothes=true;setTimeout(()=>popText(level===2?'Oups, entré tout habillé…':'앗, 옷 입은 채로 들어왔어요…'),400);}}
@@ -138,9 +139,9 @@ function frame(now){
   $('shopBtn').classList.toggle('show',shopNear);{const M=$('menu'),o=M.dataset.own;if(M.classList.contains('show')&&((o==='shop'&&!shopNear)||(o==='dine'&&!dCounter())||(o==='sesh'&&!SESH.on&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)>4)))M.classList.remove('show');}
   const mat=nearMat();$('lieBtn').classList.toggle('show',!!(mat||lying));$('lieBtn').textContent=lying?'🛏 일어나기':'🛏 눕기';
   $('peelBtn').classList.toggle('show',cur===juiceP&&!peelOpen&&mandarins.some(m=>m.active));
-  const inSS=outdoor&&pos.x>SS.x0&&pos.z>SS.z0;const bellNear=outdoor&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)<2.3;$('bellBtn').classList.toggle('show',bellNear);
+  const inSS=outdoor&&pos.x>SS.x0&&pos.x<SS.x1+1&&pos.z>SS.z0;const bellNear=outdoor&&Math.hypot(pos.x-BELL.x,pos.z-BELL.z)<2.3;$('bellBtn').classList.toggle('show',bellNear);
   let pl='노곤',sb='';
-  const xh=xHud();if(xh){pl=xh[0];sb=xh[1];}
+  const xh=trainHud()||xHud();if(xh){pl=xh[0];sb=xh[1];}
   else if(cur===juiceP&&!mandarins.some(m=>m.active||m.fly)){pl=`${cur.name} · ${cur.temp}`;sb=FARM.active?'귤 농부 아저씨 등장!':'귤이 다 떨어졌어요… 곧 귤 농부 아저씨가 와요';}
   else if(cur){pl=`${cur.name} · ${cur.temp}`;sb=soakT>180?`담근 지 ${fmt(soakT)} · 슬슬 나와서 우유 한 잔 어때요?`:`담근 지 ${fmt(soakT)} · ${cur.desc}`;}
   else if(onS){pl='계단';sb=onS===STAIRS[0]?(level===0?'내려가면 찜질방이에요':'올라가면 1층 로비예요'):(level===0?'2층: 거창 휴게실(수면실·안마의자·오락기)':'내려가면 1층 로비예요');}
@@ -151,11 +152,12 @@ function frame(now){
    if(z.k==='link'){pl='유리 복도';sb='끝에 한옥 탈의실이 있어요';}
    else if(z.k==='change'){pl='한옥 · 탈의실';sb=g?(me.outfit==='towel'?'게이트 너머가 탕이에요 · 되돌아가면 내 옷':'게이트를 지나면 수건 차림이 돼요'):CAMPUS.towels===0?'입구 카운터에서 수건을 받아요':`수건 ${CAMPUS.towels}장 · 바로 앞 게이트는 마당 탕, 안쪽 게이트는 실내탕`;}
    else if(z.k==='bath'){pl='한옥 · 실내탕';sb='열탕 갔다 냉탕, 샤워는 벽 쪽 거울 앞';}
-   else if(z.k==='sauna'){if(pos.x<-15){pl='한옥 · 건식 사우나';sb='뜨끈한 나무 냄새 · 오래 있으면 어질어질';}else{pl='한옥 · 소금방';sb='소금 바닥에 누워 지지는 곳';}}
+   else if(z.k==='sauna'){if(pos.x<CAMPUS.saltX){pl='한옥 · 건식 사우나';sb='뜨끈한 나무 냄새 · 오래 있으면 어질어질';}else{pl='한옥 · 소금방';sb='소금 바닥에 누워 지지는 곳';}}
    else{pl='한옥 · 매점 · 쉼터';sb=shopNear?'매점이에요 · 목욕 끝엔 우유죠':'목욕 끝엔 바나나우유죠';}}
   else{let near=null,nd=3;pools.forEach(q=>{const e=edgeDist(q,pos.x,pos.z);if(e<nd){nd=e;near=q;}});
    if(inSS){pl='세신 코너';sb=bellNear?'벽에 호출벨이 있어요':'사장님이 안 보이네요…';}
-   else sb=shopNear?'💃 울랄라! 스낵바 · 목욕 끝엔 우유죠':near?`앞에 ${near.name}이 있어요 · ${near.temp}`:(pos.z<-22?'담장 너머로 큰 폭포가 보여요':'탕 안으로 걸어 들어가 보세요');}
+   else sb=shopNear?'💃 울랄라! 스낵바 · 목욕 끝엔 우유죠':near?`앞에 ${near.name}이 있어요 · ${near.temp}`:zoneSub();
+   if(!inSS)pl=zoneName();}
   $('place').textContent=pl;$('sub').textContent=sb;
   const hh=kstHour();$('timeBtn').textContent=modeI===0?`🕐 실시간 ${String(Math.floor(hh)).padStart(2,'0')}:${String(Math.floor((hh%1)*60)).padStart(2,'0')}`:`🕐 ${modes[modeI][1]}`;
  if(level===2)frTick();

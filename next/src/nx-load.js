@@ -1,14 +1,14 @@
 // ===== 노곤: Blender 모형 =====
 // ?v4 를 붙이면 예전(코드) 모습으로 비교. 불러오기에 실패하면 예전 모습으로 돌아감.
 const NX={old:/[?&]v4\b/.test(location.search)||!THREE.GLTFLoader,loaded:[]};
-function nxLoad(file,onFail){
+function nxLoad(file,onFail,xf){
  if(NX.old)return;
  new THREE.GLTFLoader().load('assets/'+file,gl=>{
   const g=new THREE.Group();g.name='nx:'+file;const aniso=renderer.capabilities.getMaxAnisotropy();
   gl.scene.traverse(o=>{if(!o.isMesh)return;const map=o.material.map;
    if(map){map.anisotropy=Math.min(8,aniso);map.encoding=THREE.sRGBEncoding;}
    o.material=new THREE.MeshLambertMaterial({map,color:0xffffff});});
-  g.add(gl.scene);scene.add(g);NX.loaded.push(file);
+  g.add(gl.scene);xf&&xf(g);scene.add(g);NX.loaded.push(file);
  },undefined,e=>{console.warn('NEXT 모형 불러오기 실패',file,e);onFail&&onFail();});
 }
 
@@ -78,7 +78,7 @@ void main(){vec2 p=vW.xz;
  body+=vec3(1.,.97,.86)*c*(.25+.75*smoothstep(.2,1.,e))*.9*lt;
  float fo=smoothstep(.9,.995,e)*(.4+.6*texture2D(cT,p*.9+t*.01).r);body=mix(body,vec3(.9,.94,.93)*(.4+.6*lt),fo*.45);
  gl_FragColor=vec4(mix(body,refl,F),1.);}`;
-  pools.forEach(P=>{const w=WS.find(o=>Math.abs(o.position.x-P.x)<.01&&Math.abs(o.position.z-P.z)<.01);
+  pools.concat(ZP.pond).forEach(P=>{const w=WS.find(o=>Math.abs(o.position.x-P.x)<.01&&Math.abs(o.position.z-P.z)<.01);
    if(!w)return console.warn('NEXT 물: 수면 못 찾음',P.name);
    const u=w.material.uniforms,ind=(typeof INP!=='undefined'&&INP.includes(P))||P.name.startsWith('대욕장')?1:0;
    P.rip=[...Array(8)].map(()=>new THREE.Vector4(0,0,-99,0));P.ri=0;P.act=new Map();

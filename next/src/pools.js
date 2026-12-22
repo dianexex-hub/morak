@@ -54,7 +54,7 @@ pools.forEach(p=>{
  for(let k=0;k<2;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.09,1.1),wfMat);s.position.set(.78,.62,0);s.rotation.y=k*Math.PI/2;g.add(s);}
  scene.add(g);circles.push({x:E.x,z:E.z,r:.25,lv:0});spouts.push({x:E.x+(-u[0])*.78,z:E.z+(-u[1])*.78});
 });
-nxLoad('rotenburo.glb',()=>{const p=pools[0],n=Math.round(p.r*5.5);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,rr=p.r+rnd(.15,.45),s=rnd(.45,.85);rock(p.x+Math.cos(a)*rr,s*.25,p.z+Math.sin(a)*rr,s*1.1,s*.6,s);}});
+nxLoad('rotenburo.glb',()=>{const p=pools[0],n=Math.round(p.r*5.5);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,rr=p.r+rnd(.15,.45),s=rnd(.45,.85);rock(p.x+Math.cos(a)*rr,s*.25,p.z+Math.sin(a)*rr,s*1.1,s*.6,s);}},g=>{const M=ZMOVE.main;g.scale.set(M.k,1.12,M.k);g.position.set(M.to[0]-M.at[0]*M.k,0,M.to[1]-M.at[1]*M.k);}); // 숲속으로 옮기며 키움(zonedef.js)
 // floating mandarins in 귤탕
 const juiceP=pools[4];const mandarins=[];
 const mandM=lam(0xff8a1c,{emissive:0x3a1400}),leafM=lam(0x3f8a2e);
@@ -112,8 +112,8 @@ function buildDisplay(D,aspect){
  const fz=D.kind==='wall'?dep:.05; // 화면 앞면 z
  add(new THREE.BoxGeometry(FW,FH,dep),bezelMat,0,cy,fz-dep/2);
  if(D.pick===undefined)D.pick=Math.floor(Math.random()*BANNER_FILES.length);
- const scr=add(new THREE.PlaneGeometry(w,h),D.ad?osongMat:bannerMats[D.pick],0,cy,fz+.003);D.scr=scr;
- if(D.kind==='pole'){scr.userData.dyn=1;D.fade=add(new THREE.PlaneGeometry(w,h),fadeMat,0,cy,fz+.02);D.fade.visible=false;}
+ const scr=add(new THREE.PlaneGeometry(w,h),D.ad?osongMat:bannerMats[D.pick],0,cy,fz+(big?.06:.003));D.scr=scr;
+ if(D.kind==='pole'){scr.userData.dyn=1;D.fade=add(new THREE.PlaneGeometry(w,h),fadeMat,0,cy,fz+.08);D.fade.visible=false;}
  D.asp=aspect;D.needMerge=true; // 그리기 수 줄이기: 다음 프레임에 묶음 안에서 합침
  add(new THREE.SphereGeometry(big?.08:.018,6,4),new THREE.MeshBasicMaterial({color:0x5dff8a}),FW/2-bz*1.5,D.BOT-bz/2,fz+.01);
  const col=[];
@@ -147,8 +147,9 @@ solid(BIG.x-32,BIG.x+32,0,18,-96,-84,cliffMat);for(let i=-7;i<=7;i++)rock(BIG.x+
 rock(BIG.x-4.5,17.5,-82,3.5,2.2,3.5,cliffMat);rock(BIG.x+4.5,17.5,-82,3.5,2.2,3.5,cliffMat);
 for(let i=-5;i<=5;i++)rock(BIG.x+i*5,17+rnd(-1,2),-85,rnd(4,6),rnd(2.5,4),rnd(4,6),cliffMat);
 plane(5.5,18.5,wfMat,BIG.x,9.2,-78.2);
-const bigPool=new THREE.Mesh(new THREE.CircleGeometry(10,48),waterMat(0x1b4a5a,0x6aa9bf,0));bigPool.rotation.x=-Math.PI/2;bigPool.position.set(BIG.x,.02,-70);scene.add(bigPool);
-for(let k=0;k<26;k++){const a=k/26*Math.PI*2,s=rnd(1,2);rock(BIG.x+Math.cos(a)*10.5,s*.3,-70+Math.sin(a)*10.5,s*1.4,s*.7,s);}
+const bigPool=new THREE.Mesh(new THREE.CircleGeometry(10,48),waterMat(0x1b4a5a,0x6aa9bf,0));bigPool.rotation.x=-Math.PI/2;bigPool.position.set(BIG.x,.05,-70);scene.add(bigPool);
+for(let k=0;k<26;k++){const a=k/26*Math.PI*2,s=Math.sin(a)>-.1?rnd(.45,.75):rnd(1,2); // 앞쪽 돌은 낮게(걸어 들어감)
+ rock(BIG.x+Math.cos(a)*10.5,s*.3,-70+Math.sin(a)*10.5,s*1.4,s*.7,s);}
 
 // ================= 🌌 v4.1 밤하늘: 별자리 찾기 · 별똥별 · 가로등 =================
 // 별(많이)·보름달·은하수는 하늘 셰이더(sky)에. 여기서는 밝은 별자리 별(Points)과 찾았을 때 선, 별똥별, 밤에만 켜지는 가로등.
@@ -189,7 +190,7 @@ const SLAMP={list:[],on:-1};
  const glowT=canvasTex(128,128,(g)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,200,120,.75)');gr.addColorStop(.5,'rgba(255,180,100,.28)');gr.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);});
  const glowM=new THREE.MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});SLAMP.glowM=glowM;
  const haloM=new THREE.SpriteMaterial({map:glowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});SLAMP.haloM=haloM;
- [[-15,15],[16,17],[-21,-4],[27,-5],[-2,-23.5],[11,-29.5],[-26,-30],[2,22.5]].forEach(([x,z])=>{
+ SLAMP.add=(x,z)=>{
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.3,8),poleM);base.position.y=.15;g.add(base);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,4.2,8),poleM);pole.position.y=2.25;g.add(pole);
@@ -198,7 +199,7 @@ const SLAMP={list:[],on:-1};
   const head=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),headM);head.position.set(.62,4.16,0);g.add(head);
   const halo=new THREE.Sprite(haloM);halo.scale.set(1.6,1.6,1);halo.position.set(.62,4.1,0);g.add(halo);
   const pool=new THREE.Mesh(new THREE.PlaneGeometry(6,6),glowM);pool.rotation.x=-Math.PI/2;pool.position.set(.62,.03,0);g.add(pool);
-  g.rotation.y=rnd(0,6.28);circles.push({x,z,r:.3,lv:0});g.updateMatrixWorld(true);[...g.children].forEach(c=>scene.attach(c));scene.remove(g);});} // 낱개로 풀어서 합치기 대상으로
+  g.rotation.y=rnd(0,6.28);circles.push({x,z,r:.3,lv:0});g.updateMatrixWorld(true);[...g.children].forEach(c=>scene.attach(c));scene.remove(g);};} // 낱개로 풀어서 합치기 대상으로
 function sky41Frame(dt){const nf=nightF;if(camPitch<pitchMin())camPitch=Math.min(camPitch+dt*2,pitchMin()+1e-3);
  const lampOn=nf>.4;if(lampOn!==SLAMP.on){SLAMP.on=lampOn;SLAMP.headM.color.setHex(lampOn?0xffe2a8:0x9a9fa6);}
  SLAMP.glowM.opacity=Math.max(0,(nf-.3)/.7)*.9;SLAMP.haloM.opacity=SLAMP.glowM.opacity;
@@ -265,22 +266,21 @@ function lantern(x,z,light){
  if(light){const pl=new THREE.PointLight(0xffa860,1.5,15,2);pl.position.set(x,1.5,z);scene.add(pl);lanterns.push(pl);}
  circles.push({x,z,r:.5,lv:0});
 }
-[[-8,3,1],[8,2,1],[-10,-13,1],[8,-17,1],[6,15,0],[-3,19,0],[9,22,0],[22,-2,0],[-24,-6,0]].forEach(a=>lantern(a[0],a[1],a[2]));
+// 석등·단풍·가로등 자리는 구역별로 zones.js에서 정함
 const leafCols=[0xd9482b,0xe8742a,0xc23a2a,0xf0a030,0xb8352a];
 const trunkMat=lam(0x4a3628);
 function maple(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.18*s,2.2*s,7),trunkMat);tr.position.set(x,1.1*s,z);scene.add(tr);
  for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(.8,1.2)*s,0),lam(leafCols[(Math.random()*leafCols.length)|0],{flatShading:true}));c.position.set(x+rnd(-.7,.7)*s,(2.3+rnd(0,.9))*s,z+rnd(-.7,.7)*s);scene.add(c);}
  circles.push({x,z,r:.45,lv:0});}
-[[-27,-27,1.2],[23,-32.4,1.1],[-28,4,1],[29,15,1.2],[28,-12,.9],[-4,-26,1.1],[-28,-16,.9],[19,25,.9]].forEach(a=>maple(a[0],a[1],a[2]));
 const dm=new THREE.Object3D();
-const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),170);
-for(let i=0;i<170;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90);}while(Math.max(Math.abs(x),Math.abs(z))<38||(Math.abs(x-BIG.x)<24&&z<-38&&z>-95)||(Math.abs(x)<36&&z>26&&z<90)||(x<-32&&x>-49&&z>-47&&z<38)||(z<-32&&z>-47&&x>-38&&x<8)||(x>32&&x<47&&z>-5&&z<36));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
+const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),ZPINES);
+for(let i=0;i<ZPINES;i++){let x,z;do{x=rnd(-118,124);z=rnd(-118,90);}while(!zoneTreeOk(x,z));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
 const mtMat=lam(0x2a344a,{flatShading:true});
 for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rnd(-.2,.2),d=rnd(250,340),h=rnd(50,110);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(70,130),h,6),mtMat);m.position.set(Math.cos(a)*d,h/2-5,Math.sin(a)*d);scene.add(m);}
 const fencePts=[];
 // 2026-12-09 한옥 날개채(campus.js)가 서쪽·남쪽(서편)·동쪽(북편)을 둘러서, 울타리는 빈 남동 모서리에만 남김
-for(let u=5.5;u<=34;u+=.2)fencePts.push([u,-34]);
-for(let u=-34;u<=-2.5;u+=.2)fencePts.push([34,u]);
+// 2026-12-22 U자 기차 마을: 마당 남쪽·동쪽을 연못과 숲으로 텄음. 울타리는 동쪽 채가 떠난 자리(본채 옆)만
+for(let u=24.2;u<=34;u+=.2)fencePts.push([u,28.2]);
 const fence=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.06,2.6,6),lam(0x8c7c4c),fencePts.length);
 fencePts.forEach((p,i)=>{dm.position.set(p[0],1.3+rnd(-.05,.05),p[1]);dm.scale.set(1,1,1);dm.updateMatrix();fence.setMatrixAt(i,dm.matrix);});scene.add(fence);
 

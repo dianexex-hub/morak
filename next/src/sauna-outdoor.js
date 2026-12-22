@@ -108,7 +108,7 @@ const shop=new THREE.Group();
  for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.3,10),lam([0xb5784a,0xf3d36b,0xefe3c4,0x86ad55][k%4]));b.position.set(-1.2+k*.3,1.15,.5);shop.add(b);}}
 shop.position.set(-18,0,10);shop.rotation.y=Math.PI/2;scene.add(shop);
 circles.push({x:-18.2,z:10,r:2.3,lv:0});
-const benchO=new THREE.Mesh(new THREE.BoxGeometry(3,.45,.7),woodMat);benchO.position.set(-13,.35,17);scene.add(benchO);circles.push({x:-13,z:17,r:1,lv:0});
+const benchO=new THREE.Mesh(new THREE.BoxGeometry(3,.45,.7),woodMat);benchO.position.set(-12.6,.35,12.6);scene.add(benchO);circles.push({x:-12.6,z:12.6,r:1,lv:0});
 const shops=[{x:-15.6,z:10,lv:0,r:3.4,k:'out'},{x:3.6,z:31.0,lv:-1,r:2.6,k:'main'},{x:41.8,z:29.4,lv:0,r:2.4,k:'wing'}]; // 💃 울랄라! 스낵바: 야외점 · 본점(찜질방) · 쉼터점(동쪽 한옥)
 
 // ================= 🏸 v4.2 배드민턴 잘치는 성민서상 (statue, 예전 노지감귤상 자리·받침대 그대로) =================

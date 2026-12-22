@@ -114,5 +114,5 @@ function dineFrame(dt){boozeFrame();const inR=dineIn(),s=DINE.st,el=$('dineT');
 // 🍺 한 잔 했으면 10분 동안: 볼이 발그레, 열탕(42℃↑)·건식 사우나 앞에서 지배인 한마디
 let dineWarnAt=null;
 function boozeFrame(){if(!DINE.drunkUntil||TT>DINE.drunkUntil)return;BODY.h=Math.max(BODY.h,.4);
- const z=level===0?campusZone(pos.x,pos.z):null,sauna=z&&z.k==='sauna'&&pos.x<-15,hot=cur&&!cur.cold&&parseInt(cur.temp)>=42,key=sauna?'sauna':hot?cur.name:null;
+ const z=level===0?campusZone(pos.x,pos.z):null,sauna=z&&z.k==='sauna'&&pos.x<CAMPUS.saltX,hot=cur&&!cur.cold&&parseInt(cur.temp)>=42,key=sauna?'sauna':hot?cur.name:null;
  if(key&&key!==dineWarnAt){dineWarnAt=key;showSub('(지배인 심) 한 잔 하셨으면 뜨거운 탕은 쉬어 가세요',3200);}if(!key)dineWarnAt=null;}

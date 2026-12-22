@@ -65,7 +65,7 @@ const groundTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#45423e';g.fillRect(0,0
 // 돌바닥: 2026-12-09 한옥 날개채·유리 복도 밑까지 넓힘(100×86m, x -50~50, z -52~34). 본채(x -24~24, z 28~) 자리는 칸을 빼서 지하 계단 구멍을 안 덮음
 const GROUND_W=100,GROUND_D=86;
 const ground=new THREE.Mesh((()=>{const g=new THREE.PlaneGeometry(GROUND_W,GROUND_D,50,43).toNonIndexed(),P=g.attributes.position,U=g.attributes.uv,keep=[];
- for(let t=0;t<P.count;t+=3){const cx=(P.getX(t)+P.getX(t+1)+P.getX(t+2))/3,cz=-9-(P.getY(t)+P.getY(t+1)+P.getY(t+2))/3;if(!(Math.abs(cx)<24&&cz>28))keep.push(t);}
+ for(let t=0;t<P.count;t+=3){const cx=(P.getX(t)+P.getX(t+1)+P.getX(t+2))/3,cz=-9-(P.getY(t)+P.getY(t+1)+P.getY(t+2))/3;const qx=Math.floor(cx/2)*2+1,qz=Math.floor(cz/2)*2+1;if(!(Math.abs(qx)<24&&qz>28)&&((qx<38&&qz>-6)||(qx<-24&&qz>-37)))keep.push(t);}
  const pos=new Float32Array(keep.length*9),uv=new Float32Array(keep.length*6),nrm=new Float32Array(keep.length*9);
  keep.forEach((t,k)=>{for(let j=0;j<3;j++){pos.set([P.getX(t+j),P.getY(t+j),P.getZ(t+j)],(k*3+j)*3);uv.set([U.getX(t+j),U.getY(t+j)],(k*3+j)*2);nrm.set([0,0,1],(k*3+j)*3);}});
  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(pos,3));o.setAttribute('uv',new THREE.BufferAttribute(uv,2));o.setAttribute('normal',new THREE.BufferAttribute(nrm,3));return o;})(),lam(0xffffff,{map:groundTex}));

@@ -31,7 +31,12 @@
 | `play.js` | 놀거리: 탁구·계란·등 밀기·냉온탕 챌린지·TV·퇴장 영수증 |
 | `frame-extra.js` | 매 프레임: 엘리베이터·옥상·놀거리 |
 | `v4.js` | 지배인 심, 건물 문, 타워 외관, 탁구채, TV 소파, 안마의자 |
+| `zonedef.js` | 네 구역 범위, 연못, 레일, 옮길 거리 |
 | `campus.js` | 새 건물: 본채 통유리 멀리언·층 띠, 유리 복도, 한옥 날개채 모형(`assets/wings.glb`) |
+| `towels.js` `shower.js` `bathpath.js` `mats.js` | 수건 더미, 샤워장, 탕 가는 길 효과, 벽 재질 |
+| `relayout.js` | 탕·한옥을 구역으로 옮기기 |
+| `zones.js` | 구역 바닥, 연못, 숲, 장터 노점, 석등·단풍·가로등 자리 |
+| `train.js` | 레일, 역, 기차 타기 |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
 | `loop.js` | 메인 루프 `frame` |

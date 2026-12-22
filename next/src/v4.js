@@ -5,7 +5,7 @@ const MGR=(()=>{const L=Object.assign(defLook(),{n:'',sk:0xf1c9a5,ey:0,mo:1,hr:1
  const suit=lam(0x1f2433);const j=new THREE.Mesh(new THREE.CylinderGeometry(.345,.36,.5,18,1,true,.5,Math.PI*2-1),new THREE.MeshLambertMaterial({color:0x1f2433,side:THREE.DoubleSide}));j.position.y=.68;a.body.add(j);
  a.arms.forEach(p=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.3,8),suit);s.position.y=-.14;p.add(s);});
  const tag=nameSprite('🤵 지배인 심');tag.position.y=1.98;a.g.add(tag);return {a,next:4};})();
-const MGR_LINES=['어서 오세요, 노곤입니다','수건은 두 장까지입니다','온천 내에서는 조용히…','엘리베이터는 로비 안쪽입니다','옥상은… 프랑스입니다','체크인 도와드릴까요?'];
+const MGR_LINES=['어서 오세요, 노곤입니다','수건은 두 장까지입니다','온천 내에서는 조용히…','엘리베이터는 로비 안쪽입니다','기차는 마당에서 바로 타실 수 있습니다','체크인 도와드릴까요?'];
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='mgrBtn';b.textContent='🤵 지배인 심에게 체크인';$('peelBtn').after(b);}
 function kBrandFix(){const m=kMode==='mgr';const br=document.querySelector('.kBrand span');if(br)br.textContent=m?'NOGON · FRONT DESK':'NOGON · SELF CHECK-IN';
  const hb=document.querySelector('.kHead b'),hs=document.querySelector('.kHead small');if(hb)hb.textContent=m?'🤵 지배인 심':'♨ 노곤';if(hs)hs.textContent=m?'직접 도와드릴게요':'무인 셀프 체크인';}

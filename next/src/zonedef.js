@@ -1,0 +1,29 @@
+// ===== 🚂 U자 기차 마을: 구역 정의 (2026-12-22 다이앤 「c 좋다」) =====
+// 출발역 마당(A) · 숲속 노천탕(B) · 폭포 전망탕(C) · 장터 거리(D)를 떨어뜨려 놓고, 가운데 풍경 연못을 U자로 도는 레일 기차로 오감.
+// 물건은 예전 자리에서 만들어진 뒤 relayout.js가 아래 ZMOVE대로 통째로 옮김. 꾸밈은 zones.js, 기차는 train.js.
+const ZMOVE={D:[54,-6],sauna:[-47,-58],main:{at:[0,-7],to:[-60,-64],k:9.5/7}}; // 장터 묶음 옮김 / 사우나채 옮김 / 큰 노천탕(반지름 7→9.5)
+const ZNAME={A:'출발역 마당',B:'숲속 노천탕',C:'폭포 전망탕',D:'장터 거리'};
+// 걸어 다닐 수 있는 곳: r=[x0,x1,z0,z1] 네모, e=[cx,cz,rx,rz] 타원. 한옥 안은 campusZone
+const ZSHAPE=[
+ {n:'A',r:[-33.4,33.4,-4.5,27.5]},{n:'A',r:[-33.4,-24.9,-33.4,-4]},
+ {n:'B',e:[-64,-66,28.5,27.5]},{n:'B',r:[-44,-35.1,-58.5,-49.5]},
+ {n:'C',r:[-14,46,-80,-46.5]},{n:'C',r:[-1.5,13.5,-47.5,-45.7]},
+ {n:'D',r:[53.5,88.5,-38,28]},{n:'D',r:[50.3,54.5,-21.5,-10.5]}];
+const ZPOND={x:3,z:-25,rx:24,rz:17};
+const RAIL_PTS=[[-22.2,6],[-22.2,-5],[-23.6,-17],[-26.6,-30],[-31,-43],[-33.6,-54],[-32.3,-64],[-25.5,-69],[-19,-62.5],[-15.8,-52.5],[-7,-45.6],[6,-44.2],[20,-44.6],[34,-42.5],[43.5,-36],[48,-26],[48.8,-16],[48.8,-5]];
+function zoneIn(s,x,z,m=0){if(s.r)return x>s.r[0]-m&&x<s.r[1]+m&&z>s.r[2]-m&&z<s.r[3]+m;const [cx,cz,a,b]=s.e;return ((x-cx)/(a+m))**2+((z-cz)/(b+m))**2<1;}
+function zoneShape(x,z){return ZSHAPE.find(s=>zoneIn(s,x,z))||null;}
+function zoneSnap(s,x,z){if(s.r)return [Math.max(s.r[0]+.02,Math.min(s.r[1]-.02,x)),Math.max(s.r[2]+.02,Math.min(s.r[3]-.02,z))];
+ const [cx,cz,a,b]=s.e,k=Math.hypot((x-cx)/a,(z-cz)/b);return k<.999?[x,z]:[cx+(x-cx)/k*.998,cz+(z-cz)/k*.998];}
+function zoneClamp(x,z){if(zoneShape(x,z)){if(Math.abs(x)<=12.2||z<27.5)return [x,z];}
+ if(Math.abs(x)<12.2&&z>=27.5&&z<29)return [x,z]; // 본채 앞면(벽은 collide가 막음)
+ let s=zoneShape(pos.x,pos.z);if(s)return zoneSnap(s,x,z);
+ let best=null,bd=1e9;for(const q of ZSHAPE){const p=zoneSnap(q,x,z),d=Math.hypot(p[0]-x,p[1]-z);if(d<bd){bd=d;best=p;}}return best;}
+function railDist(x,z){let d=1e9;for(let i=1;i<RAIL_PTS.length;i++){const [ax,az]=RAIL_PTS[i-1],[bx,bz]=RAIL_PTS[i],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));d=Math.min(d,Math.hypot(x-ax-dx*t,z-az-dz*t));}return d;}
+// 뒷산 소나무를 심어도 되는 자리(구역·연못·레일·건물·절벽을 피함)
+const ZPINES=300;
+function zoneTreeOk(x,z){if(ZSHAPE.some(s=>zoneIn(s,x,z,3.4))||railDist(x,z)<4.2)return false;
+ if(((x-ZPOND.x)/(ZPOND.rx+4))**2+((z-ZPOND.z)/(ZPOND.rz+4))**2<1)return false;
+ if(Math.abs(x)<36&&z>24)return false;if(x<-32&&x>-49&&z>-40&&z<38)return false;   // 본채·서쪽 한옥
+ if(x>-86&&x<-38&&z>-107&&z<-90)return false;if(x>84&&x<102&&z>-14&&z<33)return false; // 옮긴 사우나채·쉼터채
+ if(x>-30&&x<42&&z<-79&&z>-104)return false;return Math.hypot(x,z)<128;}                // 폭포 절벽

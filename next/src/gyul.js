@@ -51,7 +51,7 @@ const basketFruit=new THREE.Group();basket.add(basketFruit);
 for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),mandM);f.position.set(rnd(-.16,.16),.08+(i>4?.1:0),rnd(-.16,.16));basketFruit.add(f);}
 {const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(320,90,(g)=>{g.fillStyle='rgba(40,110,50,.92)';g.beginPath();g.roundRect?g.roundRect(4,4,312,82,40):g.rect(4,4,312,82);g.fill();g.fillStyle='#fff';g.font='bold 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🌾 귤 농부 아저씨',160,47);}),transparent:true,depthWrite:false}));tag.scale.set(1.7,.48,1);tag.position.set(0,3.35,0);farmer.add(tag);}
 const FK=[[0,40,-31.3],[1.6,33,-31.3],[2.9,33,-31.3],[4.6,23.6,-26.0],[7.0,23.6,-26.0],[8.0,18.3,-26.0],[9.4,18.3,-26.0],[11.0,18.3,-26.0], // v4.1: 귤 슬라이드 탑을 피해 북쪽 길로
- [12.6,25,-31.3],[14.6,40,-31.3]];
+ [12.6,25,-31.3],[14.6,40,-31.3]].map(a=>[a[0],a[1]+ZMOVE.D[0],a[2]+ZMOVE.D[1]]);
 const F_END=14.6;
 // ---- shared 귤탕 state (same for everyone in the 탕방) ----
 const JZ={gen:0,cnt:new Array(10).fill(0),done:0,farmAt:0,id:Math.random().toString(36).slice(2,10)};
@@ -83,7 +83,7 @@ function updMandarins(dt){const clk=Date.now()/1000;mandarins.forEach((m,i)=>{
  m.g.visible=true;const a=m.a0+m.sp*clk;m.g.position.set(juiceP.x+Math.cos(a)*m.r,.09+Math.sin(TT*1.3+m.ph)*.02,juiceP.z+Math.sin(a)*m.r);m.g.rotation.y+=dt*.2;});}
 // ---- 🐴 농부 순찰: 10분마다 3분(30%) 말 타고 바깥을 돈다. 공통 시계로 계산해서 모두에게 같은 자리에 보임. 귤 배달(FARM) 중에는 배달이 우선 ----
 const ROAM={cycle:600,win:180,off:137,laps:5,vis:false,clop:0,ch:false,sayK:-1,x:0,z:0};
-const R_IN=[[40,-20.6],[27,-20.6],[27,-15],[11.2,-15],[9.6,-18.5]],R_LOOP=[[-9,-18.5],[-9,6],[9.6,6],[9.6,-18.5]]; // 탕·석등·정자 기둥을 피하는 길
+const R_IN=[[94,-21],[80,-21],[60,-21],[57,-17]],R_LOOP=[[57,-3],[57,25],[73,25],[73,-3],[57,-3.1]]; // 장터: 귤탕 앞 → 골목 한 바퀴(노점 사이)
 const R_PTS=(()=>{const p=R_IN.slice();for(let k=0;k<ROAM.laps;k++)p.push(...R_LOOP);p.push(...R_IN.slice(0,-1).reverse());return p;})();
 const R_PATH=(()=>{const segs=[];let L=0;for(let i=0;i<R_PTS.length-1;i++){const a=R_PTS[i],b=R_PTS[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,l,s:L});L+=l;}return {segs,L,inEnd:segs[R_IN.length-2].s+segs[R_IN.length-2].l};})();
 const R_SAY=['다들 잘 담그고 계시죠~?','순찰 중입니다~','귤 모자라면 불러요~','히이잉~','오늘 물 좋네!','미끄러우니 뛰지 마세요~'];
