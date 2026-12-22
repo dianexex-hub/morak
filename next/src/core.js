@@ -33,6 +33,7 @@ function signRole(t){
  if(/^[←→↑↓]|[←→↑↓]$|가는 길|층 |층·|정문 닫힘|역$|개찰|게이트/.test(t))return 'dir';
  if(/^[🧺🛏💺🕹🔕\s]*(탈의실|신발장|휴게실|온돌|찻방|수면실|조용히|오락기|안마의자)/.test(t)||/신발장|휴게실/.test(t))return 'room';
  return 'label';}
+function canvasTexF(w,h,draw,fams){const t=canvasTex(w,h,draw);if(document.fonts)Promise.all(fams.map(f=>document.fonts.load(`40px "${f}"`,'가나다노곤0'))).then(()=>{draw(t.image.getContext('2d'),w,h);t.needsUpdate=true;}).catch(()=>{});return t;}
 function signTex(txt,bg,fg,w=512,h=128,fs=70,role){role=role||signRole(txt);const fam=SIGNF[role]||'GowunDodum';
  const draw=g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);if(role==='room'||role==='info'||role==='shop'){g.strokeStyle=role==='info'?'#c0392b':'rgba(255,230,170,.55)';g.lineWidth=Math.max(3,h*.04);g.strokeRect(g.lineWidth*1.5,g.lineWidth*1.5,w-g.lineWidth*3,h-g.lineWidth*3);}
   g.fillStyle=fg;g.font=`${role==='dir'||role==='shop'?'bold ':''}${fs}px "${fam}","Noto Sans KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';

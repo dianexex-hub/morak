@@ -35,12 +35,12 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
 
 // ---- 꾸밈: 큰 사진 메뉴판 · 진동벨 꽂이 · 셀프 코너 · 퇴식구 · 평상 2 · 아주머니 ----
 {const W=1800,H=760;
- const mt=canvasTex(W,H,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
-  g.fillStyle='#ffd9a0';g.textAlign='center';g.font='bold 70px HsSaemaul,sans-serif';g.fillText('노곤 우걱우걱',w/2,92);g.font='28px sans-serif';g.fillStyle='#e9cf8a';g.fillText('주문은 카운터에서 · 진동벨이 울리면 가지러 오세요 · 반찬은 셀프',w/2,136);
+ const mt=canvasTexF(W,H,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
+  g.fillStyle='#ffd9a0';g.textAlign='center';g.font='70px "SgJua",HsSaemaul,sans-serif';g.fillText('노곤 우걱우걱',w/2,92);g.font='28px "SgYeonsung",sans-serif';g.fillStyle='#e9cf8a';g.fillText('주문은 카운터에서 · 진동벨이 울리면 가지러 오세요 · 반찬은 셀프',w/2,136);
   const items=DMENU.filter(i=>!i.sec&&!i.t);const cols=8,cw=(w-60)/cols,ch=148;
   items.forEach((it,i)=>{const c=i%cols,r=(i/cols)|0,x=30+c*cw,y=160+r*ch;g.fillStyle=it.season?'#4a2a1a':'#3a2a1c';g.fillRect(x+6,y+6,cw-12,ch-12);
-   g.font='58px sans-serif';g.fillText(it.e,x+cw/2,y+68);g.fillStyle='#fff';g.font='bold 24px sans-serif';g.fillText(it.n.replace(/^\S+\s/,''),x+cw/2,y+104);
-   g.fillStyle=it.season?'#ff9a7a':'#ffd9a0';g.font='bold 22px sans-serif';g.fillText((it.season?'한정 · ':'')+it.p,x+cw/2,y+130);});});
+   g.font='58px sans-serif';g.fillText(it.e,x+cw/2,y+68);g.fillStyle='#fff';g.font='24px "SgYeonsung",sans-serif';g.fillText(it.n.replace(/^\S+\s/,''),x+cw/2,y+104);
+   g.fillStyle=it.season?'#ff9a7a':'#ffd9a0';g.font='bold 22px sans-serif';g.fillText((it.season?'한정 · ':'')+it.p,x+cw/2,y+130);});},['SgJua','SgYeonsung']);
  plane(8.2,8.2*H/W,lam(0xffffff,{map:mt,emissive:0x302010}),0,2.45,BZ1-T-.02,Math.PI);
  // 진동벨 꽂이 (카운터 위 오른쪽)
  const bm=lam(0x2a2a30),bl=new THREE.MeshBasicMaterial({color:0xff5a3a});

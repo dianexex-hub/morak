@@ -82,7 +82,7 @@ for(let i=0;i<GS.n;i++){const a=GS.z0+i*.5,top=(i+1)*UH/GS.n;solid(GS.x0,GS.x1,0
   const p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.1,20),paperM);p.position.set(x,y-.55,z);scene.add(p);
   for(const dy of [0,-1.1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.05,20),capM);c.position.set(x,y+dy,z);scene.add(c);}});}
 // ---- 정면 (바깥) ----
-const norenTex=canvasTex(512,220,(g,w,h)=>{g.fillStyle='#1d2a58';g.fillRect(0,0,w,h);g.fillStyle='#0c1230';g.fillRect(w/2-3,30,6,h);g.fillStyle='#f3efe6';g.font='bold 120px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('溫',w*.27,h*.55);g.fillText('泉',w*.73,h*.55);});
+const norenTex=canvasTexF(512,220,(g,w,h)=>{g.fillStyle='#1d2a58';g.fillRect(0,0,w,h);g.fillStyle='#0c1230';g.fillRect(w/3-3,30,6,h);g.fillRect(w*2/3-3,30,6,h);g.fillStyle='#f3efe6';g.font='80px "SgSongmyung","HsGlidingSerif",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('노곤',w/2,h*.55);},['SgSongmyung']);
 plane(3.2,1.15,lam(0xffffff,{map:norenTex,side:THREE.DoubleSide}),0,2.35,BZ0-.06,Math.PI);
 // 노곤 간판: 인트로 시안 B(밤 노천탕) 글씨 그대로 — 큰 「노곤」(HS활공명조) + 띄어 쓴 NOGON + 「잠깐 담그고 가세요」 (2026-12-09 다이앤)
 function bLogo(g,w,h,sub){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0e1630');gr.addColorStop(1,'#1d2a4e');g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -95,7 +95,7 @@ function bLogoTex(w,h,sub){const t=canvasTex(w,h,g=>bLogo(g,w,h,sub));
 const facadeSign=bLogoTex(1024,200,false);
 plane(9,1.75,lam(0xffffff,{map:facadeSign,emissive:0x221a08}),0,5.6,BZ0-.04,Math.PI);
 solid(-4.4,4.4,3.25,3.42,25.6,BZ0,lam(0x2a2d31),1);for(const x of [-4.2,4.2])solid(x-.06,x+.06,0,3.25,25.7,25.82,lam(0x2a2d31));circles.push({x:-4.2,z:25.76,r:.15,lv:0},{x:4.2,z:25.76,r:.15,lv:0});
-for(const [x,t,bg] of [[-18,'신발장','#2a2d31'],[18,'휴게실','#2a2d31']]){const nt=canvasTex(320,200,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2);});plane(1.7,1.05,lam(0xffffff,{map:nt,side:THREE.DoubleSide}),x,2.4,BZ0-.06,Math.PI);}
+for(const [x,t,bg] of [[-18,'신발장','#b98a5a'],[18,'휴게실','#a87a4c']]){const nt=canvasTexF(320,200,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#6a4426';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fdf3dc';g.font='64px "GowunBatang",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2);},['GowunBatang']);plane(1.7,1.05,lam(0xffffff,{map:nt,side:THREE.DoubleSide}),x,2.4,BZ0-.06,Math.PI);}
 exitSign(0,3.0,BZ0+T+.02,0);
 plane(.75,.94,slipMat,-10,1.6,BZ0-.04,Math.PI);plane(.75,.94,slipMat,10,1.6,BZ0-.04,Math.PI);
 // 풍경 (wind chimes) under the entrance canopy
@@ -175,8 +175,8 @@ const MENUB=[{x:-21.4,z:51.83},{x:21.4,z:51.83}];MENUB.forEach(m=>plane(1.7,2.0,
 {const tb=lam(0x6a4426),st=lam(0xc8a46a);for(const x of [-7,0,7])for(const z of [57.5,64]){solid(x-.8,x+.8,.74,.8,z-.55,z+.55,tb);const lg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.74,8),tb);lg.position.set(x,.37,z);scene.add(lg);circles.push({x,z,r:.8,lv:0});
   for(const [dx,dz] of [[-1.2,0],[1.2,0]]){const s2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,.46,10),st);s2.position.set(x+dx,.23,z+dz);scene.add(s2);}}
  solid(-6,6,0,1.05,72.4,73.2,lam(0x7a4a2a),1,0);solid(-6.1,6.1,1.05,1.12,72.3,73.3,blackTopM);
- const mt=canvasTex(900,420,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=6;g.strokeRect(12,12,w-24,h-24);g.fillStyle='#ffd9a0';g.font='bold 58px serif';g.textAlign='center';g.fillText('노곤 우걱우걱',w/2,84);
-  g.font='bold 34px sans-serif';g.textAlign='left';[['🍜 라면','3,500'],['🍙 김밥','3,000'],['🥚 맥반석 계란','2,000'],['🍚 식혜','2,500'],['🍧 팥빙수 (여름만)','6,000']].forEach(([a,b],i)=>{g.fillStyle='#fff';g.fillText(a,70,160+i*52);g.textAlign='right';g.fillText(b,w-70,160+i*52);g.textAlign='left';});});
+ const mt=canvasTexF(900,420,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=6;g.strokeRect(12,12,w-24,h-24);g.fillStyle='#ffd9a0';g.font='58px "SgYeonsung",serif';g.textAlign='center';g.fillText('노곤 우걱우걱',w/2,84);
+  g.font='34px "SgYeonsung",sans-serif';g.textAlign='left';[['🍜 라면','3,500'],['🍙 김밥','3,000'],['🥚 맥반석 계란','2,000'],['🍚 식혜','2,500'],['🍧 팥빙수 (여름만)','6,000']].forEach(([a,b],i)=>{g.fillStyle='#fff';g.fillText(a,70,160+i*52);g.textAlign='right';g.fillText(b,w-70,160+i*52);g.textAlign='left';});},['SgYeonsung']);
  plane(4.2,2.0,lam(0xffffff,{map:mt}),0,2.3,BZ1-T-.01,Math.PI);
  for(const x of [-8,0,8])ceilPanel(x,61,H1-.01,1.4);
  for(const [x,z] of [[-11,53.2],[11,53.2],[-11,74.6],[11,74.6]])potPlant(x,z);}
