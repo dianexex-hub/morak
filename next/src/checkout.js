@@ -55,4 +55,4 @@ function therapist(){const stay=(Date.now()-FUN.sessionStart)/60000,soakM=Object
  document.body.appendChild(d);requestAnimationFrame(()=>d.style.opacity=1);
  if(ok()){const t=AC.currentTime;S.tone(2400,t+.3,.06,.06,'square');windBell();}
  $('coAgain').onclick=()=>location.reload();
- try{if(NET&&NET.leave)NET.leave();}catch(_){}}
+ leaveNet();}

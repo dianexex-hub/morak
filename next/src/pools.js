@@ -271,7 +271,7 @@ const trunkMat=lam(0x4a3628);
 function maple(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.18*s,2.2*s,7),trunkMat);tr.position.set(x,1.1*s,z);scene.add(tr);
  for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(.8,1.2)*s,0),lam(leafCols[(Math.random()*leafCols.length)|0],{flatShading:true}));c.position.set(x+rnd(-.7,.7)*s,(2.3+rnd(0,.9))*s,z+rnd(-.7,.7)*s);scene.add(c);}
  circles.push({x,z,r:.45,lv:0});}
-[[-27,-27,1.2],[23,-32.4,1.1],[-28,4,1],[29,15,1.2],[-26,22,1],[28,-12,.9],[-4,-26,1.1],[-28,-16,.9],[19,25,.9]].forEach(a=>maple(a[0],a[1],a[2]));
+[[-27,-27,1.2],[23,-32.4,1.1],[-28,4,1],[29,15,1.2],[28,-12,.9],[-4,-26,1.1],[-28,-16,.9],[19,25,.9]].forEach(a=>maple(a[0],a[1],a[2]));
 const dm=new THREE.Object3D();
 const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),170);
 for(let i=0;i<170;i++){let x,z;do{x=rnd(-90,90);z=rnd(-90,90);}while(Math.max(Math.abs(x),Math.abs(z))<38||(Math.abs(x-BIG.x)<24&&z<-38&&z>-95)||(Math.abs(x)<36&&z>26&&z<90)||(x<-32&&x>-49&&z>-47&&z<38)||(z<-32&&z>-47&&x>-38&&x<8)||(x>32&&x<47&&z>-5&&z<36));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);

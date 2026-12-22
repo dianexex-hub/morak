@@ -3,7 +3,9 @@ const NET={mode:'',room:null,st:null,say:null,chat:null,jz:null,jzIds:new Map(),
 const APP_ID='morak-next.v1',MAX_USERS=12;
 function netUI(){const k=NET.peers.size;
  $('net').textContent=NET.mode==='on'?(k?`👥 지금 ${k+1}명 · ${NET.n}번 탕방`:`👤 ${NET.n}번 탕방 · 다른 손님 기다리는 중`):NET.mode==='connecting'?'👥 연결 중…':NET.mode==='solo'?'👤 혼자 모드 (온라인 연결 안 됨)':'';
- guests.forEach((G,i)=>{G.a.g.visible=i>=k;});}
+ guests.forEach((G,i)=>{if(!G.show)G.a.g.visible=i>=k;});} // G.show: 소극장처럼 보이는 때를 따로 정하는 손님
+// 계산하고 나가기: 방에서 나가고 다른 손님 화면에서도 바로 사라짐
+function leaveNet(){const r=NET.room;NET.mode='out';NET.room=NET.st=NET.say=NET.chat=NET.jz=null;try{r&&r.leave();}catch(_){}[...NET.peers.keys()].forEach(removePeer);netUI();}
 function getJoin(){return new Promise(res=>{if(window.__joinRoom!==undefined)return res(window.__joinRoom);addEventListener('net-ready',()=>res(window.__joinRoom),{once:true});setTimeout(()=>res(window.__joinRoom||null),8000);});}
 function localJoin(name){
  const bc=new BroadcastChannel(APP_ID+'/'+name),id=Math.random().toString(36).slice(2),h={st:[],act:{},leave:[],join:[]};let myLast=null;

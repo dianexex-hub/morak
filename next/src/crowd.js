@@ -7,7 +7,7 @@ function crowdList(){
  const L=[];
  NET.peers.forEach(p=>{if(lvOf(p.t.y)===level)L.push([p.a.g.position.x,p.a.g.position.z,CROWD_R,null]);});
  if(level===0)walkers.forEach(w=>L.push([w.a.g.position.x,w.a.g.position.z,w.kid?CROWD_KID:CROWD_R,w]));
- guests.forEach(g=>{if(g.pose==='lie')return;const q=g.a.g.position;if(lvOf(q.y)===level)L.push([q.x,q.z,CROWD_R,null]);});
+ guests.forEach(g=>{if(g.pose==='lie'||!g.a.g.visible)return;const q=g.a.g.position;if(lvOf(q.y)===level)L.push([q.x,q.z,CROWD_R,null]);});
  return L;
 }
 function pushPeople(nx,nz){

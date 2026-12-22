@@ -22,9 +22,21 @@ const CAMPUS={wings:null};
 // ---- 한옥 날개채 모형 ----
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/wings.glb',gl=>{
  gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
-  o.material=new THREE.MeshLambertMaterial({color:m.color.clone().convertLinearToSRGB(),side:THREE.DoubleSide});o.userData.dyn=1;});
+  const fk={wood:'wood',wood_light:'wood',hanji:'hanji',plaster:'hanji'}[m.name],col=m.color.clone().convertLinearToSRGB();
+  o.material=fk?finMat(fk,col,{side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide});o.userData.dyn=1;});
+ gl.scene.updateMatrixWorld(true);bayOpen(gl.scene,WING[0],0,2);
  scene.add(gl.scene);CAMPUS.wings=gl.scene;
 },undefined,e=>console.warn('날개채 모형 불러오기 실패',e));
+
+// 한옥 앞벽의 한 칸(dst)을 다른 칸(src)과 똑같이 바꿈: dst 칸의 면을 지우고 src 칸의 면을 옮겨 복사(Blender 모형을 다시 굽지 않고 문을 냄). 서쪽 큰 채 전용(앞벽이 x=cx+D/2, 칸은 z 방향)
+function bayOpen(root,w,src,dst){const X=w.cx+w.D/2,zc=i=>w.cz+w.L/2-w.bx*(i+.5),dz=zc(dst)-zc(src),hb=w.bx/2-.1,a=new THREE.Vector3(),inv=new THREE.Matrix4();
+ root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,P=g.attributes.position,N=g.attributes.normal,p=[],n=[];inv.copy(o.matrixWorld).invert();let hit=0;
+  const V=[0,0,0].map(()=>new THREE.Vector3());
+  for(let t=0;t<P.count;t+=3){for(let k=0;k<3;k++)V[k].fromBufferAttribute(P,t+k).applyMatrix4(o.matrixWorld);
+   const cx=(V[0].x+V[1].x+V[2].x)/3,cy=(V[0].y+V[1].y+V[2].y)/3,cz=(V[0].z+V[1].z+V[2].z)/3,front=Math.abs(cx-X)<.45&&cy>.27&&cy<3.4,at=i=>Math.abs(cz-zc(i))<hb;
+   const push=q=>{for(let k=0;k<3;k++){a.copy(V[k]);a.z+=q;a.applyMatrix4(inv);p.push(a.x,a.y,a.z);n.push(N.getX(t+k),N.getY(t+k),N.getZ(t+k));}};
+   if(front&&at(dst)){hit=1;continue;}push(0);if(front&&at(src)){hit=1;push(dz);}}
+  if(!hit)return;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(p.length/3*2),2));o.geometry=G;});}
 
 // ===== 날개채 안 (2026-12-09, 임의 배치) =====
 // 서쪽 큰 채 = 탈의실(하나뿐): 마당 쪽 입구(북) → 수건 카운터(2장, 「한 장만 더」 조르기) → 사물함·화장대 → 수건 게이트(남) → 마당(탕)
@@ -33,7 +45,7 @@ if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/wings.glb',gl=>{
 // 모양 수치는 next/tools/nogon_wings.py WINGS와 같아야 함(열린 칸 = 문).
 CAMPUS.FY=.25;
 const WING=[ // L 길이, D 깊이, 중심, rz(Blender), 열린 칸
- {k:'change',L:34,D:10,cx:-40,cz:17,rz:Math.PI/2,op:[0,9]}, // 0 = 북쪽 끝(유리 복도에서 들어옴), 9 = 수건 게이트 → 마당
+ {k:'change',L:34,D:10,cx:-40,cz:17,rz:Math.PI/2,op:[0,2,9]}, // 0 = 북쪽 끝(유리 복도에서 들어옴), 2 = 지름길 게이트 → 마당 탕, 9 = 안쪽 게이트 → 실내탕 쪽
  {k:'bath',L:34,D:8.8,cx:-39.4,cz:-17,rz:Math.PI/2,op:[5]},
  {k:'sauna',L:40,D:8.8,cx:-15,cz:-39.4,rz:0,op:[3,8]},
  {k:'snack',L:34,D:8.8,cx:39.4,cz:15,rz:-Math.PI/2,op:[5]},
@@ -70,7 +82,10 @@ sdoors.forEach(d=>{d.lock=1;});solid(-1.6,1.6,0,2.9,BZ0,BZ0+T+.1,new THREE.MeshB
   g.position.set(xx,0,zc+k*.8);scene.add(g);sdoors.push({g,k,open:0,cx:xx,cz:zc,lv:0,ax:'z',c0:zc});});
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.36),signMat('🧺 탈의실 · 유리 복도','#2f9e6e','#fff',600,100,46));sg.position.set(xx+.2,3.4,zc);sg.rotation.y=Math.PI/2;scene.add(sg);}
 function campusZone(x,z){for(const w of WING){const b=w.zone;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return w;}const b=CAMPUS.link.zone;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.link;return null;}
-function campusClamp(nx,nz){const w=campusZone(nx,nz);
+// 방금 있던 곳(pos)이 유리 복도이거나 복도와 나란한 북쪽 끝(z>27.6)이면 마당이 아니라 그 구역 안으로 붙잡음.
+// (예전엔 한 걸음이 큰 느린 기기에서 유리벽을 넘는 순간 마당 z 27.5로 튕겨 수건 게이트를 건너뛸 수 있었음)
+function campusClamp(nx,nz){let w=campusZone(nx,nz);
+ if(!w){const p=campusZone(pos.x,pos.z);if(p&&(p===CAMPUS.link||pos.z>27.6))w=p;}
  if(w){const b=w.zone;return [Math.max(b[0]+.05,Math.min(b[1]-.05,nx)),Math.max(b[2]+.05,Math.min(b[3]-.05,nz))];}
  nx=Math.max(-33.4,Math.min(33.4,nx));nz=Math.max(-33.4,nz);if(Math.abs(nx)>12.2)nz=Math.min(nz,27.5);return [nx,nz];}
 function campusY(x,z){for(const w of WING){const b=w.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.FY;}const b=CAMPUS.link.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return .15;return 0;}
@@ -98,27 +113,29 @@ cFloor('change',maruMat);cFloor('snack',maruMat);cFloor('bath',cTile);
  // 빗 통
  cBox(.16,.18,.16,lam(0x5fb8e6),-38.6,cFY+.94,33.3);for(let k=0;k<4;k++){const c=cBox(.03,.22,.015,cDark,-38.65+k*.035,cFY+1.08,33.3);c.rotation.z=(k-1.5)*.12;}
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.3),signMat('화장대 · 드라이기 · 스킨 · 빗','#2a2d31','#ffe6b8',512,70,30));lab.position.set(-41.3,cFY+2.35,33.66);lab.rotation.y=Math.PI;scene.add(lab);
- // 수건 산더미 (개그: 「한 장만 더」 졸랐는데 안에 이렇게 많음)
- for(let i=0;i<46;i++){const r=Math.random()*1.3,a=Math.random()*7,h=(1.3-r)*1.1;const t=cBox(.5,.12,.36,cWhite,-37.6+Math.cos(a)*r*.8,cFY+.06+Math.random()*h,10+Math.sin(a)*r,Math.random()*3);t.rotation.z=(Math.random()-.5)*.3;}
- const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건 무제한','#c0392b','#fff',320,70,36));pl.position.set(-37.6,cFY+2.1,8.4);scene.add(pl);
+ // 수건 산더미는 towels.js
  // 수건 카운터(입구 안쪽)
  solid(-37.4,-35.8,cFY,cFY+1.05,28.6,29.5,cWood,1,0);for(let k=0;k<3;k++)cBox(.5,.1,.36,cWhite,-36.6,cFY+1.1+k*.1,29.05);
  const tc=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건 2장 드려요','#2f9e6e','#fff',320,70,34));tc.position.set(-36.6,cFY+1.6,29.52);scene.add(tc);
- CAMPUS.counter={x:-36.6,z:30.6};CAMPUS.pile={x:-37.6,z:10};}
+ CAMPUS.counter={x:-36.6,z:30.6};CAMPUS.pile={x:-41.6,z:24.4};}
 // ---- 수건 게이트 (지하철 개찰구처럼, 탈의실 남쪽 문 안쪽) ----
-const GATE={x:-37.4,z0:3.1,z1:6.2,flaps:[],side:0};
+// 2026-12-22 다이앤 「탕까지 너무 길다」: 들어오자마자 있는 지름길 게이트(마당 탕)를 새로 내고, 예전 안쪽 게이트(실내탕)는 그대로 둠.
+const GATES=[{x:-37.4,z0:24.72,z1:27.82,t:'🧺 수건 게이트 · 마당 탕'},{x:-37.4,z0:3.1,z1:6.2,t:'🧺 수건 게이트 · 실내탕'}],GFLAPS=[];
+for(const GATE of GATES)
 {const body=lam(0xc9ced4),top=lam(0x2a2d31),fl=new THREE.MeshLambertMaterial({color:0xff6a6a,transparent:true,opacity:.7});
  const zs=[GATE.z0,GATE.z0+1.03,GATE.z0+2.07,GATE.z1];
  zs.forEach(z=>{solid(GATE.x-.7,GATE.x+.7,cFY,cFY+1.0,z-.12,z+.12,body,1,0);cBox(1.42,.04,.26,top,GATE.x,cFY+1.02,z);
   cBox(.16,.08,.02,new THREE.MeshBasicMaterial({color:0x5dff8a}),GATE.x+.5,cFY+1.0,z+.131);});
- for(let i=0;i<3;i++){const zc=(zs[i]+zs[i+1])/2;for(const s of [-1,1]){const g=new THREE.Group();g.position.set(GATE.x,cFY+.65,zc+s*.42);const f=new THREE.Mesh(new THREE.BoxGeometry(.04,.5,.38),fl);f.position.z=-s*.19;g.add(f);g.userData.dyn=1;scene.add(g);GATE.flaps.push({g,s,zc});}}
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(3,.4),signMat('🧺 수건 게이트 · 탕 입구','#1f2a44','#e9f0ff',640,84,40));sg.position.set(GATE.x,cFY+2.3,GATE.z0-.05);scene.add(sg);
+ for(let i=0;i<3;i++){const zc=(zs[i]+zs[i+1])/2;for(const s of [-1,1]){const g=new THREE.Group();g.position.set(GATE.x,cFY+.65,zc+s*.42);const f=new THREE.Mesh(new THREE.BoxGeometry(.04,.5,.38),fl);f.position.z=-s*.19;g.add(f);g.userData.dyn=1;scene.add(g);GFLAPS.push({g,s,zc,x:GATE.x});}}
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(3,.4),signMat(GATE.t,'#1f2a44','#e9f0ff',640,84,40));sg.position.set(GATE.x,cFY+2.3,GATE.z0-.05);scene.add(sg);
  const sg2=sg.clone();sg2.position.set(GATE.x,cFY+2.3,GATE.z1+.05);sg2.rotation.y=Math.PI;scene.add(sg2);}
 // 게이트 옆 칸막이(2026-12-09 점검): 예전엔 게이트 남·북으로 돌아서 문으로 나갈 수 있었음 → 문 앞 칸(x -36.7~-35)을 막아 게이트로만 지나게
 {const gl=new THREE.MeshLambertMaterial({color:0xcfe6ee,transparent:true,opacity:.45,depthWrite:false}),fr=lam(0x2a2d31),H=1.5;
  const pane=(x0,x1,z0,z1)=>{solid(x0,x1,cFY,cFY+H,z0,z1,gl,1,0).userData.dyn=1;solid(x0,x1,cFY+H-.04,cFY+H+.02,z0-.02,z1+.02,fr,1);};
- pane(GATE.x+.58,GATE.x+.7,.15,GATE.z0-.12);           // 게이트 남쪽 끝 ~ 남쪽 벽
- pane(GATE.x+.58,-35.1,GATE.z1,GATE.z1+.12);            // 게이트 북쪽 끝 ~ 마당 쪽 벽
+ const [A,B]=GATES;
+ pane(B.x+.58,B.x+.7,.15,B.z0-.12);           // 안쪽 게이트 남쪽 끝 ~ 남쪽 벽
+ pane(B.x+.58,-35.1,B.z1,B.z1+.12);            // 안쪽 게이트 북쪽 끝 ~ 마당 쪽 벽
+ pane(A.x+.58,-35.1,A.z0-.12,A.z0);pane(A.x+.58,-35.1,A.z1,A.z1+.12); // 지름길 게이트 양옆
 }
 // ---- 실내탕 (서쪽 작은 채: x -44~-35, z -34~0. 문 z≈-17) ----
 // 2026-12-09 본채 대욕장(남탕·여탕) 탕을 여기로 옮김: 온탕·열탕·냉탕 + 쑥 반신욕탕. 남탕·여탕 구분 없이 하나
@@ -132,14 +149,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const rim=lam(0xe9e4da),t=.25,hw=p.w/2,hd=p.d/2;
  cBox(p.w+2*t,.3,t,rim,p.x,cFY+.0,p.z-hd-t/2);cBox(p.w+2*t,.3,t,rim,p.x,cFY+.0,p.z+hd+t/2);cBox(t,.3,p.d,rim,p.x-hw-t/2,cFY,p.z);cBox(t,.3,p.d,rim,p.x+hw+t/2,cFY,p.z);
  const s=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.32),signMat(`${p.name} ${p.temp}`,'#1f2a44','#ffe6b8',380,76,34));s.position.set(p.x+hw+.3,cFY+1.6,p.z);s.rotation.y=Math.PI/2;scene.add(s);});
-{// 샤워 7자리: 뒷벽(x≈-43.7) 거울·샤워기·수도꼭지·목욕 의자·대야
- for(let k=0;k<7;k++){const z=-31.5+k*2.05;
-  const mi=new THREE.Mesh(new THREE.PlaneGeometry(.8,.9),cMirror);mi.position.set(-43.72,cFY+1.35,z);mi.rotation.y=Math.PI/2;scene.add(mi);
-  cBox(.06,.6,.06,lam(0xc9ced4),-43.7,cFY+1.95,z+.45);cBox(.16,.05,.16,lam(0xc9ced4),-43.6,cFY+2.25,z+.45);
-  cBox(.1,.06,.25,lam(0xc9ced4),-43.7,cFY+.75,z);
-  cBox(.38,.3,.32,lam(0xf29bbd),-43.1,cFY+.15,z);seat(-43.1,z,-Math.PI/2);       // 목욕 의자
-  const bo=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.12,14),lam(0xf5c542));bo.position.set(-42.6,cFY+.06,z+.5);scene.add(bo);}
- const ws=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.36),signMat('🚿 샤워 먼저 하고 들어가기','#2f9e6e','#fff',560,80,36));ws.position.set(-43.7,cFY+2.6,-25.4);ws.rotation.y=Math.PI/2;scene.add(ws);}
+// 샤워 7자리는 shower.js
 // ---- 남쪽 채: 건식 사우나(서) + 소금방(동). x -35~5, z -44~-35 ----
 {solid(-15.15,-14.85,cFY,CAMPUS.W.sauna.ZT,-43.8,-35.4,cWood,1,0);
  // 사우나: 2단 나무 의자(뒷벽 쪽) + 난로
@@ -174,12 +184,12 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const NO=['안 돼요~ 한 분당 두 장이에요','진짜 안 돼요…','규정이라서요 ㅠㅠ','…','하… 알았어요. 딱 한 장만이에요. 비밀이에요?'];
  m.onclick=()=>{const k=CAMPUS.beg++;begSnd();showNotice(NO[Math.min(k,NO.length-1)],2600);if(k>=NO.length-1){CAMPUS.towels=3;m.classList.remove('show');setTimeout(()=>popText('🧺 수건 3장!'),900);}};}
 CAMPUS.towels=0;CAMPUS.beg=0;CAMPUS.wet=0;CAMPUS.wipe=0;CAMPUS.pileSeen=false;
-function campusSeat(){if(level!==0)return null;let best=null,bd=1.2;for(const s of SEATS){if(guests.some(g=>Math.hypot(g.a.g.position.x-s.x,g.a.g.position.z-s.z)<.35))continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
+function campusSeat(){if(level!==0)return null;let best=null,bd=1.9;for(const s of SEATS){if(guests.some(g=>g.a.g.visible&&Math.hypot(g.a.g.position.x-s.x,g.a.g.position.z-s.z)<.35))continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
 let cPrevZone=null,cPrevPool=null,cGateX=null;
 function campusFrame(dt){
  const z=level===0?campusZone(pos.x,pos.z):null;
  if(SIT.on){pos.x=SIT.on.x;pos.z=SIT.on.z;pos.y=SIT.on.y;me.soak=true;}
- $('sitBtn').classList.toggle('show',!!SIT.on||(!!z&&!!campusSeat()&&!cur));
+ $('sitBtn').classList.toggle('show',!!SIT.on||(!!campusSeat()&&!cur&&!lying));
  // 수건 2장은 로비 프런트(지배인 심)에서 받음 (2026-12-09 다이앤 규칙). 「한 장만 더」도 프런트에서 조름. 깜빡하고 탈의실까지 오면 카운터에서 줌
  const atFront=level===0&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.2;
  if(atFront&&CAMPUS.towels===0){CAMPUS.towels=2;showSub('(지배인 심) 수건 두 장 드릴게요. 탈의실은 서쪽 유리 복도로 가세요',3200);showNotice('🧺 수건 두 장 받았어요',2400);}
@@ -187,10 +197,12 @@ function campusFrame(dt){
  $('moreBtn').classList.toggle('show',CAMPUS.towels===2&&level===0&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.6);
  if(z&&z.k==='change'&&!CAMPUS.pileSeen&&CAMPUS.beg>=4&&Math.hypot(pos.x-CAMPUS.pile.x,pos.z-CAMPUS.pile.z)<4){CAMPUS.pileSeen=true;showNotice('……수건이 산더미처럼 쌓여 있다.',3200);}
  // 수건 게이트: 탈의실 쪽(서) ↔ 탕 쪽(동)으로 지나가면 옷이 바뀜
- if(level===0&&pos.z>GATE.z0&&pos.z<GATE.z1&&Math.abs(pos.x-GATE.x)<1.2){const side=pos.x>GATE.x?1:-1;
+ const GATE=GATES.find(G=>level===0&&pos.z>G.z0-2&&pos.z<G.z1+2&&Math.abs(pos.x-G.x)<3);
+ if(!GATE)cGateX=null;
+ else if(pos.z>GATE.z0&&pos.z<GATE.z1&&Math.abs(pos.x-GATE.x)<1.2){const side=pos.x>GATE.x?1:-1;
   if(cGateX!==null&&side!==cGateX){gateSnd();if(side>0&&me.outfit!=='towel'){setOutfit(me,'towel');popText('🧺 수건 차림으로 갈아입었어요');}else if(side<0&&me.outfit==='towel'){setOutfit(me,'clothes');popText('👕 내 옷으로 갈아입었어요');}if(typeof updDress==='function')updDress();}
-  cGateX=side;}else if(level!==0||Math.abs(pos.x-GATE.x)>3||pos.z<GATE.z0-2||pos.z>GATE.z1+2)cGateX=null;
- for(const f of GATE.flaps){const near=level===0&&Math.abs(pos.x-GATE.x)<1.4&&Math.abs(pos.z-f.zc)<.5;f.g.rotation.y+=((near?f.s*1.5:0)-f.g.rotation.y)*Math.min(1,dt*8);}
+  cGateX=side;}
+ for(const f of GFLAPS){const near=level===0&&Math.abs(pos.x-f.x)<1.4&&Math.abs(pos.z-f.zc)<.5;f.g.rotation.y+=((near?f.s*1.5:0)-f.g.rotation.y)*Math.min(1,dt*8);}
  // 탕에서 나오면 젖음 → 수건으로 닦기
  if(cPrevPool&&!cur){CAMPUS.wet=1;}cPrevPool=cur;
  if(CAMPUS.wipe>0){CAMPUS.wipe-=dt;me.arms[1].rotation.x=-2+Math.sin(CAMPUS.wipe*18)*.5;}

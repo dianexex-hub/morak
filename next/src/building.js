@@ -13,7 +13,7 @@ const marbleTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#efece6';g.fillRect(0,0
 // 2026-12-09 로비 리디자인(모던 한옥 스파): 대리석 → 따뜻한 사암 판석, 금색 → 짙은 청동, 레드카펫 → 짙은 삼베 러너, 샹들리에 → 한지 등
 const lobbyStoneTex=canvasTex(1024,1024,(g,w,h)=>{const n=20,s=w/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=Math.random()*14|0;g.fillStyle=`rgb(${226+v},${198+v},${158+v})`;g.fillRect(x*s,y*s,s,s);
  for(let k=0;k<30;k++){g.fillStyle=`rgba(${Math.random()<.5?150:250},${Math.random()<.5?130:240},110,.12)`;g.fillRect(x*s+Math.random()*s,y*s+Math.random()*s,2,2);}g.strokeStyle='rgba(120,100,80,.35)';g.lineWidth=2;g.strokeRect(x*s,y*s,s,s);}});
-const lobbyFloorM=lam(0xffffff,{map:lobbyStoneTex}),partM=lam(0xdfe1e3),slabM=lam(0xf2efe8),blackTopM=lam(0x1c1c1e),goldM=lam(0x3a2f26),carpetM=lam(0x8a1c24),runnerM=lam(0x4a4038),plasterM=lam(0xeee6d8),oakM=lam(0xb48252);
+const lobbyFloorM=lam(0xffffff,{map:lobbyStoneTex}),partM=finMat('plaster',0xefe6d6),slabM=lam(0xf2efe8),blackTopM=lam(0x1c1c1e),goldM=lam(0x3a2f26),carpetM=lam(0x8a1c24),runnerM=lam(0x4a4038),plasterM=finMat('plaster',0xf3ebdc),oakM=lam(0xb48252);
 const tileT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#9fb3bb';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){const v=205+Math.random()*25|0;g.fillStyle=`rgb(${v-18},${v},${v+8})`;g.fillRect(x+2,y+2,28,28);}},[10,10]);
 const bathFloorM=lam(0xffffff,{map:tileT}),bathWallM=lam(0xc9d6da);
 // 벽 도우미: 문 구멍(gaps)을 뺀 조각으로 세움. lv=충돌 층.
@@ -22,9 +22,10 @@ function wallX(x,z0,z1,y0,y1,mat,lv,gaps,dh){let a=z0;(gaps||[]).concat([[z1,z1]
 const flat=(w,d,m,x,z,y)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);scene.add(o);return o;};
 const ceilPanel=(x,z,y,s)=>{plane(s||1.2,s||1.2,glowM,x,y,z).rotation.x=Math.PI/2;};
 // ---- 바깥벽(화강암) · 지붕 ----
-const glassWallM=lam(0x8fa9b6,{emissive:0x0c1418}); // 본채 = 모던 통유리(2026-12-09). 멀리언·층 띠는 campus.js
+const glassWallM=finMat('glass',0x8fa9b6,{emissive:0x0c1418}); // 본채 = 모던 통유리(2026-12-09). 멀리언·층 띠는 campus.js
 wallZ(BZ0+T/2,BX0,BX1,0,H2,glassWallM,L01,[[-1.6,1.6]],2.9); // 2026-12-09 예전 남탕·여탕 앞문(±18)은 막음: 탕은 한옥 탈의실·수건 게이트로만
-wallZ(BZ1-T/2,BX0,BX1,0,H2,glassWallM,L01);wallX(BX0+T/2,BZ0,BZ1,0,H2,glassWallM,0,[[28.7,32.9]],3.2);solid(BX0,BX0+T,0,H2,BZ0,BZ1,glassWallM,0,1).visible=false; // 서쪽 벽: 유리 복도(→ 한옥 탈의실) 입구wallX(BX1-T/2,BZ0,BZ1,0,H2,glassWallM,L01);
+wallZ(BZ1-T/2,BX0,BX1,0,H2,glassWallM,L01);wallX(BX0+T/2,BZ0,BZ1,0,H2,glassWallM,0,[[28.7,32.9]],3.2);solid(BX0,BX0+T,0,H2,BZ0,BZ1,glassWallM,0,1).visible=false; // 서쪽 벽: 유리 복도(→ 한옥 탈의실) 입구
+wallX(BX1-T/2,BZ0,BZ1,0,H2,glassWallM,L01);
 solid(BX0-.4,BX1+.4,H2,H2+.35,BZ0-.4,BZ1+.4,lam(0x3a3d42),1);
 // ---- 바닥판: 1층 바닥(지하 천장), 2층 바닥(1층 천장) ----
 const maruTex=canvasTex(512,512,(g,w,h)=>{const rows=8,rh=h/rows;for(let r=0;r<rows;r++){let x=-(r*97)%160;while(x<w){const len=rnd(140,220),v=150+Math.random()*30|0;g.fillStyle=`rgb(${v},${v*.72|0},${v*.45|0})`;g.fillRect(x,r*rh,len,rh);

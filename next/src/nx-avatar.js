@@ -2,8 +2,8 @@
 // assets/avatar.glb(Blender) 의 몸 하나를 기존 legs/arms 묶음에 그대로 입힌다(묶음이 곧 뼈).
 // 그래서 걷기·앉기·헤엄·탁구 같은 기존 동작 코드가 새 몸도 그대로 움직인다. 색은 8칸 팔레트(구역별) → 몸 그리기 1번.
 // 구역: 0 피부(머리·목·손·발) 1 윗몸 2 위팔 3 아래팔 4 골반 5 허벅지 6 정강이. ?v4 면 예전 몸.
-// 대상: 나·다른 손님(온라인)·키오스크 미리보기. 합쳐지는 가상 손님(guests)·걷는 NPC(walkers)는 예전 몸 그대로.
-NX.avs=[];NX.avGeo=null;NX.avBones=null;const NX_BIND=.8,NX_REST=.13; // 팔 내린 각도(rad). 예전 .3은 팔이 몸 밖으로 뜬 느낌
+// 대상: 나·다른 손님(온라인)·키오스크 미리보기·가상 손님(guests)·걷는 NPC(walkers). 옷이 NX_OK에 없으면(농부 등) 예전 몸.
+NX.avs=[];NX.npc=new Set();NX.avGeo=null;NX.avBones=null;const NX_BIND=.8,NX_REST=.13; // 팔 내린 각도(rad). 예전 .3은 팔이 몸 밖으로 뜬 느낌
 // 소매·하의 길이·무늬 표는 avatar.js 의 W_SLEEVE·W_BZ·W_TPAT·W_BPAT(찜질방 꾸미기). 무늬는 팔레트 알파에 담아 셰이더가 그림.
 const NX_OK={clothes:1,towel:1,jjim:1,kid:1};
 function nxZones(av){const sk=av.skin.color.getHex(),L=av.look||defLook(),o=av.outfit;
@@ -27,7 +27,7 @@ function nxPatShader(mat){mat.onBeforeCompile=s=>{
  else if(nxId==5.){nxM=vec3(.95+.05*sin(q.x*140.)*sin(q.y*140.));}
  diffuseColor.rgb*=nxT.rgb*nxM;`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=nxM;');};}
-function nxUpgrade(av){if(av.nx||!NX.avGeo||guests.some(G=>G.a===av)||walkers.some(w=>w.a===av))return;
+function nxUpgrade(av){if(av.nx||!NX.avGeo)return;const npc=NX.npc.has(av);if(npc&&!NX_OK[av.outfit])return;
  const old=av.body.children.filter(m=>m.isMesh&&m.material===av.skin);av.legs.concat(av.arms).forEach(p=>{if(p.children[0]&&p.children[0].isMesh)old.push(p.children[0]);});
  // 머리 뼈: 얼굴·머리카락·모자·액세서리를 목(높이 1.0) 기준으로 돌 수 있게 옮김
  const hb=new THREE.Group();hb.position.y=1.0;const hin=new THREE.Group();hin.position.y=-1.0;hb.add(hin);av.body.add(hb);[av.headG,av.faceG,av.hairG,av.accG].forEach(g=>hin.add(g));
@@ -36,19 +36,24 @@ function nxUpgrade(av){if(av.nx||!NX.avGeo||guests.some(G=>G.a===av)||walkers.so
  const bones=NX.avBones.map(n=>map[n]);
  const pal=new THREE.DataTexture(new Uint8Array(32),8,1,THREE.RGBAFormat);pal.magFilter=pal.minFilter=THREE.NearestFilter;
  const mat=new THREE.MeshLambertMaterial({map:pal,emissiveMap:pal,emissive:0x404040,skinning:true});nxPatShader(mat);
- const mesh=new THREE.SkinnedMesh(NX.avGeo,mat);mesh.frustumCulled=false;mesh.userData.dyn=1;av.g.add(mesh);
+ const mesh=new THREE.SkinnedMesh(NX.avGeo,mat);mesh.userData.dyn=1; // 화면 밖이면 안 그림(NX.avGeo의 넉넉한 경계 구)
+ av.g.add(mesh);
  // 묶는 자세: 팔을 NX_BIND만큼 벌린 모양으로 만든 몸(avatar.py 의 A 와 같아야 함)
  const keep=bones.map(b=>[b.position.clone(),b.rotation.clone()]);
  bones.forEach(b=>b.rotation.set(0,0,0));av.body.position.set(0,0,0);av.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*NX_BIND);
  av.g.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));
  bones.forEach((b,i)=>{b.position.copy(keep[i][0]);b.rotation.copy(keep[i][1]);});
- av.nx={mesh,pal,old,hb,shins,soak:0,joy:0};nxPaint(av);}
+ av.nx={mesh,pal,old,hb,shins,soak:0,joy:0};nxPaint(av);
+ if(npc){mergeUnder(hin);if(av.legs[0].rotation.x<-1)shins.forEach(s=>s.rotation.x=1.25);}} // NPC 얼굴·머리는 재질별로 합침, 앉은 손님은 무릎을 굽힘
 {const _ba=buildAvatar,_al=applyLook,_so=setOutfit;
  buildAvatar=function(...a){const av=_ba(...a);NX.avs.push(av);nxUpgrade(av);return av;};
  applyLook=function(av,L){_al(av,L);nxPaint(av);};
  setOutfit=function(av,o){_so(av,o);nxPaint(av);};}
 if(!NX.old)new THREE.GLTFLoader().load('assets/avatar.glb',gl=>{let sm=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh)sm=o;});if(!sm)return;
- NX.avGeo=sm.geometry;NX.avBones=sm.skeleton.bones.map(b=>b.name);NX.loaded.push('avatar.glb');NX.avs.forEach(nxUpgrade);},undefined,e=>console.warn('NEXT 아바타 불러오기 실패',e));
+ NX.avGeo=sm.geometry;NX.avGeo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.7,0),1.9);NX.avBones=sm.skeleton.bones.map(b=>b.name);NX.loaded.push('avatar.glb');
+ // NPC 표시. 이 파일보다 먼저 만들어진 손님은 avs에 없으므로 여기서 넣음
+ guests.concat(walkers).forEach(o=>{NX.npc.add(o.a);if(!NX.avs.includes(o.a))NX.avs.push(o.a);});
+ NX.avs.forEach(nxUpgrade);},undefined,e=>console.warn('NEXT 아바타 불러오기 실패',e));
 // 동작: 걷기(무릎·골반), 서 있기(살랑), 탕에 앉기(a.soak), 「좋다~!」 만세(a.joy 초)
 function nxAnim(a,moving,dt){const X=a.nx;if(!X||!X.mesh.visible)return;const k=Math.min(1,dt*6),up=a.body.rotation.x>-.5;
  X.soak+=((a.soak&&!moving?1:0)-X.soak)*k;const j=a.joy>0?(a.joy-=dt,Math.min(1,(1.4-a.joy)*7)*Math.min(1,a.joy*4)):0;

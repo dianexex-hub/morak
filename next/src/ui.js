@@ -41,7 +41,8 @@ function buildMenu(kind){shopKind=kind;const out=kind==='out',ss=kstSeason();
  ITEMS.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}
   if(it.season&&it.season!==ss)return;if(out&&!it.o)return;
   buf+=`<button data-k="${it.k}">${it.n}${it.season?`<em style="font-size:9px;color:#c0392b;font-style:normal"> ${it.season==='w'?'겨울':'여름'} 한정</em>`:''}<small>${it.p}원</small></button>`;cnt++;});flush();
- $('menu').innerHTML=h; document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>buyItem(ITEMS.find(i=>i.k===b.dataset.k)));}
+ $('menu').innerHTML=h;$('menuX').onclick=()=>$('menu').classList.remove('show');
+ document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>buyItem(ITEMS.find(i=>i.k===b.dataset.k)));}
 $('shopBtn').onclick=()=>{const m=$('menu');if(m.classList.contains('show')){m.classList.remove('show');return;}
  const s=shops.find(s=>s.lv===level&&Math.hypot(pos.x-s.x,pos.z-s.z)<s.r);buildMenu(s&&s.k||'main');m.dataset.own='shop';m.classList.add('show');};
 const DR={coffee:{liq:'#b5784a',label:['커피','우유'],shape:'bottle',msg:'캬~ 목욕 끝엔 커피우유'},banana:{liq:'#f3d36b',label:['바나나','우유'],shape:'jar',msg:'달다 달아~'},sikhye:{liq:'#efe3c4',label:['식혜'],shape:'cup',msg:'살얼음 사각사각~'},greentea:{liq:'#86ad55',label:['녹차'],shape:'yunomi',msg:'후~ 속이 따뜻해요'}};

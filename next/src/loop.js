@@ -18,7 +18,7 @@ function frame(now){
   if(l>.08){
    if(lying)lying=null;
    if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}
-   moving=true;const sp=cur?poolSp():2.8;
+   moving=true;const sp=cur?poolSp():3.2; // 2026-12-22 다이앤: 조금 빠르게(2.8→3.2)
    const mx=-Math.sin(camYaw)*fw+Math.cos(camYaw)*st,mz=-Math.cos(camYaw)*fw-Math.sin(camYaw)*st;
    let nx=pos.x+mx*sp*dt,nz=pos.z+mz*sp*dt;
    const was=stairAt(pos.x,pos.z),nowS=stairAt(nx,nz);
@@ -54,7 +54,8 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;campusFrame(dt);ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);coFrame(dt);seshFrame(dt);theatreFrame(dt);lightsFrame(dt);animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
+ me.soak=!!cur;campusFrame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
+ ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);coFrame(dt);seshFrame(dt);theatreFrame(dt);lightsFrame(dt);animWalk(me,moving&&!cur,dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
  dirV.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
@@ -111,7 +112,7 @@ function frame(now){
  // ---- audio ----
  if(AC){const at=AC.currentTime;
   const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리
-  const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300:16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
+  const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300+7000*pathNear():16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
   const dw=me.g.position.distanceTo(wfPos);wfGain.gain.setTargetAtTime(.85*Math.pow(Math.max(0,1-dw/32),2),at,.2);
   const db=Math.hypot(pos.x-BIG.x,pos.z-(-75));bigGain.gain.setTargetAtTime(.75*Math.max(0,Math.min(1,1-(db-25)/90)),at,.3);
   humGain.gain.setTargetAtTime(level===-1?.05:0,at,.5);
@@ -146,9 +147,9 @@ function frame(now){
   else if(level===1){const r=f2Hud();pl=r[0];sb=r[1];}
   else if(in1F){const r=f1Hud();pl=r[0];sb=r[1];}
   else if(level===-1){if(curRoom){pl=curRoom.name.includes('·')?curRoom.name:curRoom.name;sb=curRoom.sub;}else{pl='지하 · 찜질방';sb=lying?'목침 베고 누워 있어요':mat?'매트에 누울 수 있어요':shopNear?'식혜에 맥반석 계란이죠':'방 6개 · 매트 · 매점 · TV';}}
-  else if(level===0&&campusZone(pos.x,pos.z)){const z=campusZone(pos.x,pos.z),g=Math.abs(pos.x-GATE.x)<2.5&&pos.z>GATE.z0-1.5&&pos.z<GATE.z1+1.5;
+  else if(level===0&&campusZone(pos.x,pos.z)){const z=campusZone(pos.x,pos.z),g=GATES.some(G=>Math.abs(pos.x-G.x)<2.5&&pos.z>G.z0-1.5&&pos.z<G.z1+1.5);
    if(z.k==='link'){pl='유리 복도';sb='끝에 한옥 탈의실이 있어요';}
-   else if(z.k==='change'){pl='한옥 · 탈의실';sb=g?(me.outfit==='towel'?'게이트 너머가 탕이에요 · 되돌아가면 내 옷':'게이트를 지나면 수건 차림이 돼요'):CAMPUS.towels===0?'입구 카운터에서 수건을 받아요':`수건 ${CAMPUS.towels}장 · 남쪽 수건 게이트를 지나 탕으로`;}
+   else if(z.k==='change'){pl='한옥 · 탈의실';sb=g?(me.outfit==='towel'?'게이트 너머가 탕이에요 · 되돌아가면 내 옷':'게이트를 지나면 수건 차림이 돼요'):CAMPUS.towels===0?'입구 카운터에서 수건을 받아요':`수건 ${CAMPUS.towels}장 · 바로 앞 게이트는 마당 탕, 안쪽 게이트는 실내탕`;}
    else if(z.k==='bath'){pl='한옥 · 실내탕';sb='열탕 갔다 냉탕, 샤워는 벽 쪽 거울 앞';}
    else if(z.k==='sauna'){if(pos.x<-15){pl='한옥 · 건식 사우나';sb='뜨끈한 나무 냄새 · 오래 있으면 어질어질';}else{pl='한옥 · 소금방';sb='소금 바닥에 누워 지지는 곳';}}
    else{pl='한옥 · 매점 · 쉼터';sb=shopNear?'매점이에요 · 목욕 끝엔 우유죠':'목욕 끝엔 바나나우유죠';}}

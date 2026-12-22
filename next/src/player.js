@@ -29,6 +29,7 @@ const pos=new THREE.Vector3(-5.2,0,36.4);let level=0,faceYaw=-Math.PI/2,camYaw=M
 const keys={};
 addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;if(typeof peelOpen!=='undefined'&&peelOpen){peelKey(e);return;}keys[e.code]=true;});
 addEventListener('keyup',e=>{keys[e.code]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;}); // 창을 벗어나면 누르던 키를 놓은 것으로
 const joy={id:null,ox:0,oy:0,x:0,y:0},look={id:null,lx:0,ly:0};
 const joyEl=$('joy'),knob=$('knob');
 canvas.addEventListener('pointerdown',e=>{

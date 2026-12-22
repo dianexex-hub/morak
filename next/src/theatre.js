@@ -13,8 +13,8 @@ const TH={st:'',t:0,panels:[],players:[],warned:-1,note:0,beat:0,face:0};
  const sl=new THREE.PointLight(0xffd8a0,0,8,1.5);sl.position.set(X+1.5,UH+3,(Z0+Z1)/2);scene.add(sl);TH.light=sl;
  // 연주자 6 + 지휘자
  const cols=[0xffd6a5,0xcdb4db,0xb7e4c7,0xa2d2ff,0xffc8dd,0xf7c59f];
- for(let i=0;i<6;i++){const n0=guests.length;guest(X+.7+(i%2)*.6,UH+.25,Z0+.6+(i>>1)*1.5,cols[i],'jjim','yang',Math.PI/2);const G=guests[n0];G.a.g.visible=false;TH.players.push(G.a);}
- {const n0=guests.length;guest(X+2.0,UH+.25,(Z0+Z1)/2,0xe8c09a,'jjim',null,-Math.PI/2);TH.cond=guests[n0].a;TH.cond.g.visible=false;}
+ for(let i=0;i<6;i++){const n0=guests.length;guest(X+.7+(i%2)*.6,UH+.25,Z0+.6+(i>>1)*1.5,cols[i],'jjim','yang',Math.PI/2);const G=guests[n0];G.show=1;G.a.g.visible=false;TH.players.push(G.a);}
+ {const n0=guests.length;guest(X+2.0,UH+.25,(Z0+Z1)/2,0xe8c09a,'jjim',null,-Math.PI/2);guests[n0].show=1;TH.cond=guests[n0].a;TH.cond.g.visible=false;}
  TH.tag=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(320,80,g=>{g.fillStyle='rgba(40,110,50,.92)';g.fillRect(4,4,312,72);g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('🎼 지휘 · 귤 농부 이상민',160,52);}),transparent:true,depthWrite:false}));
  TH.tag.scale.set(1.4,.35,1);TH.tag.position.set(X+2,UH+2.4,(Z0+Z1)/2);TH.tag.visible=false;scene.add(TH.tag);}
 function thSched(){if(location.hash.includes('theatre'))return {open:true,pre:false};const k=new Date(Date.now()+324e5),m=k.getUTCMinutes();return {open:m<8,pre:m>=55};}

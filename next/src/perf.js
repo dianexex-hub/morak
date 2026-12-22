@@ -23,8 +23,10 @@ function mergeUnder(root,skip){root.updateMatrixWorld(true);const groups=new Map
 function mergeStatic(){scene.updateMatrixWorld(true);const groups=new Map(),CELL=40;
  for(const o of scene.children){if(!mergeable(o))continue;const p=o.position,k=matSig(o.material)+'#'+(p.y<-1.5?'B':'G')+Math.floor(p.x/CELL)+','+Math.floor(p.z/CELL);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);}
  let b=0,a=0;groups.forEach(l=>{b+=l.length;a+=mergeInto(l,scene);});
- for(const G of guests){const r=mergeUnder(G.a.g);b+=r[0];a+=r[1];}
- for(const w of walkers){const r=mergeUnder(w.a.body,new Set([...w.a.legs,...w.a.arms]));b+=r[0];a+=r[1];}
+ // 새 몸을 입을 손님은 합치지 않음(nx-avatar.js가 몸을 바꿔 입힘). 예전 몸(?v4)이거나 농부처럼 예전 옷이면 합침
+ const old=a=>NX.old||!NX_OK[a.outfit];
+ for(const G of guests){if(!old(G.a))continue;const r=mergeUnder(G.a.g);b+=r[0];a+=r[1];}
+ for(const w of walkers){if(!old(w.a))continue;const r=mergeUnder(w.a.body,new Set([...w.a.legs,...w.a.arms]));b+=r[0];a+=r[1];}
  return {before:b,after:a};}
 // steam batch: mkSprite() 대신 쓰는 가벼운 대리 객체를 한 번에 그린다
 function sbBuild(){const L=SB.list,n=L.length;if(!n)return;const g=new THREE.InstancedBufferGeometry(),base=new THREE.PlaneGeometry(1,1);g.index=base.index;g.setAttribute('position',base.attributes.position);g.setAttribute('uv',base.attributes.uv);
