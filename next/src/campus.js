@@ -14,7 +14,7 @@ const CAMPUS={wings:null};
   solid(BX0-.12,BX1+.12,y-.12,y+.12,BZ0-.12,BZ0+.02,band);solid(BX0-.12,BX1+.12,y-.12,y+.12,BZ1-.02,BZ1+.12,band);
   solid(BX0-.12,BX0+.02,y-.12,y+.12,BZ0,BZ1,band);solid(BX1-.02,BX1+.12,y-.12,y+.12,BZ0,BZ1,band);}}
 // ---- 유리 복도: 본채 ↔ 서쪽 큰 채 · 동쪽 채 (마당 밖이라 보기만) ----
-{const gl=new THREE.MeshLambertMaterial({color:0xbfe0ea,transparent:true,opacity:.35,depthWrite:false}),fr=lam(0x2a2d31),sl=lam(0xe9e6df);
+{const gl=finMat('glass',0xcfe4e8,{transparent:true,depthWrite:false}),fr=lam(0x2a2d31),sl=lam(0xe9e6df);
  const link=(x0,x1,z0,z1)=>{solid(x0,x1,0,.15,z0,z1,sl);solid(x0,x1,3.4,3.7,z0,z1,sl);
   for(const z of [z0,z1]){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,3.25,.04),gl);m.position.set((x0+x1)/2,1.78,z);m.userData.dyn=1;scene.add(m);
    for(let x=x0;x<=x1+.01;x+=(x1-x0)/6)solid(x-.05,x+.05,.15,3.4,z-.05,z+.05,fr);}};
@@ -129,7 +129,7 @@ cFloor('change',maruMat);cFloor('snack',maruMat);cFloor('bath',cTile);
  // 수건 산더미는 towels.js
  // 수건 카운터(입구 안쪽)
  solid(-37.4,-35.8,cFY,cFY+1.05,28.6,29.5,cWood,1,0);for(let k=0;k<3;k++)cBox(.5,.1,.36,cWhite,-36.6,cFY+1.1+k*.1,29.05);
- const tc=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건 2장 드려요','#2f9e6e','#fff',320,70,34));tc.position.set(-36.6,cFY+1.6,29.52);scene.add(tc);
+ const tc=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.3),signMat('수건은 프런트에서','#2f9e6e','#fff',320,70,34));tc.position.set(-36.6,cFY+1.6,29.52);scene.add(tc);
  CAMPUS.counter={x:-36.6,z:30.6};CAMPUS.pile={x:-41.6,z:24.4};}
 // ---- 수건 게이트 (지하철 개찰구처럼, 탈의실 남쪽 문 안쪽) ----
 // 2026-12-22 다이앤 「탕까지 너무 길다」: 들어오자마자 있는 지름길 게이트(마당 탕)를 새로 내고, 예전 안쪽 게이트(실내탕)는 그대로 둠.
@@ -194,8 +194,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const w=document.createElement('button');w.className='btn hi ctx';w.id='wipeBtn';w.textContent='🧺 수건으로 닦기';b.after(w);
  w.onclick=()=>{if(!CAMPUS.wet)return;CAMPUS.wet=0;CAMPUS.wipe=1.2;wipeSnd();popText(CAMPUS.towels>0?'뽀송뽀송~ 수건으로 물기를 닦았어요':'수건이 없어서 손으로 털었어요…');};
  const m=document.createElement('button');m.className='btn hi ctx';m.id='moreBtn';m.textContent='🙏 수건 한 장만 더';w.after(m);
- const NO=['안 돼요~ 한 분당 두 장이에요','진짜 안 돼요…','규정이라서요 ㅠㅠ','…','하… 알았어요. 딱 한 장만이에요. 비밀이에요?'];
- m.onclick=()=>{const k=CAMPUS.beg++;begSnd();showNotice(NO[Math.min(k,NO.length-1)],2600);if(k>=NO.length-1){CAMPUS.towels=3;m.classList.remove('show');setTimeout(()=>popText('🧺 수건 3장!'),900);}};}
+ m.onclick=()=>frontBeg();}
 CAMPUS.towels=0;CAMPUS.beg=0;CAMPUS.wet=0;CAMPUS.wipe=0;CAMPUS.pileSeen=false;
 function campusSeat(){if(level!==0)return null;let best=null,bd=1.9;for(const s of SEATS){if(guests.some(g=>g.a.g.visible&&Math.hypot(g.a.g.position.x-s.x,g.a.g.position.z-s.z)<.35))continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
 let cPrevZone=null,cPrevPool=null,cGateX=null;
@@ -203,11 +202,7 @@ function campusFrame(dt){
  const z=level===0?campusZone(pos.x,pos.z):null;
  if(SIT.on){pos.x=SIT.on.x;pos.z=SIT.on.z;pos.y=SIT.on.y;me.soak=true;}
  $('sitBtn').classList.toggle('show',!!SIT.on||(!!campusSeat()&&!cur&&!lying));
- // 수건 2장은 로비 프런트(지배인 심)에서 받음 (2026-12-09 다이앤 규칙). 「한 장만 더」도 프런트에서 조름. 깜빡하고 탈의실까지 오면 카운터에서 줌
- const atFront=level===0&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.2;
- if(atFront&&CAMPUS.towels===0){CAMPUS.towels=2;showSub('(지배인 심) 수건 두 장 드릴게요. 탈의실은 서쪽 유리 복도로 가세요',3200);showNotice('🧺 수건 두 장 받았어요',2400);}
- if(z&&z.k==='change'&&CAMPUS.towels===0&&Math.hypot(pos.x-CAMPUS.counter.x,pos.z-CAMPUS.counter.z)<2.2){CAMPUS.towels=2;showNotice('🧺 로비에서 깜빡하셨네요~ 수건 두 장',2600);}
- $('moreBtn').classList.toggle('show',CAMPUS.towels===2&&level===0&&Math.hypot(pos.x+8.6,pos.z-36.5)<2.6);
+ // 수건은 로비 프런트에서 지배인 심에게 직접 받음. 받아야 유리 복도 문이 열림: front.js
  if(z&&z.k==='change'&&!CAMPUS.pileSeen&&CAMPUS.beg>=4&&Math.hypot(pos.x-CAMPUS.pile.x,pos.z-CAMPUS.pile.z)<4){CAMPUS.pileSeen=true;showNotice('……수건이 산더미처럼 쌓여 있다.',3200);}
  // 수건 게이트: 탈의실 쪽(서) ↔ 탕 쪽(동)으로 지나가면 옷이 바뀜
  const GATE=GATES.find(G=>level===0&&pos.z>G.z0-2&&pos.z<G.z1+2&&Math.abs(pos.x-G.x)<3);

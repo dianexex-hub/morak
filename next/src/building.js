@@ -22,11 +22,13 @@ function wallX(x,z0,z1,y0,y1,mat,lv,gaps,dh){let a=z0;(gaps||[]).concat([[z1,z1]
 const flat=(w,d,m,x,z,y)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);scene.add(o);return o;};
 const ceilPanel=(x,z,y,s)=>{plane(s||1.2,s||1.2,glowM,x,y,z).rotation.x=Math.PI/2;};
 // ---- 바깥벽(화강암) · 지붕 ----
-const glassWallM=finMat('glass',0x8fa9b6,{emissive:0x0c1418}); // 본채 = 모던 통유리(2026-12-09). 멀리언·층 띠는 campus.js
+const glassWallM=finMat('glass',0xcfe4e8,{transparent:true,depthWrite:false}); // 본채 = 모던 통유리(2026-12-09). 멀리언·층 띠는 campus.js
 wallZ(BZ0+T/2,BX0,BX1,0,H2,glassWallM,L01,[[-1.6,1.6]],2.9); // 2026-12-09 예전 남탕·여탕 앞문(±18)은 막음: 탕은 한옥 탈의실·수건 게이트로만
 wallZ(BZ1-T/2,BX0,BX1,0,H2,glassWallM,L01);wallX(BX0+T/2,BZ0,BZ1,0,H2,glassWallM,0,[[28.7,32.9]],3.2);solid(BX0,BX0+T,0,H2,BZ0,BZ1,glassWallM,0,1).visible=false; // 서쪽 벽: 유리 복도(→ 한옥 탈의실) 입구
 wallX(BX1-T/2,BZ0,BZ1,0,H2,glassWallM,L01);
 solid(BX0-.4,BX1+.4,H2,H2+.35,BZ0-.4,BZ1+.4,lam(0x3a3d42),1);
+// 2층 천장: 유리가 맑아져 밖에서 보이므로 나무 빛으로(예전엔 지붕 밑면이 그대로 검게 보였음)
+plane(BX1-BX0,BZ1-BZ0,finMat('wood',0xc79a68),0,H2-.012,(BZ0+BZ1)/2).rotation.x=Math.PI/2;
 // ---- 바닥판: 1층 바닥(지하 천장), 2층 바닥(1층 천장) ----
 const maruTex=canvasTex(512,512,(g,w,h)=>{const rows=8,rh=h/rows;for(let r=0;r<rows;r++){let x=-(r*97)%160;while(x<w){const len=rnd(140,220),v=150+Math.random()*30|0;g.fillStyle=`rgb(${v},${v*.72|0},${v*.45|0})`;g.fillRect(x,r*rh,len,rh);
  for(let k=0;k<6;k++){g.strokeStyle=`rgba(90,50,20,${rnd(.08,.18)})`;g.lineWidth=1.5;g.beginPath();const yy=r*rh+rnd(4,rh-4);g.moveTo(x,yy);g.bezierCurveTo(x+len*.3,yy+rnd(-4,4),x+len*.6,yy+rnd(-4,4),x+len,yy+rnd(-3,3));g.stroke();}
@@ -212,7 +214,7 @@ function lockerNearFn(){if(level!==0||!inBldg(pos.x,pos.z))return false;return L
 function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12&&z<52){const pl='1층 · 로비';
   if(Math.hypot(x-KIO.x,z-KIO.z)<2)return [pl,'셀프 체크인 키오스크 · 모습을 다시 꾸밀 수 있어요'];
-  if(x<-6&&z>32.5&&z<40.5)return [pl,'프런트 · 지배인 심에게 수건 두 장 받아 가세요'];
+  if(x<-6&&z>32.5&&z<40.5)return [pl,'프런트 · '+(CAMPUS.towels?'수건 받으셨죠? 탈의실은 서쪽 유리 복도예요':'지배인 심에게 수건 두 장을 받아야 들어가요')];
   if(Math.hypot(x,z-50.4)<2.2)return [pl,'엘리베이터 · 지하 1층 · 1층 · 2층'];
   if(x>6.5&&z>31&&z<42)return [pl,'계단으로 내려가면 찜질방이에요'];
   if(Math.abs(x)<3&&z<30)return [pl,'정문 · 탕은 서쪽 한옥 탈의실을 거쳐 가요'];

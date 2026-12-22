@@ -72,7 +72,7 @@ function netFrame(dt,now){
   p.px+=(t.x-p.px)*k;p.py+=(t.y-p.py)*k;p.pz+=(t.z-p.pz)*k;p.sink+=((t.w?-.55:0)-p.sink)*Math.min(1,dt*4);
   g.position.set(p.px,p.py+p.sink,p.pz);
   if(t.l){g.rotation.y=0;a.body.rotation.x+=(-Math.PI/2-a.body.rotation.x)*k;a.body.position.set(0,.36,.3);}
-  else{g.rotation.y=angLerp(g.rotation.y,t.f,k);a.body.rotation.x+=(0-a.body.rotation.x)*k;a.body.position.set(0,0,0);a.soak=!!t.w;const rail=p.py>.4&&p.py<.5&&lvOf(t.y)===0&&railDist(p.px,p.pz)<1.2;animWalk(a,mv&&!t.w&&!rail,dt);if(rail)seatPose(a,true);}
+  else{g.rotation.y=angLerp(g.rotation.y,t.f,k);a.body.rotation.x+=(0-a.body.rotation.x)*k;a.body.position.set(0,0,0);a.soak=!!t.w;const rail=p.py>.4&&p.py<.6&&lvOf(t.y)===0&&railDist(p.px,p.pz)<1.2;animWalk(a,mv&&!t.w&&!rail,dt);if(rail)seatPose(a,true);}
   if(t.p===1&&!p.spr){p.spr=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex('🍊 귤 까는 중…'),transparent:true,depthWrite:false,fog:false}));p.spr.scale.set(1.3,.65,1);scene.add(p.spr);}
   if(p.spr){p.spr.visible=t.p===1&&lvOf(t.y)===level;p.spr.position.set(g.position.x,g.position.y+2.05,g.position.z);}
  });

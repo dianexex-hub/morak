@@ -57,19 +57,21 @@ function dingSnd(v=.08){if(!ok())return;const t=AC.currentTime;[1047,1319,1568].
  const p=document.createElement('div');p.id='railPan';document.body.appendChild(p);const D=['첫 탕 · 탈의실','큰 노천탕 · 히노키탕 · 쑥탕 · 사우나','폭포 전망탕 · 폭포탕 · 슬라이드','귤탕 · 바나나우유탕 · 노점 · 매점'];
  b.onclick=()=>{const k=railNear();if(k<0)return;p.innerHTML='<h4>어디로 갈까요?</h4>';STN.forEach((S,i)=>{const q=document.createElement('button');q.dataset.i=i;q.innerHTML=`<span>${ZNAME[S.z]}</span><small>${i===k?'지금 여기':D[i]}</small>`;q.disabled=i===k;q.onclick=()=>{p.classList.remove('show');railGo(k,i);};p.appendChild(q);});
   const x=document.createElement('button');x.id='railX';x.textContent='닫기';x.onclick=()=>p.classList.remove('show');p.appendChild(x);p.classList.add('show');};}
-function railNear(){return level===0&&!TRAIN.ride&&!cur&&!SLIDE.ride?STN.findIndex(S=>Math.abs(pos.x-S.c[0])<S.w[0]/2+1.8&&Math.abs(pos.z-S.c[1])<S.w[1]/2+1.2):-1;}
+function railNear(){return level===0&&!TRAIN.ride&&!MC.on&&!cur&&!SLIDE.ride?STN.findIndex(S=>Math.abs(pos.x-S.c[0])<S.w[0]/2+1.8&&Math.abs(pos.z-S.c[1])<S.w[1]/2+1.2):-1;}
 function railGo(a,b){if(TRAIN.ride||a===b)return;lying=null;if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}
- TRAIN.s=STN[a].s;TRAIN.v=0;TRAIN.at=a;TRAIN.dir=b>a?1:-1;TRAIN.ride={a,b,ph:'on',t:0,from:[pos.x,pos.z]};whistleSnd(.12);$('railBtn').classList.remove('show');}
+ MC.free=false;TRAIN.s=STN[a].s;TRAIN.v=0;TRAIN.at=a;TRAIN.dir=b>a?1:-1;TRAIN.ride={a,b,ph:'on',t:0,from:[pos.x,pos.z]};whistleSnd(.12);$('railBtn').classList.remove('show');$('mcBtn').classList.remove('show');}
 const railHeading=()=>{const r=trainAt(TRAIN.s);return r[2]+(TRAIN.dir<0?Math.PI:0);};
 TRAIN.dir=1;
 function trainFrame(dt){const T=TRAIN,R=T.ride;
  if(!T.merged){T.merged=1;[...T.cars,...T.spare].forEach(g=>{const v=g.visible;g.visible=true;mergeUnder(g,new Set([g.roof]));mergeUnder(g.roof);g.visible=v;});} // 그리기 수 줄이기(perf.js가 준비된 뒤)
  // 달리기: 목표 역까지 가속·감속
  const move=(goal,vm)=>{const d=goal-T.s,ad=Math.abs(d);if(ad<.03){T.s=goal;T.v=0;return true;}T.dir=d>0?1:-1;T.v=Math.min(T.v+T.AC*dt,vm,Math.sqrt(2*T.AC*ad)+.15);const st=Math.min(ad,T.v*dt);T.s+=T.dir*st;T.ph+=st;return false;};
- let arrived=false;T.cars.forEach(g=>{g.roof.visible=!R;});
+ let arrived=false;T.cars.forEach(g=>{g.roof.visible=!R&&!MC.on;});
  if(R){R.t+=dt;
   if(R.ph==='go')arrived=move(STN[R.b].s,T.VM);}
+ else if(MC.on)mcDrive(dt);
  else if(started&&level===0){let k=0,bd=1e9;STN.forEach((S,i)=>{const d=Math.hypot(pos.x-S.at[0],pos.z-S.at[1]);if(d<bd){bd=d;k=i;}});if(Math.abs(STN[k].s-T.s)>70&&bd>25)T.s=STN[k].s+(STN[k].s>T.s?-30:30);T.want=k;if(move(STN[k].s,14))T.at=k;}
+ mcFollow(dt);
  // 칸 놓기(앞칸이 진행 방향). 출발역·장터역 끝에서도 칸이 레일 위에 있도록 가운데를 기준으로
  const seat=[];T.cars.forEach((g,i)=>{const s=T.s+T.dir*(i?-1.75:1.75),[x,z,y]=trainAt(s);g.position.set(x,Math.sin(T.ph*2.1+i)*.008*Math.min(1,T.v/4),z);g.rotation.y=y+(T.dir<0?Math.PI:0);seat.push([x,z,g.rotation.y]);});
  if(R){const [x,z,ry]=seat[0],sx=x+Math.sin(ry)*.6-Math.cos(ry)*.3,sz=z+Math.cos(ry)*.6+Math.sin(ry)*.3;
@@ -78,11 +80,12 @@ function trainFrame(dt){const T=TRAIN,R=T.ride;
    if(arrived){R.ph='off';R.t=0;R.from=[pos.x,pos.z];dingSnd();}}
   else{const f=Math.min(1,R.t/.7),S=STN[R.b];pos.set(R.from[0]+(S.p[0]-R.from[0])*f,.45*(1-f)+Math.sin(f*Math.PI)*.25,R.from[1]+(S.p[1]-R.from[1])*f);faceYaw=S.face+Math.PI;
    if(f>=1){pos.y=0;T.at=R.b;T.ride=null;showNotice(`${S.n}\n${ZNAME[S.z]}에 도착했어요`,2400);}}}
+ mcPlace(dt);
  // 소리·연기
  const near=level===0?Math.max(0,1-Math.hypot(pos.x-seat[0][0],pos.z-seat[0][1])/26):0;
  if(T.v>.6&&started){const k=Math.floor(T.ph/1.15);if(k!==T.chk){T.chk=k;chugSnd(k,near*.12);}}
  T.puff.forEach((o,i)=>{o.life+=dt*(.35+T.v*.06);if(o.life>1){o.life=0;const h=seat[0];o.x=h[0]+Math.sin(h[2])*2.05;o.z=h[1]+Math.cos(h[2])*2.05;}const L=o.life;o.s.position.set(o.x+o.drift*L,2.1+L*2.2,o.z);o.s.scale.setScalar(.35+L*1.7);o.s.material.opacity=Math.sin(L*Math.PI)*(T.v>.3?.4:.16);o.s.material.color.setScalar(.55+.45*shared.lite.value);});
  // 기차에 탄 다른 손님: 그 자리에 칸 하나
  let n=0;NET.peers.forEach(p=>{if(n<3&&p.py>.4&&p.py<.5&&railDist(p.px,p.pz)<1.2&&Math.hypot(p.px-seat[0][0],p.pz-seat[0][1])>2.4){const g=T.spare[n++],f=p.a.g.rotation.y;g.visible=true;g.position.set(p.px-Math.sin(f)*.6+Math.cos(f)*.3,0,p.pz-Math.cos(f)*.6-Math.sin(f)*.3);g.rotation.y=f;}});for(;n<3;n++)T.spare[n].visible=false;
- T.ui=(T.ui||0)-dt;if(T.ui<0){T.ui=.2;const k=started?railNear():-1;$('railBtn').classList.toggle('show',k>=0);if(k<0)$('railPan').classList.remove('show');zonesFrame();}}
-function trainHud(){const R=TRAIN.ride;if(!R)return null;const S=STN[R.b];let nx=S;STN.forEach(q=>{if((q.s-TRAIN.s)*TRAIN.dir>.5&&(q.s-STN[R.b].s)*TRAIN.dir<=0&&Math.abs(q.s-TRAIN.s)<Math.abs(nx.s-TRAIN.s))nx=q;});return ['🚂 레일 기차',nx===S?`이번 역은 ${S.n} · ${ZNAME[S.z]}`:`${nx.n} 지나는 중 · ${S.n}까지`];}
+ T.ui=(T.ui||0)-dt;if(T.ui<0){T.ui=.2;const k=started?railNear():-1;$('railBtn').classList.toggle('show',k>=0);$('mcBtn').classList.toggle('show',k>=0);if(k<0)$('railPan').classList.remove('show');zonesFrame();}}
+function trainHud(){if(MC.on)return mcHud();const R=TRAIN.ride;if(!R)return null;const S=STN[R.b];let nx=S;STN.forEach(q=>{if((q.s-TRAIN.s)*TRAIN.dir>.5&&(q.s-STN[R.b].s)*TRAIN.dir<=0&&Math.abs(q.s-TRAIN.s)<Math.abs(nx.s-TRAIN.s))nx=q;});return ['🚂 레일 기차',nx===S?`이번 역은 ${S.n} · ${ZNAME[S.z]}`:`${nx.n} 지나는 중 · ${S.n}까지`];}

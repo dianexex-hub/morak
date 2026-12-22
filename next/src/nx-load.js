@@ -12,6 +12,32 @@ function nxLoad(file,onFail,xf){
  },undefined,e=>{console.warn('NEXT 모형 불러오기 실패',file,e);onFail&&onFail();});
 }
 
+// ---- 돌바닥 입체감 (2026-12-22, 다이앤: 바닥 돌을 더 3d로) ----
+// floor_n.png(RG 법선, B 높이. next/tools/floor_h.py)로 픽셀마다 시선을 따라 줄눈 속으로 파고들어(시차) 돌이 실제로 솟아 보이게 하고, 해·달과 가까운 불빛 8개에 따라 돌 옆면 명암과 그림자를 냄.
+// 도형은 그대로 평면이라 발·레일·돗자리와 겹치지 않음. 카메라에서 9~20m 사이에 서서히 꺼지고, 해상도를 낮춰도 느린 기기에선 끔(q=0).
+const NXR={h:{value:null},q:{value:0},sun:{value:new THREE.Vector4(0,1,0,0)},L:{value:[...Array(8)].map(()=>new THREE.Vector4(0,-500,0,0))},slow:0};
+function nxReliefFrame(){if(!NXR.h.value)return;const S=NXR.sun.value,d=sun.position.clone().sub(sun.target.position).normalize();S.set(d.x,Math.max(.22,d.y),d.z,sun.intensity/(sun.intensity+hemi.intensity));
+ LMG.real.forEach((l,i)=>NXR.L.value[i].set(l.position.x,l.position.y,l.position.z,l.intensity));
+ if(started&&PERF.pr<=PERF.minPr+.01&&PERF.fps<26)NXR.slow+=1/60;NXR.q.value=NXR.slow>6?0:1;}
+// sv: 그림 v축이 z의 어느 쪽인지(바닥 -1, 구역 돌바닥 +1). map_fragment 자리에 넣음 → nrN(법선)·nrK(세기)를 뒤에서 씀
+function nxReliefGlsl(s,sv){Object.assign(s.uniforms,{nrH:NXR.h,nrQ:NXR.q,nrSun:NXR.sun,nrL:NXR.L});const n=coarse?6:12;
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D nrH;uniform float nrQ;uniform vec4 nrSun,nrL[8];')
+ .replace('#include <map_fragment>',`vec3 nrV=cameraPosition-nxW;float nrD=length(nrV);nrV/=nrD;float nrK=nrQ*(1.-smoothstep(9.,20.,nrD));vec2 nrU=vUv;vec3 nrN=vec3(0.,1.,0.);float nrHt=1.;
+if(nrK>.01){vec2 st=nrV.xz*vec2(1.,${sv}.)/max(nrV.y,.28)*(.075/8.)*nrK;float d=0.,k=1./${n}.;
+ for(int i=0;i<${n};i++){float h=1.-texture2D(nrH,vUv-st*d).b;d+=k*step(d,h);}
+ float a=d-k;for(int i=0;i<3;i++){float m=(a+d)*.5,h=1.-texture2D(nrH,vUv-st*m).b;if(m<h)a=m;else d=m;}
+ nrU=vUv-st*max(d,0.);}
+vec4 nrT=texture2D(map,nrU);diffuseColor.rgb*=nrT.rgb;
+if(nrK>.01){vec4 t=texture2D(nrH,nrU);nrHt=t.b;vec2 g=(t.rg*2.-1.)*vec2(1.,${sv}.);nrN=normalize(vec3(g.x*1.25,t.r*0.+sqrt(max(.05,1.-dot(g,g))),g.y*1.25));
+ float sh=1.;vec2 sd=nrSun.xz*vec2(1.,${sv}.)/nrSun.y*(.075/8.);
+ for(int i=1;i<4;i++){float q=float(i)*.16;sh=min(sh,1.-smoothstep(.0,.16,texture2D(nrH,nrU+sd*q).b-(t.b+q)));}
+ float su=clamp(dot(nrN,normalize(nrSun.xyz))/normalize(nrSun.xyz).y,0.,1.9)*mix(.35,1.,sh);
+ float lit=mix(.55+.45*nrN.y,su,nrSun.w*.8)*mix(.38,1.06,smoothstep(.02,.62,t.b));
+ diffuseColor.rgb*=mix(1.,lit,nrK);}`)
+ .replace('#include <fog_fragment>',`if(nrK>.01){vec3 g=vec3(0.);for(int i=0;i<8;i++){vec3 L=nrL[i].xyz-nxW;float dd=dot(L,L);if(dd<90.){L/=sqrt(dd);g+=vec3(1.,.70,.42)*nrL[i].w*(dot(nrN,L)-L.y)/(1.+dd*.10);}}
+ gl_FragColor.rgb=max(gl_FragColor.rgb+diffuseColor.rgb*g*nrK*1.5,gl_FragColor.rgb*.35);}
+#include <fog_fragment>`);}
+
 // 바닥: Blender로 구운 자연석 판석(assets/floor.jpg, 한 장 8m, floor.py) + 탕 주변 1~2m 젖은 가장자리
 // 젖은 곳: 어둡게 + 하늘빛 반사(비스듬히 볼수록) + 석등 빛 반짝임. 조명은 예전처럼 정점(Lambert)이라 가벼움.
 function nxFloor(){
@@ -19,7 +45,9 @@ function nxFloor(){
  new THREE.TextureLoader().load('assets/floor.jpg',t=>{
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GROUND_W/8,GROUND_D/8);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const m=new THREE.MeshLambertMaterial({map:t,color:0xffffff}),LN=[];
+  new THREE.TextureLoader().load('assets/floor_n.png',h=>{h.wrapS=h.wrapT=THREE.RepeatWrapping;h.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());NXR.h.value=h;});
   m.onBeforeCompile=s=>{
+   nxReliefGlsl(s,-1);
    const P=pools.map(p=>new THREE.Vector4(p.x,p.z,p.type==='circle'?p.r:p.w/2,p.type==='circle'?-1:p.d/2));
    LN.length=0;lanterns.forEach(l=>LN.push(new THREE.Vector4(l.position.x,l.position.y,l.position.z,0)));
    s.uniforms.nxPools={value:P};s.uniforms.nxLan={value:LN};s.uniforms.nxSky=skyc;
@@ -30,11 +58,11 @@ varying vec3 nxW;uniform vec4 nxPools[${P.length}];uniform vec4 nxLan[${LN.lengt
 float nxWet(){float d=1e3;for(int i=0;i<${P.length};i++){vec4 p=nxPools[i];vec2 q=nxW.xz-p.xy;
  d=min(d,p.w<0.?length(q)-p.z:max(abs(q.x)-p.z,abs(q.y)-p.w));}
  d+=.28*sin(nxW.x*1.7+nxW.z*.9)+.2*sin(nxW.z*2.3-nxW.x*1.1);return 1.-smoothstep(1.,2.4,d);}`)
-    .replace('#include <map_fragment>','#include <map_fragment>\nfloat nxw=nxWet();diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.41,.40),nxw);')
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat nxw=nxWet();diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.41,.40),nxw);')
     .replace('#include <envmap_fragment>',`#include <envmap_fragment>
 if(nxw>.01){vec3 V=normalize(cameraPosition-nxW);float fr=pow(1.-max(V.y,0.),3.);
  outgoingLight=mix(outgoingLight,nxSky,fr*nxw*.7);
- vec3 n=normalize(vec3(.06*sin(nxW.x*9.+nxW.z*4.),1.,.06*sin(nxW.z*8.-nxW.x*5.)));vec3 g=vec3(0.);
+ vec3 n=normalize(vec3(.06*sin(nxW.x*9.+nxW.z*4.),1.,.06*sin(nxW.z*8.-nxW.x*5.))+vec3(nrN.x,0.,nrN.z)*.35*nrK);vec3 g=vec3(0.);
  for(int i=0;i<${LN.length};i++){vec3 L=nxLan[i].xyz-nxW;float dd=dot(L,L);vec3 H=normalize(normalize(L)+V);
   g+=pow(max(dot(n,H),0.),32.)*nxLan[i].w/(1.+dd*.06);}
  outgoingLight+=g*vec3(1.,.66,.38)*nxw*1.1;}`);

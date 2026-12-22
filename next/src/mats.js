@@ -1,6 +1,6 @@
 // ===== 벽·나무 재질 (2026-12-22, 다이앤: 벽 재질을 다듬자) =====
 // 그림 파일 없이 셰이더에서 월드 좌표로 무늬를 그림 → 벽 크기가 달라도 무늬가 늘어나지 않고, 붙은 벽끼리 이어짐.
-// kind: plaster 규조토 벽 + 아래 오크 판벽·걸레받이·천장 몰딩 / glass 통유리(하늘 비침·층마다 커튼 그늘) / wood 나뭇결 / hanji 한지 결 / tile 욕실 타일
+// kind: plaster 규조토 벽 + 아래 오크 판벽·걸레받이·천장 몰딩 / glass 맑은 유리(안이 비치고, 비스듬히 볼수록 하늘이 비침) / wood 나뭇결 / hanji 한지 결 / tile 욕실 타일
 // userData.keep: 합치기(perf.js)가 재질끼리 섞지 않게.
 const FIN_GLSL=`
 float fH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -14,12 +14,11 @@ const FIN={
   c=mix(c,vec3(.42,.29,.18),side*max(step(abs(h-.98),.045),step(h,.12)));
   c=mix(c,vec3(.46,.33,.21),side*step(3.56,h)*step(h,3.7));
   c*=1.-.22*side*smoothstep(.14,0.,abs(h-.9))*step(h,.93);`,
- glass:`float side=1.-step(.5,abs(fNo.y)),h=mod(fW.y,4.);vec3 V=normalize(cameraPosition-fW);float fr=pow(1.-abs(dot(V,normalize(fNo))),2.);
-  float cl=fN(vec2(u*.16,fW.y*.3))*.6+fN(vec2(u*.5+3.,fW.y*.9))*.4;
-  c=mix(vec3(.30,.42,.48),fSky,.35+.45*fr)*(.85+.35*cl);
-  c+=.10*smoothstep(.02,0.,abs(fract((u+fW.y*.6)*.11)-.5)-.10);
-  c=mix(c,vec3(.93,.90,.82),.28*side*smoothstep(2.2,3.6,h));
-  c=mix(c,vec3(.17,.18,.2),side*step(h,.10));`,
+ glass:`vec3 V=normalize(cameraPosition-fW);float side=1.-step(.5,abs(fNo.y)),fr=pow(1.-abs(dot(V,normalize(fNo))),3.);
+  vec3 R=reflect(-V,normalize(fNo));float sk=smoothstep(-.05,.5,R.y),cl=fN(R.xz*3.+R.y*2.)*.6+fN(R.xz*8.)*.4;
+  c=mix(c,fSky*(.9+.3*cl)+.06,.6+.4*sk);
+  float st=smoothstep(.30,.34,abs(fract((u*.8+fW.y*.5)*.045)-.5));
+  diffuseColor.a=side*clamp(.09+.62*fr+.10*cl*sk+.045*st,0.,.62);`,
  wood:`float g=fN(vec2((fW.x+fW.z)*14.,fW.y*1.6))*.6+fN(vec2((fW.x-fW.z)*3.,fW.y*22.))*.4;c*=.82+.34*g;`,
  hanji:`float g=fN(vec2(u*9.,fW.y*2.))*.5+fN(vec2(u*3.,fW.y*24.))*.5;c*=.93+.10*g;c+=.03*step(.93,fN(vec2(u*30.,fW.y*7.)));`,
  tile:`vec2 q=vec2(u*5.,fW.y*10.);q.x+=.5*mod(floor(q.y),2.);float t=fH(floor(q));c*=.90+.14*t;c=mix(c,vec3(.93,.93,.90),max(fLine(q.x,.022),fLine(q.y,.04)));
@@ -34,3 +33,17 @@ function finMat(kind,color,o){const m=lam(color,o);if(NX.old)return m;m.userData
 // 여러 도형을 하나로(색은 정점 색 없이 재질로)
 function geoJoin(list){let n=0;const L=list.map(g=>{const q=g.index?g.toNonIndexed():g;n+=q.attributes.position.count;return q;});const o=new THREE.BufferGeometry();
  for(const [k,s] of [['position',3],['normal',3],['uv',2]]){const A=new Float32Array(n*s);let i=0;L.forEach(g=>{A.set(g.attributes[k].array,i);i+=g.attributes[k].array.length;});o.setAttribute(k,new THREE.BufferAttribute(A,s));}return o;}
+
+// 본채 안 불빛(2026-12-22): 유리가 맑아져 밖에서 안이 보이므로, 본채 상자 안의 물체는 밤에도 이만큼은 따뜻하게 밝음(점광원을 늘리지 않음)
+if(!NX.old)THREE.ShaderChunk.lights_lambert_vertex+=`
+{vec4 iW=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+ iW=instanceMatrix*iW;
+#endif
+ iW=modelMatrix*iW;
+ if(abs(iW.x)<24.42&&iW.z>27.58&&iW.z<76.42&&iW.y>-.02&&iW.y<8.02){vec3 iN=inverseTransformDirection(normalize(transformedNormal),viewMatrix),iL=PI*vec3(.66,.54,.40);
+  vIndirectFront=max(vIndirectFront,iL*(.84+.16*iN.y));
+  #ifdef DOUBLE_SIDED
+   vIndirectBack=max(vIndirectBack,iL*(.84-.16*iN.y));
+  #endif
+ }}`;
