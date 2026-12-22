@@ -36,8 +36,9 @@
 | `towels.js` `shower.js` `bathpath.js` `mats.js` | 수건 더미, 샤워장, 탕 가는 길 효과, 벽 재질 |
 | `relayout.js` | 탕·한옥을 구역으로 옮기기 |
 | `zones.js` | 구역 바닥, 연못, 숲, 장터 노점, 석등·단풍·가로등 자리 |
-| `train.js` | 레일, 역, 기차 타기 |
-| `manual.js` | 직접 운전하는 수동 기차 |
+| `metro.js` | 전동차 모형, 문, 전동차 소리 |
+| `train.js` | 레일, 연못 다리, 터널, 역, 전동차 타기 |
+| `manual.js` | 직접 운전하는 초록 띠 한 칸 |
 | `front.js` | 지배인 심 동작, 수건 받아야 입장 |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |

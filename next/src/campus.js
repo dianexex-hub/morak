@@ -46,7 +46,7 @@ function wingSplit(root){const a=new THREE.Vector3(),inv=new THREE.Matrix4();
   for(let i=0;i<n;i++){const k=Math.round(W[i*3]*200)+','+Math.round(W[i*3+1]*200)+','+Math.round(W[i*3+2]*200),j=seen.get(k);if(j===undefined)seen.set(k,i);else join(i,j);}
   const I=g.index?g.index.array:null,m=I?I.length:n;for(let t=0;t<m;t+=3){const x=I?I[t]:t,y=I?I[t+1]:t+1,z=I?I[t+2]:t+2;join(x,y);join(y,z);}
   const B=new Map();for(let i=0;i<n;i++){const r=find(i);let b=B.get(r);if(!b)B.set(r,b=[1e9,-1e9,1e9,-1e9]);const x=W[i*3],z=W[i*3+2];if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(z<b[2])b[2]=z;if(z>b[3])b[3]=z;}
-  B.forEach(b=>{const x=(b[0]+b[1])/2,z=(b[2]+b[3])/2;b.d=x>20?ZMOVE.D:(z<-33.6&&x>-36.8&&!(x<-34.6&&z>-34.9))?ZMOVE.sauna:null;});
+  B.forEach(b=>{const x=(b[0]+b[1])/2,z=(b[2]+b[3])/2;b.d=x>20?ZMOVE.D:((z<-33.6&&x>-36.8&&!(x<-34.6&&z>-34.9))||(z<-32.6&&x>-30))?ZMOVE.sauna:null;});
   inv.copy(o.matrixWorld).invert();
   for(let i=0;i<n;i++){const d=B.get(find(i)).d;if(!d)continue;a.set(W[i*3]+d[0],W[i*3+1],W[i*3+2]+d[1]).applyMatrix4(inv);P.setXYZ(i,a.x,a.y,a.z);}
   P.needsUpdate=true;g.computeBoundingSphere();g.computeBoundingBox();});}
