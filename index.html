@@ -14,6 +14,13 @@
 @font-face{font-family:'HsGlidingSerif';src:url('next/assets/font-hs-hwalgong-serif.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'HsSaemaul';src:url('next/assets/font-hs-saemaul.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Deogon';src:url('next/assets/font-deogon-princess.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'GowunBatang';src:url('next/assets/font-gowun-batang.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'GowunDodum';src:url('next/assets/font-gowun-dodum.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgJua';src:url('next/assets/font-jua.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgDohyeon';src:url('next/assets/font-dohyeon.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgYeonsung';src:url('next/assets/font-yeonsung.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgSongmyung';src:url('next/assets/font-songmyung.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgHimelody';src:url('next/assets/font-himelody.woff2') format('woff2');font-display:swap}
 :root{--f-body:'SUIT','Noto Sans KR',sans-serif;--f-place:'HsGlidingSerif','Noto Sans KR',serif;--f-sign:'HsSaemaul','SUIT','Noto Sans KR',sans-serif;--f-hyunpan:'Deogon','HsGlidingSerif',serif}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:var(--f-body);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{display:block;width:100vw;height:100vh}
@@ -372,7 +379,24 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}return t;}
 function lam(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));}
 function solid(x0,x1,y0,y1,z0,z1,mat,block,lv){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);scene.add(m);if(block)blockers.push(m);if(lv!==undefined)boxes.push({x0,x1,z0,z1,lv});return m;}
-function signTex(txt,bg,fg,w=512,h=128,fs=70){return canvasTex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`bold ${fs}px serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+4);});}
+// ===== 안내판 글씨 (종류별 폰트) =====
+// 역할: room 방이름(고운바탕) · info 안내문(고운돋움) · shop 식당·장터(주아) · bath 탕 팻말(송명) · dir 방향·층(도현) · fun 개그 칠판(하이멜로디) · label 작은 라벨(고운돋움)
+const SIGNF={room:'GowunBatang',info:'GowunDodum',shop:'SgJua',bath:'SgSongmyung',dir:'SgDohyeon',fun:'SgHimelody',label:'GowunDodum',menu:'SgYeonsung'};
+function signRole(t){
+ if(/울랄라|스낵|장터|우걱|매점|퇴식|셀프 코너|남기지|진동벨/.test(t))return /남기지|셀프/.test(t)?'menu':'shop';
+ if(/안내|규칙|주의|샤워 먼저/.test(t))return 'info';
+ if(/℃|°|탕 |사우나|소금방|불가마/.test(t))return 'bath';
+ if(/^[←→↑↓]|[←→↑↓]$|가는 길|층 |층·|정문 닫힘|역$|개찰|게이트/.test(t))return 'dir';
+ if(/^[🧺🛏💺🕹🔕\s]*(탈의실|신발장|휴게실|온돌|찻방|수면실|조용히|오락기|안마의자)/.test(t)||/신발장|휴게실/.test(t))return 'room';
+ return 'label';}
+function signTex(txt,bg,fg,w=512,h=128,fs=70,role){role=role||signRole(txt);const fam=SIGNF[role]||'GowunDodum';
+ const draw=g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);if(role==='room'||role==='info'||role==='shop'){g.strokeStyle=role==='info'?'#c0392b':'rgba(255,230,170,.55)';g.lineWidth=Math.max(3,h*.04);g.strokeRect(g.lineWidth*1.5,g.lineWidth*1.5,w-g.lineWidth*3,h-g.lineWidth*3);}
+  g.fillStyle=fg;g.font=`${role==='dir'||role==='shop'?'bold ':''}${fs}px "${fam}","Noto Sans KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  let f=fs;while(f>12&&g.measureText(txt).width>w*.94){f-=2;g.font=g.font.replace(/\d+px/,f+'px');}
+  g.fillText(txt,w/2,h/2+4);};
+ const t=canvasTex(w,h,draw);
+ if(document.fonts)document.fonts.load(`${fs}px "${fam}"`,txt).then(()=>{draw(t.image.getContext('2d'));t.needsUpdate=true;}).catch(()=>{});
+ return t;}
 function plane(w,h,mat,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry||0;scene.add(m);return m;}
 function signMat(txt,bg,fg,w,h,fs){return lam(0xffffff,{map:signTex(txt,bg,fg,w,h,fs)});}
 

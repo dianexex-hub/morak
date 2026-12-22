@@ -4,6 +4,13 @@
 @font-face{font-family:'HsGlidingSerif';src:url('assets/font-hs-hwalgong-serif.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'HsSaemaul';src:url('assets/font-hs-saemaul.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Deogon';src:url('assets/font-deogon-princess.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'GowunBatang';src:url('assets/font-gowun-batang.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'GowunDodum';src:url('assets/font-gowun-dodum.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgJua';src:url('assets/font-jua.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgDohyeon';src:url('assets/font-dohyeon.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgYeonsung';src:url('assets/font-yeonsung.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgSongmyung';src:url('assets/font-songmyung.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'SgHimelody';src:url('assets/font-himelody.woff2') format('woff2');font-display:swap}
 :root{--f-body:'SUIT','Noto Sans KR',sans-serif;--f-place:'HsGlidingSerif','Noto Sans KR',serif;--f-sign:'HsSaemaul','SUIT','Noto Sans KR',sans-serif;--f-hyunpan:'Deogon','HsGlidingSerif',serif}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:var(--f-body);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{display:block;width:100vw;height:100vh}
