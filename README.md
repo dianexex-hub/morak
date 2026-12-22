@@ -163,3 +163,7 @@
 - 테스트: 같은 브라우저의 탭끼리 시험하려면 주소 끝에 `?local`을 붙여요.
 
 </details>
+
+## 🔊 소리 출처
+
+큰 폭포 소리: [Stream Sounds](https://opengameart.org/content/stream-sounds) by kurt, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (편집함). 그 밖의 출처는 [docs/LICENSES_SOUNDS.md](docs/LICENSES_SOUNDS.md).
