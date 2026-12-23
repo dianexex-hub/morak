@@ -41,9 +41,17 @@ if(!NX.old)THREE.ShaderChunk.lights_lambert_vertex+=`
  iW=instanceMatrix*iW;
 #endif
  iW=modelMatrix*iW;
- if(abs(iW.x)<24.42&&iW.z>27.58&&iW.z<76.42&&iW.y>-.02&&iW.y<8.02){vec3 iN=inverseTransformDirection(normalize(transformedNormal),viewMatrix),iL=PI*vec3(.66,.54,.40);
+ bool in_b=abs(iW.x)<24.42&&iW.z>27.58&&iW.z<76.42&&iW.y>-.02&&iW.y<8.02;
+ if(in_b){vec3 iN=inverseTransformDirection(normalize(transformedNormal),viewMatrix),iL=PI*vec3(.60,.51,.40);
   vIndirectFront=max(vIndirectFront,iL*(.84+.16*iN.y));
   #ifdef DOUBLE_SIDED
    vIndirectBack=max(vIndirectBack,iL*(.84-.16*iN.y));
   #endif
- }}`;
+ }
+ // 눈부심 막기(2026-12-23 다이앤 「화면이 너무 밝아」): 받은 빛의 합이 문턱을 넘으면 부드럽게 눌러 하얗게 날아가지 않게. 본채 안은 문턱이 더 낮음(지붕이 해를 막는 셈)
+ float iK=in_b?.60:.80,iR=in_b?.18:.18,iM;vec3 iT=(vLightFront+vIndirectFront)/PI;iM=max(iT.r,max(iT.g,iT.b));
+ if(iM>iK){float q=(iK+iR*(1.-exp(-(iM-iK)/.5)))/iM;vLightFront*=q;vIndirectFront*=q;}
+ #ifdef DOUBLE_SIDED
+  iT=(vLightBack+vIndirectBack)/PI;iM=max(iT.r,max(iT.g,iT.b));if(iM>iK){float q=(iK+iR*(1.-exp(-(iM-iK)/.5)))/iM;vLightBack*=q;vIndirectBack*=q;}
+ #endif
+}`;
