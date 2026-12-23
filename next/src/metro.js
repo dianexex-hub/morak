@@ -2,8 +2,8 @@
 // metroCar(): 은색 차체 + 색 띠, 미닫이문, 긴 의자, 손잡이, LED 행선지. 자동 전동차(train.js)와 직접 모는 한 칸(manual.js)이 같이 씀.
 // 칸의 좌표: 앞이 +z, 바닥 높이 .42, 반너비 1.0. 문은 g.dr[쪽][방향](쪽 0=+x·1=-x), 닫힌 모습은 g.shut 하나로 합쳐 그림.
 const METRO={W:1,gl:lam(0xc4dde4,{transparent:true,opacity:.2,depthWrite:false}),
- metal:lam(0xd3d8dc),grey:lam(0x9aa1a8),dk:lam(0x16181c),mask:lam(0x1d2229),cream:lam(0xf1f1ec,{emissive:0x4a4842}),ceil:lam(0xf4f4f0,{emissive:0xa8a59c}),floor:lam(0x7f868d,{emissive:0x16181a}),
- lit:new THREE.MeshBasicMaterial({color:0xfffbf0}),head:new THREE.MeshBasicMaterial({color:0xf4faff}),tail:new THREE.MeshBasicMaterial({color:0xff3a2c})};
+ metal:lam(0xd3d8dc),grey:lam(0x9aa1a8),dk:lam(0x16181c),mask:lam(0x1d2229),cream:lam(0xcfcdc6,{emissive:0x2c2a26}),ceil:lam(0xdedcd4,{emissive:0x6e6c64}),floor:lam(0x7f868d,{emissive:0x16181a}),
+ lit:new THREE.MeshBasicMaterial({color:0xf2ead8}),head:new THREE.MeshBasicMaterial({color:0xf4faff}),tail:new THREE.MeshBasicMaterial({color:0xff3a2c})};
 METRO.ledTex=txt=>canvasTex(320,80,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);g.fillStyle='#ffb43a';g.font='bold 52px "SUIT","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+3);
  g.fillStyle='rgba(11,12,14,.55)';for(let x=0;x<w;x+=4)g.fillRect(x,0,1,h);for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);}); // 점 격자 전광판
 METRO.led=['출발역','숲속역','폭포역','장터역'].map(METRO.ledTex);
