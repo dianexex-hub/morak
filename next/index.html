@@ -1001,12 +1001,20 @@ if(!NX.old)THREE.ShaderChunk.lights_lambert_vertex+=`
  iW=instanceMatrix*iW;
 #endif
  iW=modelMatrix*iW;
- if(abs(iW.x)<24.42&&iW.z>27.58&&iW.z<76.42&&iW.y>-.02&&iW.y<8.02){vec3 iN=inverseTransformDirection(normalize(transformedNormal),viewMatrix),iL=PI*vec3(.66,.54,.40);
+ bool in_b=abs(iW.x)<24.42&&iW.z>27.58&&iW.z<76.42&&iW.y>-.02&&iW.y<8.02;
+ if(in_b){vec3 iN=inverseTransformDirection(normalize(transformedNormal),viewMatrix),iL=PI*vec3(.60,.51,.40);
   vIndirectFront=max(vIndirectFront,iL*(.84+.16*iN.y));
   #ifdef DOUBLE_SIDED
    vIndirectBack=max(vIndirectBack,iL*(.84-.16*iN.y));
   #endif
- }}`;
+ }
+ // 눈부심 막기(2026-12-23 다이앤 「화면이 너무 밝아」): 받은 빛의 합이 문턱을 넘으면 부드럽게 눌러 하얗게 날아가지 않게. 본채 안은 문턱이 더 낮음(지붕이 해를 막는 셈)
+ float iK=in_b?.60:.80,iR=in_b?.18:.18,iM;vec3 iT=(vLightFront+vIndirectFront)/PI;iM=max(iT.r,max(iT.g,iT.b));
+ if(iM>iK){float q=(iK+iR*(1.-exp(-(iM-iK)/.5)))/iM;vLightFront*=q;vIndirectFront*=q;}
+ #ifdef DOUBLE_SIDED
+  iT=(vLightBack+vIndirectBack)/PI;iM=max(iT.r,max(iT.g,iT.b));if(iM>iK){float q=(iK+iR*(1.-exp(-(iM-iK)/.5)))/iM;vLightBack*=q;vIndirectBack*=q;}
+ #endif
+}`;
 // ================= building (v4.0 NOGON: 48×48m, 1층 로비·탈의실·목욕탕·식당 / 2층 갤러리·방들) =================
 // 땅 위 건물: x -24~24, z 28~76. 앞쪽 절반(z 28~52)은 지하 찜질방 바로 위. 엘리베이터는 지하·1층·2층 모두 (0,44).
 // 1층: 로비(x -12~12, z 28~52; 앞쪽 z<40은 2층까지 뚫린 높은 천장), 남탕 탈의실(서쪽), 여탕 탈의실(동쪽),
@@ -1874,8 +1882,8 @@ function updateSky(h){
  skyU.sunCol.value.setRGB(1,.55+.4*THREE.MathUtils.smoothstep(el,0,.4),.3+.6*THREE.MathUtils.smoothstep(el,0,.5));
  scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value,.25);
  if(nightF>.5){sun.position.copy(skyU.moonDir.value).multiplyScalar(50);sun.color.setRGB(.6,.7,1);sun.intensity=.22*nightF;}
- else{sun.position.copy(dir).multiplyScalar(50);sun.color.copy(skyU.sunCol.value);sun.intensity=.95*dayF;}
- hemi.color.copy(skyU.top.value).lerp(new THREE.Color(1,1,1),.4);hemi.intensity=.28+.5*dayF;
+ else{sun.position.copy(dir).multiplyScalar(50);sun.color.copy(skyU.sunCol.value);sun.intensity=.84*dayF;}
+ hemi.color.copy(skyU.top.value).lerp(new THREE.Color(1,1,1),.4);hemi.intensity=.28+.4*dayF;
  const ln=.25+1.6*nightF+.4*(1-dayF);lanterns.forEach(l=>l.intensity=ln);
  lampMat.color.setRGB(1,.75,.42).multiplyScalar(.6+.5*(1-dayF));
  shared.lite.value=.3+.7*dayF;
@@ -4095,8 +4103,8 @@ function zonesFrame(){const S=!TRAIN.ride&&!MC.on&&!cur&&started?stallNear():nul
 // metroCar(): 은색 차체 + 색 띠, 미닫이문, 긴 의자, 손잡이, LED 행선지. 자동 전동차(train.js)와 직접 모는 한 칸(manual.js)이 같이 씀.
 // 칸의 좌표: 앞이 +z, 바닥 높이 .42, 반너비 1.0. 문은 g.dr[쪽][방향](쪽 0=+x·1=-x), 닫힌 모습은 g.shut 하나로 합쳐 그림.
 const METRO={W:1,gl:lam(0xc4dde4,{transparent:true,opacity:.2,depthWrite:false}),
- metal:lam(0xd3d8dc),grey:lam(0x9aa1a8),dk:lam(0x16181c),mask:lam(0x1d2229),cream:lam(0xf1f1ec,{emissive:0x4a4842}),ceil:lam(0xf4f4f0,{emissive:0xa8a59c}),floor:lam(0x7f868d,{emissive:0x16181a}),
- lit:new THREE.MeshBasicMaterial({color:0xfffbf0}),head:new THREE.MeshBasicMaterial({color:0xf4faff}),tail:new THREE.MeshBasicMaterial({color:0xff3a2c})};
+ metal:lam(0xd3d8dc),grey:lam(0x9aa1a8),dk:lam(0x16181c),mask:lam(0x1d2229),cream:lam(0xcfcdc6,{emissive:0x2c2a26}),ceil:lam(0xdedcd4,{emissive:0x6e6c64}),floor:lam(0x7f868d,{emissive:0x16181a}),
+ lit:new THREE.MeshBasicMaterial({color:0xf2ead8}),head:new THREE.MeshBasicMaterial({color:0xf4faff}),tail:new THREE.MeshBasicMaterial({color:0xff3a2c})};
 METRO.ledTex=txt=>canvasTex(320,80,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);g.fillStyle='#ffb43a';g.font='bold 52px "SUIT","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+3);
  g.fillStyle='rgba(11,12,14,.55)';for(let x=0;x<w;x+=4)g.fillRect(x,0,1,h);for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);}); // 점 격자 전광판
 METRO.led=['출발역','숲속역','폭포역','장터역'].map(METRO.ledTex);

@@ -16,8 +16,8 @@ function updateSky(h){
  skyU.sunCol.value.setRGB(1,.55+.4*THREE.MathUtils.smoothstep(el,0,.4),.3+.6*THREE.MathUtils.smoothstep(el,0,.5));
  scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value,.25);
  if(nightF>.5){sun.position.copy(skyU.moonDir.value).multiplyScalar(50);sun.color.setRGB(.6,.7,1);sun.intensity=.22*nightF;}
- else{sun.position.copy(dir).multiplyScalar(50);sun.color.copy(skyU.sunCol.value);sun.intensity=.95*dayF;}
- hemi.color.copy(skyU.top.value).lerp(new THREE.Color(1,1,1),.4);hemi.intensity=.28+.5*dayF;
+ else{sun.position.copy(dir).multiplyScalar(50);sun.color.copy(skyU.sunCol.value);sun.intensity=.84*dayF;}
+ hemi.color.copy(skyU.top.value).lerp(new THREE.Color(1,1,1),.4);hemi.intensity=.28+.4*dayF;
  const ln=.25+1.6*nightF+.4*(1-dayF);lanterns.forEach(l=>l.intensity=ln);
  lampMat.color.setRGB(1,.75,.42).multiplyScalar(.6+.5*(1-dayF));
  shared.lite.value=.3+.7*dayF;
