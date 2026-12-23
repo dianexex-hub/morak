@@ -255,7 +255,7 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 · 입장할 때 프런트 키오스크에서 닉네임·얼굴·옷·모자·액세서리를 꾸며요 (키오스크 앞에서 다시 꾸미기 가능)<br>
 · 1층 로비: 프런트 🤵 지배인 심(체크인, 수건 두 장)·키오스크, 가운데 계단으로 2층 휴식존(안마의자·수면실·오락기), 뒤쪽 식당 「노곤 우걱우걱」·온돌 휴게실·찻방<br>
 · 탕 가는 길: 로비 서쪽 유리 복도 → 한옥 탈의실 → 🧺 수건 게이트. 들어가자마자 있는 게이트는 바깥 탕, 안쪽 게이트는 실내탕·샤워장<br>
-· 🚂 바깥은 네 구역이에요. 역에서 「기차 타기」를 누르고 갈 곳을 골라요<br>
+· 🚇 바깥은 네 구역이에요. 역에서 「전동차 타기」를 누르고 갈 곳을 골라요<br>
 &nbsp;&nbsp;출발역 마당: 탄산탕·얼음 냉탕·연못 온탕·세신 코너 / 숲속: 큰 노천탕·히노키탕·쑥탕·사우나·소금방<br>
 &nbsp;&nbsp;폭포: 폭포 전망탕·폭포탕·🛝 워터 슬라이드 / 장터: 🍊 귤탕·🍌 바나나우유탕·노점·매점<br>
 · 로비 오른쪽 계단 ↓ 지하 찜질방: 불가마 · 박현빈 사랑방 · Alaska Pink Salt 방 · 편백열방 · 옥보석방 · 습식사우나<br>
@@ -357,7 +357,7 @@ window.dispatchEvent(new Event('net-ready'));
 <script>
 (function(){
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
-const VERSION='6.0',BUILD_TIME='2026.12.23 03:00';
+const VERSION='6.1',BUILD_TIME='2026.12.23 10:19';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>로비에서 시작해요 · 탕은 서쪽 한옥 탈의실을 거쳐 가요';
@@ -450,7 +450,7 @@ const grassMat=lam(0x1d2a1f);
 const BBX0=-24,BBX1=24,BBZ0=28,BBZ1=52; // basement extents
 [[-700,700,-700,27.7],[-700,700,44,700],[-700,-12,27.7,44],[12,700,27.7,44]].forEach(r=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(r[1]-r[0],r[3]-r[2]),grassMat);m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[1])/2,-.03,(r[2]+r[3])/2);scene.add(m);});
 // ===== 🚂 U자 기차 마을: 구역 정의 (2026-12-22 다이앤 「c 좋다」) =====
-// 출발역 마당(A) · 숲속 노천탕(B) · 폭포 전망탕(C) · 장터 거리(D)를 떨어뜨려 놓고, 가운데 풍경 연못을 U자로 도는 레일 기차로 오감.
+// 출발역 마당(A) · 숲속 노천탕(B) · 폭포 전망탕(C) · 장터 거리(D)를 떨어뜨려 놓고, 가운데 풍경 연못을 도는 전동차로 오감.
 // 물건은 예전 자리에서 만들어진 뒤 relayout.js가 아래 ZMOVE대로 통째로 옮김. 꾸밈은 zones.js, 기차는 train.js.
 const ZMOVE={D:[54,-6],sauna:[-47,-58],main:{at:[0,-7],to:[-60,-64],k:9.5/7}}; // 장터 묶음 옮김 / 사우나채 옮김 / 큰 노천탕(반지름 7→9.5)
 const ZNAME={A:'출발역 마당',B:'숲속 노천탕',C:'폭포 전망탕',D:'장터 거리'};
@@ -461,7 +461,8 @@ const ZSHAPE=[
  {n:'C',r:[-14,46,-80,-46.5]},{n:'C',r:[-1.5,13.5,-47.5,-45.7]},
  {n:'D',r:[53.5,88.5,-38,28]},{n:'D',r:[50.3,54.5,-21.5,-10.5]}];
 const ZPOND={x:3,z:-25,rx:24,rz:17};
-const RAIL_PTS=[[-22.2,6],[-22.2,-5],[-23.6,-17],[-26.6,-30],[-31,-43],[-33.6,-54],[-32.3,-64],[-25.5,-69],[-19,-62.5],[-15.8,-52.5],[-7,-45.6],[6,-44.2],[20,-44.6],[34,-42.5],[43.5,-36],[48,-26],[48.8,-16],[48.8,-5]];
+// 2026-12-23 다이앤 「역간 길이가 좀 더 길었으면」: 연못 다리 한 바퀴 → 숲 터널 → 언덕 터널로 돌아감(역 사이 약 120·90·124m)
+const RAIL_PTS=[[-22.2,7.2],[-22.2,0.1],[-22.2,-7],[-21.1,-11],[-18.2,-13.9],[-14.2,-15],[-6,-15],[2.2,-15],[5.5,-15.5],[8.5,-17.1],[10.9,-19.5],[12.5,-22.5],[13,-25.8],[13,-26.2],[12.5,-29.5],[10.9,-32.5],[8.5,-34.9],[5.5,-36.5],[2.2,-37],[-6.6,-37],[-15.3,-37],[-24.1,-37],[-27.7,-37.7],[-30.8,-39.8],[-32.9,-42.9],[-33.6,-46.5],[-33.6,-54],[-33.6,-61.5],[-33.6,-62],[-33.6,-62.5],[-33.4,-67.5],[-33.2,-72.5],[-32.2,-76],[-29.6,-78.6],[-26,-79.5],[-25.6,-79.5],[-22,-78.5],[-19.4,-75.9],[-18.4,-72.3],[-18.4,-65.6],[-18.4,-59],[-18.4,-52.3],[-17.3,-48.3],[-14.4,-45.4],[-10.4,-44.3],[-1.7,-44.3],[6.9,-44.3],[15.6,-44.3],[24.2,-44.3],[32.9,-44.3],[41.5,-44.3],[44.9,-45],[47.9,-46.9],[49.8,-49.9],[50.5,-53.3],[50.5,-56.5],[51.5,-60.2],[54.2,-63],[58,-64],[58.5,-64],[62.2,-63],[65,-60.2],[66,-56.5],[66,-53.8],[64.9,-49.6],[62,-46.3],[58.1,-43.7],[54.1,-41.1],[51.3,-38.4],[49.4,-34.9],[48.8,-31.1],[48.8,-24.1],[48.8,-17],[48.8,-10],[48.8,-3]];
 function zoneIn(s,x,z,m=0){if(s.r)return x>s.r[0]-m&&x<s.r[1]+m&&z>s.r[2]-m&&z<s.r[3]+m;const [cx,cz,a,b]=s.e;return ((x-cx)/(a+m))**2+((z-cz)/(b+m))**2<1;}
 function zoneShape(x,z){return ZSHAPE.find(s=>zoneIn(s,x,z))||null;}
 function zoneSnap(s,x,z){if(s.r)return [Math.max(s.r[0]+.02,Math.min(s.r[1]-.02,x)),Math.max(s.r[2]+.02,Math.min(s.r[3]-.02,z))];
@@ -474,6 +475,7 @@ function railDist(x,z){let d=1e9;for(let i=1;i<RAIL_PTS.length;i++){const [ax,az
 // 뒷산 소나무를 심어도 되는 자리(구역·연못·레일·건물·절벽을 피함)
 const ZPINES=300;
 function zoneTreeOk(x,z){if(ZSHAPE.some(s=>zoneIn(s,x,z,3.4))||railDist(x,z)<4.2)return false;
+ if((x>-42&&x<-11&&z>-88&&z<-64)||(x>44&&x<74&&z>-73&&z<-51))return false; // 터널이 지나는 언덕(train.js)
  if(((x-ZPOND.x)/(ZPOND.rx+4))**2+((z-ZPOND.z)/(ZPOND.rz+4))**2<1)return false;
  if(Math.abs(x)<36&&z>24)return false;if(x<-32&&x>-49&&z>-40&&z<38)return false;   // 본채·서쪽 한옥
  if(x>-86&&x<-38&&z>-107&&z<-90)return false;if(x>84&&x<102&&z>-14&&z<33)return false; // 옮긴 사우나채·쉼터채
@@ -3307,7 +3309,7 @@ const MGR=(()=>{const L=Object.assign(defLook(),{n:'',sk:0xf1c9a5,ey:0,mo:1,hr:1
   for(const k of [-1,1]){const c=m(new THREE.ConeGeometry(.045,.09,4),bk,k*.045,.905,.27,k*Math.PI/2);c.scale.z=.6;}m(new THREE.SphereGeometry(.022,8,6),bk,0,.905,.285);
   for(const y of [.62,.7])m(new THREE.SphereGeometry(.012,6,5),dk,0,y,.325);}
  const tag=nameSprite('🤵 지배인 심');tag.position.y=1.98;a.g.add(tag);return {a,next:4};})();
-const MGR_LINES=['어서 오세요, 노곤입니다','수건은 두 장까지입니다','온천 내에서는 조용히…','엘리베이터는 로비 안쪽입니다','기차는 마당에서 바로 타실 수 있습니다','체크인 도와드릴까요?'];
+const MGR_LINES=['어서 오세요, 노곤입니다','수건은 두 장까지입니다','온천 내에서는 조용히…','엘리베이터는 로비 안쪽입니다','전동차는 마당에서 바로 타실 수 있습니다','체크인 도와드릴까요?'];
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='mgrBtn';b.textContent='🤵 지배인 심에게 체크인';$('peelBtn').after(b);}
 function kBrandFix(){const m=kMode==='mgr';const br=document.querySelector('.kBrand span');if(br)br.textContent=m?'NOGON · FRONT DESK':'NOGON · SELF CHECK-IN';
  const hb=document.querySelector('.kHead b'),hs=document.querySelector('.kHead small');if(hb)hb.textContent=m?'🤵 지배인 심':'♨ 노곤';if(hs)hs.textContent=m?'직접 도와드릴게요':'무인 셀프 체크인';}
@@ -3395,7 +3397,7 @@ function wingSplit(root){const a=new THREE.Vector3(),inv=new THREE.Matrix4();
   for(let i=0;i<n;i++){const k=Math.round(W[i*3]*200)+','+Math.round(W[i*3+1]*200)+','+Math.round(W[i*3+2]*200),j=seen.get(k);if(j===undefined)seen.set(k,i);else join(i,j);}
   const I=g.index?g.index.array:null,m=I?I.length:n;for(let t=0;t<m;t+=3){const x=I?I[t]:t,y=I?I[t+1]:t+1,z=I?I[t+2]:t+2;join(x,y);join(y,z);}
   const B=new Map();for(let i=0;i<n;i++){const r=find(i);let b=B.get(r);if(!b)B.set(r,b=[1e9,-1e9,1e9,-1e9]);const x=W[i*3],z=W[i*3+2];if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(z<b[2])b[2]=z;if(z>b[3])b[3]=z;}
-  B.forEach(b=>{const x=(b[0]+b[1])/2,z=(b[2]+b[3])/2;b.d=x>20?ZMOVE.D:(z<-33.6&&x>-36.8&&!(x<-34.6&&z>-34.9))?ZMOVE.sauna:null;});
+  B.forEach(b=>{const x=(b[0]+b[1])/2,z=(b[2]+b[3])/2;b.d=x>20?ZMOVE.D:((z<-33.6&&x>-36.8&&!(x<-34.6&&z>-34.9))||(z<-32.6&&x>-30))?ZMOVE.sauna:null;});
   inv.copy(o.matrixWorld).invert();
   for(let i=0;i<n;i++){const d=B.get(find(i)).d;if(!d)continue;a.set(W[i*3]+d[0],W[i*3+1],W[i*3+2]+d[1]).applyMatrix4(inv);P.setXYZ(i,a.x,a.y,a.z);}
   P.needsUpdate=true;g.computeBoundingSphere();g.computeBoundingBox();});}
@@ -4038,10 +4040,10 @@ const ZP={}; // 연못에 떠 있는 것, 노점
  const pw=put(blob(0,0,Z.rx,Z.rz,.035,.4,2.5),waterMat(0x17414a,0x5f9c98,0),.03);pw.position.set(Z.x,.03,Z.z);ZP.pond={name:'풍경 연못',type:'circle',x:Z.x,z:Z.z,r:-9}; // 물 셰이더만 탕과 같이 씀(nx-load.js nxWater)
  put(world(blob(Z.x-3,Z.z-1,5.2,3.8,.06,3),7),moss,.12);
  for(let k=0;k<22;k++){const a=k/22*6.283,s=rnd(.35,.8);rock(Z.x-3+Math.cos(a)*5,s*.2,Z.z-1+Math.sin(a)*3.7,s*1.2,s*.6,s);}
- for(let k=0;k<64;k++){const a=k/64*6.283,pwr=Math.pow(Math.abs(Math.cos(a))**2.5+Math.abs(Math.sin(a))**2.5,-1/2.5),s=rnd(.4,1.05);rock(Z.x+Math.cos(a)*(Z.rx+.5)*pwr,s*.2,Z.z+Math.sin(a)*(Z.rz+.5)*pwr,s*1.25,s*.65,s);}
+ for(let k=0;k<64;k++){const a=k/64*6.283,pwr=Math.pow(Math.abs(Math.cos(a))**2.5+Math.abs(Math.sin(a))**2.5,-1/2.5),s=rnd(.4,1.05);if(railDist(Z.x+Math.cos(a)*(Z.rx+.5)*pwr,Z.z+Math.sin(a)*(Z.rz+.5)*pwr)>2.6)rock(Z.x+Math.cos(a)*(Z.rx+.5)*pwr,s*.2,Z.z+Math.sin(a)*(Z.rz+.5)*pwr,s*1.25,s*.65,s);}
  // 연잎·수련
  const pad=new THREE.InstancedMesh(new THREE.CircleGeometry(.5,14,.3,5.7),lam(0x4f7f46,{side:THREE.DoubleSide}),60),fl=new THREE.InstancedMesh(new THREE.ConeGeometry(.17,.2,7,1,true),lam(0xf3b6c8,{side:THREE.DoubleSide,emissive:0x2a1018}),16),o=new THREE.Object3D();
- for(let i=0;i<60;i++){const c=[[-13,-17],[16,-33],[17,-16],[-12,-33]][i%4],x=c[0]+rnd(-4,4)+rnd(-2,2),z=c[1]+rnd(-2.6,2.6);o.position.set(x,.06,z);o.rotation.set(-Math.PI/2,0,rnd(0,6));o.scale.setScalar(rnd(.7,1.5));o.updateMatrix();pad.setMatrixAt(i,o.matrix);
+ for(let i=0;i<60;i++){const c=[[-12,-21],[19,-31],[18,-17],[-11,-31]][i%4];let x,z;do{x=c[0]+rnd(-4,4)+rnd(-2,2);z=c[1]+rnd(-3,3);}while(railDist(x,z)<2.5);o.position.set(x,.06,z);o.rotation.set(-Math.PI/2,0,rnd(0,6));o.scale.setScalar(rnd(.7,1.5));o.updateMatrix();pad.setMatrixAt(i,o.matrix);
   if(i<16){o.position.y=.17;o.rotation.set(Math.PI,0,0);o.scale.setScalar(rnd(.9,1.4));o.updateMatrix();fl.setMatrixAt(i,o.matrix);}}
  for(const m of [pad,fl]){m.userData.dyn=1;m.frustumCulled=false;scene.add(m);}
  // 출발역 마당: 연못 전망 마루(앉는 자리 6)
@@ -4100,7 +4102,7 @@ function stallNear(){return level===0?STALLS.find(s=>Math.abs(pos.x-s.x)<1.4&&Ma
 for(let i=0;i<10;i++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.25,.45),x:BIG.x+rnd(-3,3),z:-76,drift:rnd(-.8,.8),kind:1});
 function zoneName(){const s=zoneShape(pos.x,pos.z);return s?ZNAME[s.n]:'노곤';}
 function zoneSub(){const s=zoneShape(pos.x,pos.z),n=s&&s.n;if(n==='D'&&stallNear())return '노점이에요 · 하나 드셔 보세요';
- return n==='B'?'소나무 사이에 숨은 큰 탕':n==='C'?'큰 폭포 바로 앞까지 들어갈 수 있어요':n==='D'?'귤탕 · 바나나우유탕 · 노점 골목':'첫 탕은 바로 앞, 다른 구역은 기차로';}
+ return n==='B'?'소나무 사이에 숨은 큰 탕':n==='C'?'큰 폭포 바로 앞까지 들어갈 수 있어요':n==='D'?'귤탕 · 바나나우유탕 · 노점 골목':'첫 탕은 바로 앞, 다른 구역은 전동차로';}
 function zonesFrame(){const S=!TRAIN.ride&&!MC.on&&!cur&&started?stallNear():null,b=$('stallBtn');b.classList.toggle('show',!!S);if(S&&ZP.last!==S){b.textContent=S.n+' 먹기';}ZP.last=S;}
 // ===== 🔥 한증막 (2026-12-23 다이앤): 숲속 노천탕 옆 황토 돔. 달궈진 돌에 물을 부으면 「치이익」 =====
 const HJ={x:-47.5,z:-72.5,r:3.1,cool:0,puff:[],arm:0};
@@ -4146,115 +4148,213 @@ function hjFrame(dt){const inside=hjInside();if(HJ.cool>0)HJ.cool-=dt;
  if(HJ.arm>0){HJ.arm-=dt;me.arms[1].rotation.x=-1.6*Math.sin(Math.max(0,HJ.arm)*Math.PI);}
  for(const p of HJ.puff){if(p.t>=p.d){p.s.material.opacity=0;continue;}p.t+=dt;if(p.t<0)continue;const k=p.t/p.d;
   p.s.position.x=p.x+p.vx*p.t;p.s.position.y=.9+1.7*k;p.s.position.z=p.z+p.vz*p.t;p.s.scale.setScalar(.6+1.6*k);p.s.material.opacity=Math.max(0,Math.sin(k*Math.PI))*.55;}}
-// ===== 🚂 U자 레일 기차 (2026-12-22) =====
-// 역 4개. 역에서 「기차 타기」 → 갈 곳 고르기 → 두 칸 기차에 앉아 이동. 내 화면의 기차는 늘 가까운 역에 와서 기다림(기다리는 시간 없음).
-// 다른 손님이 타고 가면 그 자리에 칸 하나를 그려 줌. 소리는 전부 합성(칙칙·기적·종).
-const TRAIN={ride:null,s:0,v:0,at:0,want:0,ph:0,chk:0,VM:11,AC:4,peers:[]};
-TRAIN.curve=new THREE.CatmullRomCurve3(RAIL_PTS.map(a=>new THREE.Vector3(a[0],0,a[1])),false,'centripetal');TRAIN.curve.arcLengthDivisions=900;TRAIN.L=TRAIN.curve.getLength();
+// ===== 🚇 전동차 모형과 소리 (2026-12-23, 다이앤 「모던한 전동차, 지하철 느낌」) =====
+// metroCar(): 은색 차체 + 색 띠, 미닫이문, 긴 의자, 손잡이, LED 행선지. 자동 전동차(train.js)와 직접 모는 한 칸(manual.js)이 같이 씀.
+// 칸의 좌표: 앞이 +z, 바닥 높이 .42, 반너비 1.0. 문은 g.dr[쪽][방향](쪽 0=+x·1=-x), 닫힌 모습은 g.shut 하나로 합쳐 그림.
+const METRO={W:1,gl:lam(0xc4dde4,{transparent:true,opacity:.2,depthWrite:false}),
+ metal:lam(0xd3d8dc),grey:lam(0x9aa1a8),dk:lam(0x16181c),mask:lam(0x1d2229),cream:lam(0xf1f1ec,{emissive:0x4a4842}),ceil:lam(0xf4f4f0,{emissive:0xa8a59c}),floor:lam(0x7f868d,{emissive:0x16181a}),
+ lit:new THREE.MeshBasicMaterial({color:0xfffbf0}),head:new THREE.MeshBasicMaterial({color:0xf4faff}),tail:new THREE.MeshBasicMaterial({color:0xff3a2c})};
+METRO.ledTex=txt=>canvasTex(320,80,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);g.fillStyle='#ffb43a';g.font='bold 52px "SUIT","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+3);
+ g.fillStyle='rgba(11,12,14,.55)';for(let x=0;x<w;x+=4)g.fillRect(x,0,1,h);for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);}); // 점 격자 전광판
+METRO.led=['출발역','숲속역','폭포역','장터역'].map(METRO.ledTex);
+METRO.ledMat=new THREE.MeshBasicMaterial({map:METRO.led[0]});
+const MSEAT=[.42,.72]; // 직접 모는 칸의 운전석(왼쪽)
+function metroCar({L,doors,band,seat,cab,rev,tail}){const g=new THREE.Group(),q=new THREE.Group(),M=METRO,bd=lam(band),st=lam(seat,{emissive:0x140c08});if(rev)q.rotation.y=Math.PI;g.add(q);
+ const glass=[],pane=(l,w,h,d,x,y,z,rx)=>{const k=new THREE.BoxGeometry(w,h,d);if(rx)k.rotateX(rx);k.translate(x,y,z);l.push(k);};
+ const b=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||q).add(o);return o;};
+ const rod=(r,l,m,x,y,z,ax,p)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,8),m);o.position.set(x,y,z);if(ax==='z')o.rotation.x=Math.PI/2;if(ax==='x')o.rotation.z=Math.PI/2;(p||q).add(o);return o;};
+ const H=L/2,DW=1,ends=doors.slice().sort((a,b)=>a-b),segs=[];let z0=-H;for(const d of ends){segs.push([z0,d-DW/2]);z0=d+DW/2;}segs.push([z0,H]);
+ // 아래: 대차·바퀴·바닥
+ b(1.5,.2,L-.5,M.dk,0,.3,0);for(const z of [-H+.95,H-.95]){b(1.36,.22,1.3,M.grey,0,.27,z);for(const x of [-.56,.56])for(const e of [-.42,.42])rod(.17,.1,M.dk,x,.33,z+e,'x');}
+ b(1.98,.06,L,M.floor,0,.4,0);
+ // 옆벽: 문과 문 사이마다 아래판·색 띠·큰 창
+ for(const x of [-M.W,M.W]){b(.05,.16,L-.2,M.dk,x*.96,.32,0);b(.07,.36,L,M.metal,x,2.26,0);b(.085,.07,L,bd,x*1.005,2.38,0);b(.06,.35,L-.04,M.cream,x*.965,2.26,0);
+  for(const [a,c] of segs){const l=c-a,m=(a+c)/2;b(.07,.74,l,M.metal,x,.79,m);b(.085,.13,l,bd,x,1.0,m);b(.05,.74,l-.02,M.cream,x*.965,.79,m);
+   for(const e of [a+.05,c-.05])b(.08,.94,.1,M.dk,x,1.62,e);b(.08,.05,l,M.dk,x,1.18,m);b(.08,.05,l,M.dk,x,2.06,m);pane(glass,.02,.9,l-.1,x,1.62,m);}
+  for(const d of doors){b(.12,.03,DW,bd,x*.98,.435,d);b(.05,.05,.3,M.lit,x*.93,2.13,d);}}
+ // 문짝(두 장씩 양쪽으로)
+ const leaf=(p,gl,x,z)=>{b(.045,.7,.48,M.metal,x*.985,.8,z,p);b(.05,.1,.48,bd,x*.985,1.0,z,p);b(.045,.08,.48,M.metal,x*.985,2.03,z,p);for(const e of [-.21,.21])b(.045,.86,.06,M.metal,x*.985,1.57,z+e,p);pane(gl,.02,.84,.38,x*.985,1.57,z);};
+ const glassMesh=(l,p)=>{const m=new THREE.Mesh(geoJoin(l),M.gl);m.userData.dyn=1;m.renderOrder=3;p.add(m);return m;};
+ g.shut=new THREE.Group();q.add(g.shut);const sg=[];for(const x of [-1,1])for(const d of doors)for(const e of [-1,1])leaf(g.shut,sg,x,d+e*.245);glassMesh(sg,g.shut);
+ g.dr=[0,1].map(s=>[-1,1].map(e=>{const p=new THREE.Group(),l=[],x=(s?-1:1)*(rev?-1:1);p.dz=e;p.visible=false;q.add(p);for(const d of doors)leaf(p,l,x,d+e*.245);glassMesh(l,p);return p;}));
+ // 안: 긴 의자, 손잡이 봉, 손잡이
+ const seatBox=(x,a,c)=>{const l=c-a,m=(a+c)/2;b(.42,.07,l,st,x*.72,.77,m);b(.07,.42,l,st,x*.92,1.02,m);b(.36,.32,l,M.grey,x*.75,.58,m);for(const e of [a,c])if(!(x>0&&e<.5&&e>-1.9))rod(.018,1.94,M.metal,x*.52,1.41,e);};
+ for(const x of [-1,1])segs.forEach(([a,c],i)=>{const lo=i===0?a+.06:a+.05,hi=i===segs.length-1?(cab==='drive'?-9:c-.06):c-.05;if(hi-lo>.3)seatBox(x,lo,hi);});
+ const hh=new THREE.TorusGeometry(.065,.013,5,10);for(const x of [-.5,.5]){const a=-H+.2,c=cab==='drive'?.1:H-.2;rod(.016,c-a,M.metal,x,2.12,(a+c)/2,'z');for(let z=a+.2;z<c-.1;z+=.42){if(x>0&&cab!=='drive'&&z<.1||z<-H+.9)continue; // 차 안 카메라 앞은 비움
+   b(.025,.16,.012,M.cream,x,2.03,z);const t=new THREE.Mesh(hh,M.cream);t.position.set(x,1.89,z);t.rotation.y=Math.PI/2;q.add(t);}}
+ // 지붕: 둥근 단면 + 냉방기 + 안쪽 등
+ const rf=new THREE.Group();q.add(rf);g.roof=rf;{const s=new THREE.Shape();s.moveTo(-1.035,2.42);for(let i=0;i<=12;i++){const a=Math.PI*(1-i/12);s.lineTo(Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.6*1.035,2.44+Math.sin(a)**.7*.27);}s.lineTo(1.035,2.42);
+  const e=new THREE.ExtrudeGeometry(s,{depth:L,bevelEnabled:false,curveSegments:4});e.translate(0,0,-H);const o=new THREE.Mesh(e,M.grey);rf.add(o);b(1.9,.02,L-.1,M.ceil,0,2.41,0,rf);for(const x of [-.32,.32])b(.13,.03,L-.5,M.lit,x,2.39,0,rf);
+  for(const z of L>4.5?[-1.25,1.25]:[-.5])b(1.2,.13,1.5,M.metal,0,2.75,z,rf);}
+ // 머리: 옆모습을 폭만큼 밀어낸 덩어리
+ const nose=(pts,m,w)=>{const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));const e=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});e.translate(0,0,-w/2);e.rotateY(-Math.PI/2);e.translate(0,0,H);return new THREE.Mesh(e,m);};
+ const face=(p,back)=>{const N=new THREE.Group();if(back)N.rotation.y=Math.PI;p.add(N);
+  N.add(nose([[-.02,.26],[.2,.3],[.34,.62],[.35,.86],[-.02,.86]],M.metal,2.04),nose([[-.02,.86],[.35,.86],[.345,1.12],[-.02,1.12]],bd,2.05));
+  for(const x of [-.76,.76])b(.36,.085,.05,back||tail?M.tail:M.head,x,.74,H+.345,N);b(.62,.1,.06,M.dk,0,.34,H+.24,N);
+  if(cab==='drive'){for(const x of [-.98,.98]){const o=b(.09,1.2,.1,M.mask,x,1.7,H+.25,N);o.rotation.x=-.17;}pane(back?glass2:glass1,1.88,1.16,.02,0,1.7,H+.25,-.17);for(const x of [-1,1])N.add(((o)=>{o.position.x=x*.99;return o;})(nose([[-.02,1.12],[.1,1.12],[.02,2.3],[-.02,2.3]],M.mask,.06)));}
+  else N.add(nose([[-.02,1.12],[.345,1.12],[.16,2.3],[-.02,2.42]],M.mask,2.03));
+  N.add(nose(cab==='drive'?[[-.02,2.2],[.17,2.2],[.13,2.42],[-.02,2.58]]:[[-.02,2.38],[.15,2.32],[.08,2.5],[-.02,2.6]],cab==='drive'?M.mask:M.metal,2.0));
+  const d=new THREE.Mesh(new THREE.PlaneGeometry(cab==='drive'?.9:1.0,cab==='drive'?.19:.25),g.ledMat);d.position.set(0,cab==='drive'?2.31:2.12,H+(cab==='drive'?.165:.205));d.rotation.x=-.16;N.add(d);};
+ const glass1=[],glass2=[];g.ledMat=cab==='drive'?(M.ledDrive=M.ledDrive||new THREE.MeshBasicMaterial({map:M.ledTex('직접 운전')})):M.ledMat;
+ face(q,false);
+ if(cab==='drive')face(q,true);
+ else{ // 뒤쪽 끝: 옆 칸으로 이어지는 통로 / 앞쪽 끝: 운전실 벽 + 안내 화면
+  for(const x of [-.74,.74]){b(.52,2,.06,M.cream,x,1.42,-H+.03);b(.06,1.9,.2,M.dk,x*.72,1.4,-H-.08);}b(.96,.34,.06,M.cream,0,2.26,-H+.03);b(1.1,.06,.2,M.dk,0,2.3,-H-.08);b(1.0,.05,.26,M.dk,0,.4,-H-.1);
+  b(1.96,2,.04,M.cream,0,1.42,H-.02);b(.7,1.5,.02,M.grey,0,1.2,H-.05);const s=new THREE.Mesh(new THREE.PlaneGeometry(.9,.225),M.ledMat);s.position.set(0,2.2,H-.05);s.rotation.y=Math.PI;q.add(s);}
+ if(glass1.length){const all=glass1.concat(glass2.map(k=>k.rotateY(Math.PI)));glass.push(...all);}
+ glassMesh(glass,q);
+ if(cab==='drive'){// 운전대: 높인 바닥, 의자, 계기판, 손잡이
+  b(1.9,.1,1.7,M.floor,0,.48,H-.86);b(.5,.09,.46,st,MSEAT[0],.9,MSEAT[1]);b(.5,.52,.08,st,MSEAT[0],1.2,MSEAT[1]-.25);b(.16,.36,.16,M.dk,MSEAT[0],.7,MSEAT[1]);
+  b(1.6,.5,.3,M.mask,0,.8,H-.12);const t=b(1.6,.05,.5,M.grey,0,1.06,H-.2);t.rotation.x=.28;
+  for(const [x,c] of [[-.5,0x2bd0a0],[-.02,0x4aa8f0]]){const o=b(.36,.015,.24,new THREE.MeshBasicMaterial({color:c}),x,1.1,H-.22);o.rotation.x=.28;}
+  const lv=new THREE.Group();lv.position.set(MSEAT[0],1.02,H-.36);q.add(lv);g.lever=lv;b(.05,.26,.05,M.dk,0,.13,0,lv);b(.34,.05,.05,bd,0,.27,0,lv);}
+ g.userData.dyn=1;return g;}
+// 타고 있을 때 카메라를 칸 안에 가둠(보이지 않는 상자. blockers에 넣어 loop.js의 카메라 충돌을 그대로 씀)
+function metroShell(g,L,on){const m=new THREE.Mesh(new THREE.BoxGeometry(1.86,1.96,L-.1),new THREE.MeshBasicMaterial({side:THREE.BackSide}));m.position.y=1.4;m.visible=false;m.userData.dyn=1;m.raycast=(r,h)=>{if(!on())return;m.updateWorldMatrix(true,false);THREE.Mesh.prototype.raycast.call(m,r,h);};g.add(m);blockers.push(m);return m;}
+function metroDoors(g,side,k){const on=k>.004;g.shut.visible=!on;g.dr.forEach((r,s)=>r.forEach(p=>{p.visible=on;p.position.z=on&&s===side?p.dz*.47*k:0;}));} // k 0 닫힘 → 1 열림
+function metroMerge(g){const v=g.visible;g.visible=true;const S=[g.shut,g.roof,...g.dr[0],...g.dr[1]],w=S.map(o=>o.visible);S.forEach(o=>o.visible=true);if(g.lever)S.push(g.lever);mergeUnder(g,new Set(S));for(const o of S)if(o!==g.lever)mergeUnder(o);w.forEach((x,i)=>S[i].visible=x);g.visible=v;}
+// ---- 소리(전부 합성) ----
+function doorSnd(open,v=.1){if(!ok()||v<=.002)return;const t=AC.currentTime;S.noise(t,.5,v*1.1,'bandpass',open?1500:1100,1.2);S.noise(t+.62,.09,v*1.8,'lowpass',260,1);if(!open)for(let i=0;i<4;i++)S.tone(i%2?988:1319,t-.0+i*.17,.16,v*.35,'triangle');}
+function arriveSnd(v=.07){if(!ok()||v<=.002)return;const t=AC.currentTime;[[784,0],[988,.19],[1175,.38],[1568,.57],[1319,.86],[1568,1.05]].forEach(([f,d])=>{S.tone(f,t+d,.7,v);S.tone(f*2,t+d,.35,v*.2);});}
+function hornSnd(v=.1){if(!ok()||v<=.002)return;const t=AC.currentTime;for(const f of [370,466,554])S.tone(f,t,.85,v*.5,'sawtooth');}
+function thumpSnd(v){if(!ok()||v<=.002)return;const t=AC.currentTime;S.noise(t,.07,v,'lowpass',240,1.2);S.noise(t+.105,.08,v*.8,'lowpass',200,1.2);S.noise(t,.03,v*.16,'highpass',2400,1);} // 덜컹(이음매 두 번)
+// 모터: 속도에 따라 계단처럼 올라가는 인버터 소리 + 바람 소리. 한 번 만들어 계속 씀
+function motorSnd(v,push,near){if(!ok())return;const m=METRO,t=AC.currentTime;
+ if(!m.o){if(v<.3||near<=0)return;m.g=AC.createGain();m.g.gain.value=0;m.lp=AC.createBiquadFilter();m.lp.type='lowpass';m.lp.frequency.value=1500;m.g.connect(m.lp);m.lp.connect(master);m.o=[1,1.503].map((k,i)=>{const o=AC.createOscillator(),h=AC.createGain();o.type=i?'sine':'triangle';h.gain.value=i?.5:1;o.connect(h);h.connect(m.g);o.start();o.k=k;return o;});
+  const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.7;m.w=AC.createGain();m.w.gain.value=0;n.connect(f);f.connect(m.w);m.w.connect(master);n.start();}
+ const st=v<2.2?0:v<5?1:2,f=[190+v*70,170+v*52,120+v*46][st];m.o.forEach(o=>o.frequency.setTargetAtTime(f*o.k,t,.05));
+ m.g.gain.setTargetAtTime(v>.2?near*(.010+.016*push):0,t,.12);m.w.gain.setTargetAtTime(near*.05*Math.min(1,v/10)*(METRO.tun?1.9:1),t,.15);}
+// ===== 🚇 전동차 노선 (2026-12-22 레일, 2026-12-23 전동차로) =====
+// 역 4개. 역에서 「전동차 타기」 → 갈 곳 고르기 → 문으로 들어가 옆 의자에 앉아 이동. 내 화면의 전동차는 늘 가까운 역에 와서 문을 열고 기다림.
+// 다른 손님이 타고 가면 그 자리에 칸 하나를 그려 줌. 차 모형과 소리는 metro.js(전부 합성음).
+const TRAIN={ride:null,s:0,v:0,at:0,want:0,ph:0,chk:0,VM:10.2,AC:3.6,GAP:2.65,door:1,peers:[]};
+TRAIN.curve=new THREE.CatmullRomCurve3(RAIL_PTS.map(a=>new THREE.Vector3(a[0],0,a[1])),false,'centripetal');TRAIN.curve.arcLengthDivisions=1800;TRAIN.L=TRAIN.curve.getLength();
 const STN=[ // p 내리는 자리, c 승강장 중심, w 승강장 크기(x,z)
- {n:'출발역',z:'A',at:[-22.35,1],p:[-25.6,1],c:[-24.4,1],w:[2,9]},{n:'숲속역',z:'B',at:[-33.6,-54],p:[-37.6,-54],c:[-36.3,-54],w:[2.4,8]},
- {n:'폭포역',z:'C',at:[6,-44.2],p:[6,-48],c:[6,-46.6],w:[9,2.2]},{n:'장터역',z:'D',at:[48.8,-16],p:[53,-16],c:[51.6,-16],w:[2.4,9]}];
-STN.forEach(S=>{let b=0,d=1e9;for(let i=0;i<=900;i++){const p=TRAIN.curve.getPointAt(i/900),q=Math.hypot(p.x-S.at[0],p.z-S.at[1]);if(q<d){d=q;b=i/900*TRAIN.L;}}S.s=b;});
+ {n:'출발역',z:'A',at:[-22.2,1],p:[-25.6,1],c:[-24.4,1],w:[2,9]},{n:'숲속역',z:'B',at:[-33.6,-54],p:[-37.6,-54],c:[-36.3,-54],w:[2.4,8]},
+ {n:'폭포역',z:'C',at:[6,-44.3],p:[6,-48],c:[6,-46.6],w:[9,2.2]},{n:'장터역',z:'D',at:[48.8,-16],p:[53,-16],c:[51.6,-16],w:[2.4,9]}];
+STN.forEach(S=>{let b=0,d=1e9;for(let i=0;i<=3600;i++){const p=TRAIN.curve.getPointAt(i/3600),q=Math.hypot(p.x-S.at[0],p.z-S.at[1]);if(q<d){d=q;b=i/3600*TRAIN.L;}}S.s=b;});
 TRAIN.s=STN[0].s;
-{// ---- 레일·침목·자갈 ----
- const C=TRAIN.curve,L=TRAIN.L,n=Math.floor(L/.75),o=new THREE.Object3D(),tie=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,.1,.24),lam(0x5a4030),n);
+// 레일을 따라가는 띠(ribbon: 눕힌 것, fence: 세운 것)
+function railPts(s0,s1,f){const n=Math.max(2,Math.ceil((s1-s0)/.6)),C=TRAIN.curve;for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n,u=Math.min(1,s/TRAIN.L),p=C.getPointAt(u),t=C.getTangentAt(u);f(i,n,p.x,p.z,t.z,-t.x,s);}} // (법선은 앞을 볼 때 왼쪽이 +)
+function railMesh(P,U,I,mat){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.userData.dyn=1;scene.add(m);return m;}
+function railRibbon(s0,s1,off,w,y,mat){const P=[],U=[],I=[];railPts(s0,s1,(i,n,x,z,nx,nz,s)=>{for(const k of [-1,1]){P.push(x+nx*(off+k*w/2),y,z+nz*(off+k*w/2));U.push(k,s/2);}if(i<n){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}});return railMesh(P,U,I,mat);}
+function railFence(s0,s1,off,y0,y1,mat){const P=[],U=[],I=[];railPts(s0,s1,(i,n,x,z,nx,nz,s)=>{for(const y of [y0,y1]){P.push(x+nx*off,y,z+nz*off);U.push(s/2,y);}if(i<n){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}});return railMesh(P,U,I,mat);}
+function railSpans(test){const o=[];let on=null;for(let s=0;s<=TRAIN.L;s+=.4){const p=TRAIN.curve.getPointAt(Math.min(1,s/TRAIN.L)),t=test(p.x,p.z);if(t&&on===null)on=s;if(!t&&on!==null){o.push([on,s]);on=null;}}return o;}
+TRAIN.tunnels=[...railSpans((x,z)=>x<-12&&z<-71.5),...railSpans((x,z)=>x>46&&z<-55.5)];
+TRAIN.bridge=railSpans((x,z)=>((x-ZPOND.x)/(ZPOND.rx+1.2))**2+((z-ZPOND.z)/(ZPOND.rz+1.2))**2<1.12);
+{// ---- 레일·콘크리트 침목·자갈 ----
+ const C=TRAIN.curve,L=TRAIN.L,n=Math.floor(L/.75),o=new THREE.Object3D(),ds={side:THREE.DoubleSide},con=lam(0xaaa69e,ds),con2=lam(0xc3c0b8,ds),tie=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,.1,.24),lam(0x9b978f),n);
  for(let i=0;i<n;i++){const u=(i+.5)/n,p=C.getPointAt(u),t=C.getTangentAt(u);o.position.set(p.x,.05,p.z);o.rotation.y=Math.atan2(t.x,t.z);o.updateMatrix();tie.setMatrixAt(i,o.matrix);}tie.userData.dyn=1;tie.frustumCulled=false;scene.add(tie);
- const strip=(off,w,y,mat)=>{const N=260,P=[],U=[],I=[];for(let i=0;i<=N;i++){const u=i/N,p=C.getPointAt(u),t=C.getTangentAt(u),nx=t.z,nz=-t.x;for(const k of [-1,1]){P.push(p.x+nx*(off+k*w/2),y,p.z+nz*(off+k*w/2));U.push(k,u*L/2);}if(i<N){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.userData.dyn=1;scene.add(m);};
- strip(0,2.7,.012,lam(0x7a736a,{side:THREE.DoubleSide}));for(const k of [-.55,.55]){strip(k,.09,.17,lam(0xb9bec4,{side:THREE.DoubleSide}));strip(k,.14,.11,lam(0x6a4a3a,{side:THREE.DoubleSide}));}
- // 출발역 끝 막이, 마당 안 레일은 부딪힘
- for(const [x,z] of [RAIL_PTS[0],RAIL_PTS[RAIL_PTS.length-1]]){cBox(1.7,.5,.3,lam(0xc0392b),x,.55,z);cBox(.2,.6,.2,lam(0x4a3222),x-.6,.3,z);cBox(.2,.6,.2,lam(0x4a3222),x+.6,.3,z);}
- boxes.push({x0:-23.3,x1:-21.1,z0:-4.6,z1:6.3,lv:0});}
-{// ---- 역: 승강장 + 지붕 + 역 이름판 ----
- const wd=lam(0x9a7350),pt=lam(0x4a3222),rf=lam(0x3a4252),bn=lam(0x7a5838);
- STN.forEach(S=>{const [x,z]=S.c,[w,d]=S.w,lx=w>d;cBox(w,.1,d,wd,x,.055,z);
+ railRibbon(0,L,0,2.7,.012,lam(0x7a736a,ds));for(const k of [-.55,.55]){railRibbon(0,L,k,.09,.17,lam(0xc6cbd0,ds));railRibbon(0,L,k,.14,.11,lam(0x5f5a58,ds));}
+ // 양 끝 막이, 마당 안 레일은 부딪힘
+ for(const [x,z] of [RAIL_PTS[0],RAIL_PTS[RAIL_PTS.length-1]]){cBox(1.8,.5,.3,lam(0xf2c230),x,.6,z);cBox(1.84,.12,.32,lam(0x1b1d20),x,.6,z);for(const k of [-.6,.6])cBox(.2,.6,.2,lam(0x55595e),x+k,.3,z);}
+ boxes.push({x0:-23.3,x1:-21.1,z0:-4.6,z1:7.5,lv:0});
+ // 연못 다리: 콘크리트 상판 + 낮은 난간 + 불빛 기둥
+ const lp=[];TRAIN.bridge.forEach(([a,b])=>{railRibbon(a,b,0,3.5,.05,con);for(const k of [-1.72,1.72]){railFence(a,b,k,0,.42,con2);railRibbon(a,b,k,.2,.43,con2);}for(let s=a+2;s<b;s+=7){const p=C.getPointAt(s/L),t=C.getTangentAt(s/L),k=(lp.length%2?1:-1)*1.86;lp.push([p.x+t.z*k,p.z-t.x*k]);}});
+ const ps=new THREE.InstancedMesh(new THREE.CylinderGeometry(.035,.045,1.5,6),lam(0x4a4f55),lp.length),ls=new THREE.InstancedMesh(new THREE.SphereGeometry(.1,10,8),lampMat,lp.length);o.rotation.set(0,0,0);lp.forEach(([x,z],i)=>{o.position.set(x,.95,z);o.updateMatrix();ps.setMatrixAt(i,o.matrix);o.position.y=1.75;o.updateMatrix();ls.setMatrixAt(i,o.matrix);});for(const m of [ps,ls]){m.userData.dyn=1;m.frustumCulled=false;scene.add(m);}
+ // ---- 터널: 불 켜진 콘크리트 굴 + 이끼 언덕 ----
+ const tt=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#4b4e54';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=64){g.fillStyle='rgba(20,22,26,.55)';g.fillRect(0,y,w,3);}for(const x of [58,198]){g.fillStyle='rgba(24,26,30,.8)';g.fillRect(x-7,0,2,h);g.fillRect(x+8,0,2,h);} // u: 왼벽 0 → 천장 .5 → 오른벽 1
+  for(const x of [76,180])for(const y of [128,384]){const r=g.createRadialGradient(x,y,4,x,y,86);r.addColorStop(0,'rgba(255,244,214,.75)');r.addColorStop(1,'rgba(255,240,205,0)');g.fillStyle=r;g.fillRect(x-90,y-90,180,180);g.fillStyle='#fffdf4';g.fillRect(x-3,y-34,6,68);}});tt.wrapT=THREE.RepeatWrapping;
+ const tm=new THREE.MeshBasicMaterial({map:tt,side:THREE.DoubleSide}),mo=lam(0x46603a,{side:THREE.DoubleSide,flatShading:true}),sec=[];for(let i=0;i<=14;i++){const f=i/14;if(f<.2)sec.push([-2.15,f/.2*1.7]);else if(f>.8)sec.push([2.15,(1-f)/.2*1.7]);else{const a=Math.PI*(1-(f-.2)/.6);sec.push([Math.cos(a)*2.15,1.7+Math.sin(a)*1.85]);}}
+ const room=(x,z,nx,nz,k,max)=>{let w=max;while(w>2.6&&ZSHAPE.some(q=>zoneIn(q,x+nx*k*w,z+nz*k*w,.5)))w-=.25;return w;}; // 걸어 다니는 곳은 덮지 않음
+ const tp=[];
+ TRAIN.tunnels.forEach(([a,b])=>{const M=sec.length,P=[],U=[],I=[],Q=[],V=[],J=[],K=14,mid=b-a;
+  railRibbon(a,b,0,4.3,.02,new THREE.MeshBasicMaterial({color:0x35373b,side:THREE.DoubleSide}));
+  railPts(a,b,(i,n,x,z,nx,nz,s)=>{sec.forEach(([k,y],j)=>{P.push(x+nx*k,y,z+nz*k);U.push(j/(M-1),(s-a)/8);if(i<n&&j<M-1){const c=i*M+j;I.push(c,c+1,c+M,c+1,c+M+1,c+M);}});
+   const f=Math.min(1,(s-a)/6,(b-s)/6),e=f*f*(3-2*f),wl=room(x,z,nx,nz,1,3.1+3.9*e),wr=room(x,z,nx,nz,-1,3.1+3.9*e),h=4.3+2*e+Math.sin(s*.9)*.25*e;
+   for(let j=0;j<=K;j++){const t=Math.PI*(1-j/K),c=Math.cos(t),y=Math.sin(t),w=c<0?wr:wl,r=1+Math.sin(s*1.7+j*2.3)*.035*e;Q.push(x+nx*Math.sign(c)*Math.abs(c)**.55*w*r,h*Math.max(0,y)**.55*r-.02,z+nz*Math.sign(c)*Math.abs(c)**.55*w*r);V.push(0,0);if(i<n&&j<K){const q=i*(K+1)+j;J.push(q,q+1,q+K+1,q+1,q+K+2,q+K+1);}}
+   if(i%5===3&&e>.9)for(const k of [-1,1])tp.push([x+nx*k*rnd(.6,2.6),h-.7,z+nz*k*rnd(.6,2.6)]);});
+  const tube=railMesh(P,U,I,tm);blockers.push(tube);railMesh(Q,V,J,mo); // 카메라가 굴 밖으로 나가지 않게
+  // 입구 벽
+  for(const s of [a,b]){const p=C.getPointAt(s/L),t=C.getTangentAt(s/L),sh=new THREE.Shape();sh.moveTo(-3.3,0);sh.lineTo(-3.3,4.1);sh.lineTo(-2.7,4.7);sh.lineTo(2.7,4.7);sh.lineTo(3.3,4.1);sh.lineTo(3.3,0);sh.lineTo(2.1,0);for(let j=M-1;j>=0;j--)sh.lineTo(sec[j][0]*.985,sec[j][1]*.985);sh.lineTo(-2.1,0);
+   const w=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:false}),con2);w.position.set(p.x,0,p.z);w.rotation.y=Math.atan2(t.x,t.z);w.translateZ(-.25);w.userData.dyn=1;scene.add(w);
+   for(const e of [0,Math.PI]){const n=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.42),litSign('노곤 터널','#23282e','#fff6e6',380,84,48));n.position.set(p.x,4.18,p.z);n.rotation.y=Math.atan2(t.x,t.z)+e;n.translateZ(.27);scene.add(n);}}});
+ const pn=new THREE.InstancedMesh(new THREE.ConeGeometry(1.1,3.6,7),lam(0x2c4a34,{flatShading:true}),tp.length);tp.forEach(([x,y,z],i)=>{const k=rnd(.7,1.25);o.position.set(x,y+1.8*k,z);o.rotation.set(0,rnd(0,6),0);o.scale.setScalar(k);o.updateMatrix();pn.setMatrixAt(i,o.matrix);});pn.userData.dyn=1;pn.frustumCulled=false;scene.add(pn);}
+{// ---- 역: 콘크리트 승강장 + 노란 점자 띠 + 스크린도어 + 흰 지붕 + 역 이름판 ----
+ const pf=lam(0xbab8b2),ye=lam(0xf2c230),st=lam(0x6a7077),wh=lam(0xe9ecee),bd=lam(0xd8452c),ce=lam(0xe4e2dc,{emissive:0x5a5852}),lit=METRO.lit,gl=[];
+ const sign=i=>{const S=STN[i],a=STN[i-1],b=STN[i+1];return canvasTexF(640,200,(g,w,h)=>{const F='"SUIT","Noto Sans KR",sans-serif';g.fillStyle='#fbfbf8';g.fillRect(0,0,w,h);g.fillStyle='#d8452c';g.fillRect(0,132,w,20);g.textAlign='center';g.textBaseline='middle';
+   g.fillStyle='#fff';g.strokeStyle='#d8452c';g.lineWidth=12;g.beginPath();g.arc(w/2,142,26,0,7);g.fill();g.stroke();g.fillStyle='#22262b';g.font='bold 26px '+F;g.fillText(String(i+1),w/2,144);g.font='bold 76px '+F;g.fillText(S.n,w/2,66);
+   g.font='500 28px '+F;g.fillStyle='#4a5058';g.textAlign='left';if(a)g.fillText('◀ '+a.n,22,178);g.textAlign='right';if(b)g.fillText(b.n+' ▶',w-22,178);},['SUIT']);};
+ STN.forEach((S,i)=>{const [x,z]=S.c,[w,d]=S.w,lx=w>d,len=lx?w:d;cBox(w,.1,d,pf,x,.055,z);
   const out=lx?[0,-1]:[Math.sign(S.p[0]-S.at[0]),0];S.face=Math.atan2(-out[0],-out[1]);
-  const r=cBox(lx?w-1:2.6,.12,lx?2.6:d-1,rf,x+out[0]*.2,3,z+out[1]*.2);cBox(lx?w-1.4:.5,.22,lx?.5:d-1.4,rf,x+out[0]*.2,3.15,z+out[1]*.2);
-  for(const k of [-1,1]){const px=lx?x+k*(w/2-.9):x+out[0]*.8,pz=lx?z+out[1]*.8:z+k*(d/2-.9);cBox(.16,3,.16,pt,px,1.5,pz);circles.push({x:px,z:pz,r:.16,lv:0});}
-  // 역 이름판(양면)
-  const sx=lx?x+w/2-2.4:x+out[0]*.8,sz=lx?z+out[1]*.8:z+d/2-2.2;for(const k of [0,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.62),litSign('🚂 '+S.n,'#fff6e6','#a8401a',440,144,66));m.position.set(sx+(lx?0:(k?-.02:.02)),2.35,sz+(lx?(k?-.02:.02):0));m.rotation.y=(lx?0:Math.PI/2)+(k?Math.PI:0);scene.add(m);}
-  const l=new THREE.PointLight(0xffc98a,1,11,1.8);l.position.set(x+out[0]*.4,2.6,z+out[1]*.4);scene.add(l);
-  const lm=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),lampMat);lm.position.set(x+out[0]*.4,2.75,z+out[1]*.4);scene.add(lm);});}
-// ---- 기차 두 칸 ----
-function trainCar(front){const g=new THREE.Group(),red=lam(0xc23a28),cr=lam(0xf4e6c8),dk=lam(0x2c2a2e),wd=lam(0x9a6a3c),go=lam(0xe0b040,{emissive:0x2a1c00});
- const b=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;};
- b(1.5,.16,2.9,dk,0,.34,0);b(1.56,.5,.1,red,0,.68,-1.42);b(1.56,.5,.1,red,0,.68,1.42);b(.08,.42,2.9,red,-.76,.63,0);b(.08,.42,1.0,red,.76,.63,-.95);b(.08,.42,1.0,red,.76,.63,.95);b(1.6,.06,.12,cr,0,.95,-1.42);b(1.6,.06,.12,cr,0,.95,1.42);b(.1,.06,2.9,cr,-.76,.86,0);
- for(const z of [-.75,.65]){b(1.3,.1,.5,wd,0,.62,z);b(1.3,.5,.08,wd,0,.88,z-.28);}
- for(const x of [-.72,.72])for(const z of [-1.38,1.38])b(.07,1.5,.07,dk,x,1.55,z);
- const rf=new THREE.Group();g.add(rf);g.roof=rf;rf.add(b(1.8,.09,3.2,red,0,2.34,0),b(1.5,.1,2.9,cr,0,2.43,0)); // 타는 동안은 지붕을 숨겨 내가 보이게
- for(const x of [-.55,.55])for(const z of [-.9,.9]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.1,16),dk);w.rotation.z=Math.PI/2;w.position.set(x,.38,z);w.position.y=.36;g.add(w);}
- for(const z of [-1,0,1])for(const x of [-.86,.86]){const l=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),lampMat);l.position.set(x,2.2,z);g.add(l);}
- if(front){// 기관부: 짧은 보일러 + 굴뚝(온천표) + 앞등
-  b(1.3,.7,.9,dk,0,.75,1.9);const bo=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1,18),red);bo.rotation.x=Math.PI/2;bo.position.set(0,1.15,1.95);g.add(bo);const ca=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.08,18),go);ca.rotation.x=Math.PI/2;ca.position.set(0,1.15,2.46);g.add(ca);
-  const st=new THREE.Mesh(new THREE.CylinderGeometry(.2,.13,.6,12),dk);st.position.set(0,1.8,2.05);g.add(st);const li=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),lampMat);li.position.set(0,1.15,2.54);g.add(li);
-  const s=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),signMat('♨','#e0b040','#7a1a10',128,128,96));s.position.set(0,.68,2.36);g.add(s);}
- return g;}
-TRAIN.cars=[trainCar(1),trainCar(0)];TRAIN.cars.forEach(g=>{g.userData.dyn=1;scene.add(g);});TRAIN.spare=[0,1,2].map(()=>{const g=trainCar(0);g.visible=false;scene.add(g);return g;});
-TRAIN.puff=[...Array(10)].map(()=>{const o={s:mkSprite(),life:Math.random(),sp:.8,x:0,z:-500,drift:rnd(-.3,.3),kind:4};return o;});
+  const at=(o,y,l,m,W,H,D)=>cBox(lx?W:D,H,lx?D:W,m,x+(lx?l:out[0]*o),y,z+(lx?out[1]*o:l)); // o 레일에서 멀어지는 쪽, l 승강장을 따라
+  const ed=-(lx?d:w)/2;S.edge=ed;at(ed+.34,.112,0,ye,len,.012,.2);at(ed+.02,.09,0,wh,len,.05,.1);
+  // 스크린도어: 문 자리(±1.45, ±3.85)는 비워 둠
+  for(const [a,b] of [[-3.3,-2],[-.9,.9],[2,3.3]]){const m=(a+b)/2,l=b-a;at(ed+.09,.62,m,wh,l,1.0,.07).scale.y=.42;at(ed+.09,1.36,m,bd,l,.07,.09);for(const e of [a+.04,b-.04])at(ed+.09,.75,e,st,.08,1.3,.1);
+   const k=new THREE.BoxGeometry(lx?l-.1:.02,.55,lx?.02:l-.1);k.translate(x+(lx?m:out[0]*(ed+.09)),1.08,z+(lx?out[1]*(ed+.09):m));gl.push(k);}
+  // 지붕과 등
+  at(.35,3.02,0,wh,len-.6,.14,2.7);at(.35,2.93,0,ce,len-.8,.05,2.4);for(const o of [-.5,.9])at(o,2.89,0,lit,len-1.6,.03,.1);
+  for(const k of [-1,1]){const l=k*(len/2-.9);at(.85,1.5,l,st,.14,3,.14);circles.push({x:lx?x+l:x+out[0]*.85,z:lx?z+out[1]*.85:z+l,r:.16,lv:0});}
+  const tx=sign(i),sm=lam(0xffffff,{map:tx});sm.emissive.setHex(0x9a968c);sm.emissiveMap=tx;at(.85,2.42,1.7,st,2.0,.68,.05);
+  for(const k of [0,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.92,.6),sm),o=.85+(k?.03:-.03);m.position.set(lx?x+1.7:x+out[0]*o,2.42,lx?z+out[1]*o:z+1.7);m.rotation.y=S.face+(k?Math.PI:0);scene.add(m);}
+  const l=new THREE.PointLight(0xfff0d8,1,11,1.8);l.position.set(x+out[0]*.4,2.6,z+out[1]*.4);scene.add(l);});
+ const m=new THREE.Mesh(geoJoin(gl),METRO.gl);m.userData.dyn=1;scene.add(m);}
+// ---- 전동차 두 칸(뒤 칸은 돌려놓아 어느 쪽으로 가도 앞뒤가 같음) ----
+{const o={L:5,doors:[-1.2,1.2],band:0xd8452c,seat:0xb8452a};TRAIN.cars=[metroCar(o),metroCar({...o,rev:1,tail:1})];TRAIN.cars.forEach(g=>scene.add(g));TRAIN.spare=[0,1,2].map(()=>{const g=metroCar(o);g.visible=false;scene.add(g);return g;});}
 const _tp=new THREE.Vector3(),_tt=new THREE.Vector3();
 function trainAt(s){const u=Math.max(0,Math.min(1,s/TRAIN.L));TRAIN.curve.getPointAt(u,_tp);TRAIN.curve.getTangentAt(u,_tt);return [_tp.x,_tp.z,Math.atan2(_tt.x,_tt.z)];}
-// ---- 소리 ----
-function whistleSnd(v=.1){if(!ok()||v<=0)return;const t=AC.currentTime;[[622,0,.32],[740,0,.32],[622,.42,.9],[740,.42,.9],[932,.42,.9]].forEach(([f,d,l])=>S.tone(f,t+d,l,v*.4,'triangle'));S.noise(t,.3,v*.3,'bandpass',1800,2);S.noise(t+.42,.8,v*.3,'bandpass',1800,2);}
-function chugSnd(k,v){if(!ok()||v<=0)return;const t=AC.currentTime;S.noise(t,.09,v*(k%4?.55:.9),'bandpass',k%2?420:300,1.1);S.noise(t+.005,.03,v*.35,'highpass',2600,1);}
-function dingSnd(v=.08){if(!ok())return;const t=AC.currentTime;[1047,1319,1568].forEach((f,i)=>S.tone(f,t+i*.14,.9,v));}
+function carAt(s){const a=trainAt(s-1.5),b=trainAt(s+1.5);return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(b[0]-a[0],b[1]-a[1])];} // 앞뒤 대차가 레일 위에
+const inTunnel=s=>TRAIN.tunnels.some(t=>s>t[0]&&s<t[1]);
 // ---- 고르는 창 ----
-{const st=document.createElement('style');st.textContent=`#railPan{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(340px,92vw);background:#fff8ea;color:#3a2414;border:3px solid #b8452a;border-radius:18px;padding:14px;z-index:31;display:none;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 15px 'Noto Sans KR',sans-serif}
+{const st=document.createElement('style');st.textContent=`#railPan{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(340px,92vw);background:#fff8ea;color:#3a2414;border:3px solid #d8452c;border-radius:18px;padding:14px;z-index:31;display:none;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 15px 'Noto Sans KR',sans-serif}
 #railPan.show{display:block}#railPan h4{margin:0 0 10px;font-size:16px;font-weight:600}#railPan button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;margin-top:6px;padding:8px 14px;border:1px solid #dcbf98;border-radius:12px;background:#fff;color:#3a2414;font:500 15px 'Noto Sans KR',sans-serif;cursor:pointer}
 #railPan button small{color:#8a6a4a;font-size:12px}#railPan button:disabled{opacity:.45;cursor:default}#railPan #railX{justify-content:center;background:none;border:none;min-height:36px;color:#8a6a4a}`;document.head.appendChild(st);
- const b=document.createElement('button');b.className='btn hi ctx';b.id='railBtn';b.textContent='🚂 기차 타기';$('peelBtn').after(b);
+ const b=document.createElement('button');b.className='btn hi ctx';b.id='railBtn';b.textContent='🚇 전동차 타기';$('peelBtn').after(b);
  const p=document.createElement('div');p.id='railPan';document.body.appendChild(p);const D=['첫 탕 · 탈의실','큰 노천탕 · 히노키탕 · 쑥탕 · 사우나','폭포 전망탕 · 폭포탕 · 슬라이드','귤탕 · 바나나우유탕 · 노점 · 매점'];
  b.onclick=()=>{const k=railNear();if(k<0)return;p.innerHTML='<h4>어디로 갈까요?</h4>';STN.forEach((S,i)=>{const q=document.createElement('button');q.dataset.i=i;q.innerHTML=`<span>${ZNAME[S.z]}</span><small>${i===k?'지금 여기':D[i]}</small>`;q.disabled=i===k;q.onclick=()=>{p.classList.remove('show');railGo(k,i);};p.appendChild(q);});
   const x=document.createElement('button');x.id='railX';x.textContent='닫기';x.onclick=()=>p.classList.remove('show');p.appendChild(x);p.classList.add('show');};}
 function railNear(){return level===0&&!TRAIN.ride&&!MC.on&&!cur&&!SLIDE.ride?STN.findIndex(S=>Math.abs(pos.x-S.c[0])<S.w[0]/2+1.8&&Math.abs(pos.z-S.c[1])<S.w[1]/2+1.2):-1;}
 function railGo(a,b){if(TRAIN.ride||a===b)return;lying=null;if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}
- MC.free=false;TRAIN.s=STN[a].s;TRAIN.v=0;TRAIN.at=a;TRAIN.dir=b>a?1:-1;TRAIN.ride={a,b,ph:'on',t:0,from:[pos.x,pos.z]};whistleSnd(.12);$('railBtn').classList.remove('show');$('mcBtn').classList.remove('show');}
+ MC.free=false;TRAIN.s=STN[a].s;TRAIN.v=0;TRAIN.at=a;TRAIN.dir=b>a?1:-1;TRAIN.door=1;METRO.ledMat.map=METRO.led[b];TRAIN.ride={a,b,ph:'on',t:0,from:[pos.x,pos.z]};$('railBtn').classList.remove('show');$('mcBtn').classList.remove('show');}
 const railHeading=()=>{const r=trainAt(TRAIN.s);return r[2]+(TRAIN.dir<0?Math.PI:0);};
 TRAIN.dir=1;
+const RSEAT=[-.68,.42]; // 앉는 자리(앞칸 좌표, 오른쪽 의자에서 왼쪽을 봄)
+TRAIN.shell=metroShell(TRAIN.cars[0],5,()=>TRAIN.ride&&/shut|go|open/.test(TRAIN.ride.ph));
 function trainFrame(dt){const T=TRAIN,R=T.ride;
- if(!T.merged){T.merged=1;[...T.cars,...T.spare].forEach(g=>{const v=g.visible;g.visible=true;mergeUnder(g,new Set([g.roof]));mergeUnder(g.roof);g.visible=v;});} // 그리기 수 줄이기(perf.js가 준비된 뒤)
+ if(!T.merged){T.merged=1;[...T.cars,...T.spare].forEach(metroMerge);} // 그리기 수 줄이기(perf.js가 준비된 뒤)
  // 달리기: 목표 역까지 가속·감속
  const move=(goal,vm)=>{const d=goal-T.s,ad=Math.abs(d);if(ad<.03){T.s=goal;T.v=0;return true;}T.dir=d>0?1:-1;T.v=Math.min(T.v+T.AC*dt,vm,Math.sqrt(2*T.AC*ad)+.15);const st=Math.min(ad,T.v*dt);T.s+=T.dir*st;T.ph+=st;return false;};
- let arrived=false;T.cars.forEach(g=>{g.roof.visible=!R&&!MC.on;});
+ let arrived=false;
  if(R){R.t+=dt;
   if(R.ph==='go')arrived=move(STN[R.b].s,T.VM);}
  else if(MC.on)mcDrive(dt);
- else if(started&&level===0){let k=0,bd=1e9;STN.forEach((S,i)=>{const d=Math.hypot(pos.x-S.at[0],pos.z-S.at[1]);if(d<bd){bd=d;k=i;}});if(Math.abs(STN[k].s-T.s)>70&&bd>25)T.s=STN[k].s+(STN[k].s>T.s?-30:30);T.want=k;if(move(STN[k].s,14))T.at=k;}
+ else if(started&&level===0){let k=0,bd=1e9;STN.forEach((S,i)=>{const d=Math.hypot(pos.x-S.at[0],pos.z-S.at[1]);if(d<bd){bd=d;k=i;}});if(Math.abs(STN[k].s-T.s)>70&&bd>25)T.s=STN[k].s+(STN[k].s>T.s?-30:30);if(T.want!==k)METRO.ledMat.map=METRO.led[k];T.want=k;if(move(STN[k].s,13))T.at=k;}
  mcFollow(dt);
- // 칸 놓기(앞칸이 진행 방향). 출발역·장터역 끝에서도 칸이 레일 위에 있도록 가운데를 기준으로
- const seat=[];T.cars.forEach((g,i)=>{const s=T.s+T.dir*(i?-1.75:1.75),[x,z,y]=trainAt(s);g.position.set(x,Math.sin(T.ph*2.1+i)*.008*Math.min(1,T.v/4),z);g.rotation.y=y+(T.dir<0?Math.PI:0);seat.push([x,z,g.rotation.y]);});
- if(R){const [x,z,ry]=seat[0],sx=x+Math.sin(ry)*.6-Math.cos(ry)*.3,sz=z+Math.cos(ry)*.6+Math.sin(ry)*.3;
-  if(R.ph==='on'){const f=Math.min(1,R.t/.7);pos.set(R.from[0]+(sx-R.from[0])*f,.45*f+Math.sin(f*Math.PI)*.25,R.from[1]+(sz-R.from[1])*f);faceYaw=ry;if(f>=1){R.ph='go';R.yaw=ry;popText(`🚂 ${ZNAME[STN[R.b].z]}까지 출발!`);}}
-  else if(R.ph==='go'){pos.set(sx,.45,sz);let d=ry-R.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d;R.yaw=ry;faceYaw=ry;if(R.t<1.6)camYaw=angLerp(camYaw,ry+Math.PI-.5,Math.min(1,dt*2.4));seatPose(me,true);me.arms.forEach(a=>a.rotation.x=-.6);
-   if(arrived){R.ph='off';R.t=0;R.from=[pos.x,pos.z];dingSnd();}}
-  else{const f=Math.min(1,R.t/.7),S=STN[R.b];pos.set(R.from[0]+(S.p[0]-R.from[0])*f,.45*(1-f)+Math.sin(f*Math.PI)*.25,R.from[1]+(S.p[1]-R.from[1])*f);faceYaw=S.face+Math.PI;
-   if(f>=1){pos.y=0;T.at=R.b;T.ride=null;showNotice(`${S.n}\n${ZNAME[S.z]}에 도착했어요`,2400);}}}
+ // 문: 역에 서 있으면 승강장 쪽(앞을 볼 때 왼쪽, 거꾸로 가면 오른쪽)이 열림
+ const stop=T.v<.01&&!MC.on&&STN.some(S=>Math.abs(S.s-T.s)<.06),want=stop&&!(R&&(R.ph==='shut'||R.ph==='go'))?1:0,near=level===0&&started?Math.max(0,1-Math.hypot(pos.x-T.cars[0].position.x,pos.z-T.cars[0].position.z)/26):0;
+ if(want!==T.want1){if(T.want1!==undefined)doorSnd(want,near*.12);T.want1=want;}
+ T.door+=Math.sign(want-T.door)*Math.min(Math.abs(want-T.door),dt/.75);const side=T.dir>0?0:1,dk=T.door*T.door*(3-2*T.door);
+ // 칸 놓기(앞칸이 진행 방향)
+ const seat=[];T.cars.forEach((g,i)=>{const [x,z,y]=carAt(T.s+T.dir*(i?-T.GAP:T.GAP));g.position.set(x,Math.sin(T.ph*2.1+i)*.006*Math.min(1,T.v/4),z);g.rotation.y=y+(T.dir<0?Math.PI:0);seat.push([x,z,g.rotation.y]);metroDoors(g,side,dk);});
+ const lp=(lx,lz)=>{const [x,z,r]=seat[0];return [x+Math.cos(r)*lx+Math.sin(r)*lz,z-Math.sin(r)*lx+Math.cos(r)*lz];}; // 앞칸 안의 자리 → 세상 좌표
+ if(R){const ry=seat[0][2],[sx,sz]=lp(RSEAT[0],RSEAT[1]),q=side?-1:1,D0=lp(q*1.45,-1.2),D1=lp(q*.35,-1.2);
+  // 승강장 ↔ 문 ↔ 의자를 걸어서
+  const walk=(P,k)=>{const d=[];let L=0;for(let i=1;i<P.length;i++){d.push(Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));L+=d[i-1];}let a=k*L;for(let i=0;i<d.length;i++){if(a<=d[i]||i===d.length-1){const f=Math.min(1,a/(d[i]||1)),A=P[i],B=P[i+1];pos.set(A[0]+(B[0]-A[0])*f,A[2]+(B[2]-A[2])*f,A[1]+(B[1]-A[1])*f);if(d[i]>.05)faceYaw=angLerp(faceYaw,Math.atan2(B[0]-A[0],B[1]-A[1]),Math.min(1,dt*12));return;}a-=d[i];}};
+  const sit=()=>{pos.set(sx,.45,sz);faceYaw=ry+Math.PI/2;seatPose(me,true);me.arms.forEach(a=>a.rotation.x=-.45);};
+  const path=e=>[[e[0],e[1],e[2]],[...D0,.1],[...D1,.45],[sx,sz,.45]],tm=1.3;
+  if(R.ph==='on'){const k=Math.min(1,R.t/tm);walk(path([...R.from,0]),k);camYaw=angLerp(camYaw,ry+Math.PI-.52,Math.min(1,dt*2.4));if(k>=1){R.ph='shut';R.t=0;R.yaw=ry;}}
+  else if(R.ph==='shut'){sit();camPitch+=(.13-camPitch)*Math.min(1,dt*3);camYaw=angLerp(camYaw,ry+Math.PI-.52,Math.min(1,dt*2.4));if(R.t>.95){R.ph='go';R.t=0;popText(`🚇 ${STN[R.b].n}행 출발합니다`);}}
+  else if(R.ph==='go'){sit();let d=ry-R.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d;R.yaw=ry;
+   if(!R.said&&Math.abs(STN[R.b].s-T.s)<34){R.said=1;arriveSnd(.05);showNotice(`이번 역은 ${STN[R.b].n}입니다\n내리실 문은 ${T.dir>0?'왼쪽':'오른쪽'}입니다`,3200);}
+   if(arrived){R.ph='open';R.t=0;}}
+  else if(R.ph==='open'){sit();if(R.t>.6){R.ph='off';R.t=0;}}
+  else{const S=STN[R.b],k=Math.min(1,R.t/tm);walk(path([S.p[0],S.p[1],0]).reverse(),k);
+   if(k>=1){pos.y=0;faceYaw=S.face+Math.PI;T.at=R.b;T.ride=null;showNotice(`${S.n}\n${ZNAME[S.z]}에 도착했어요`,2400);}}}
  mcPlace(dt);
- // 소리·연기
- const near=level===0?Math.max(0,1-Math.hypot(pos.x-seat[0][0],pos.z-seat[0][1])/26):0;
- if(T.v>.6&&started){const k=Math.floor(T.ph/1.15);if(k!==T.chk){T.chk=k;chugSnd(k,near*.12);}}
- T.puff.forEach((o,i)=>{o.life+=dt*(.35+T.v*.06);if(o.life>1){o.life=0;const h=seat[0];o.x=h[0]+Math.sin(h[2])*2.05;o.z=h[1]+Math.cos(h[2])*2.05;}const L=o.life;o.s.position.set(o.x+o.drift*L,2.1+L*2.2,o.z);o.s.scale.setScalar(.35+L*1.7);o.s.material.opacity=Math.sin(L*Math.PI)*(T.v>.3?.4:.16);o.s.material.color.setScalar(.55+.45*shared.lite.value);});
- // 기차에 탄 다른 손님: 그 자리에 칸 하나
- let n=0;NET.peers.forEach(p=>{if(n<3&&p.py>.4&&p.py<.5&&railDist(p.px,p.pz)<1.2&&Math.hypot(p.px-seat[0][0],p.pz-seat[0][1])>2.4){const g=T.spare[n++],f=p.a.g.rotation.y;g.visible=true;g.position.set(p.px-Math.sin(f)*.6+Math.cos(f)*.3,0,p.pz-Math.cos(f)*.6-Math.sin(f)*.3);g.rotation.y=f;}});for(;n<3;n++)T.spare[n].visible=false;
+ // 소리: 모터·바람·이음매
+ METRO.tun=R?inTunnel(T.s):MC.on?inTunnel(MC.s):false;
+ if(!MC.on)motorSnd(T.v,T.v>(T.pv||0)+.001?1:.25,near);T.pv=T.v;
+ if(T.v>.6&&started){const k=Math.floor(T.ph/5.3);if(k!==T.chk){T.chk=k;thumpSnd(near*.2);}}
+ // 전동차에 탄 다른 손님: 그 자리에 칸 하나
+ let n=0;NET.peers.forEach(p=>{if(n<3&&p.py>.4&&p.py<.5&&railDist(p.px,p.pz)<1.2&&Math.hypot(p.px-seat[0][0],p.pz-seat[0][1])>2.4){const g=T.spare[n++],f=p.a.g.rotation.y;y=f-Math.PI/2,c=Math.cos(y),q=Math.sin(y);g.visible=true;g.position.set(p.px-c*RSEAT[0]-q*RSEAT[1],0,p.pz+q*RSEAT[0]-c*RSEAT[1]);g.rotation.y=y;}});for(;n<3;n++)T.spare[n].visible=false;
  T.ui=(T.ui||0)-dt;if(T.ui<0){T.ui=.2;const k=started?railNear():-1;$('railBtn').classList.toggle('show',k>=0);$('mcBtn').classList.toggle('show',k>=0);if(k<0)$('railPan').classList.remove('show');zonesFrame();}}
-function trainHud(){if(MC.on)return mcHud();const R=TRAIN.ride;if(!R)return null;const S=STN[R.b];let nx=S;STN.forEach(q=>{if((q.s-TRAIN.s)*TRAIN.dir>.5&&(q.s-STN[R.b].s)*TRAIN.dir<=0&&Math.abs(q.s-TRAIN.s)<Math.abs(nx.s-TRAIN.s))nx=q;});return ['🚂 레일 기차',nx===S?`이번 역은 ${S.n} · ${ZNAME[S.z]}`:`${nx.n} 지나는 중 · ${S.n}까지`];}
-// ===== 🕹 수동 기차: 내가 운전하는 초록 차 (2026-12-22, 다이앤) =====
-// 자동 기차와 같은 레일. 늘 자동 기차 앞(레일 거리 s가 큰 쪽)에 붙어 다니다가, 역에서 「직접 운전하기」를 누르면 떨어져 나와 내가 몲.
-// 두 대의 순서는 바뀌지 않음: MC.s >= TRAIN.s + G. 출발역 쪽으로 몰고 가면 앞에 있는 자동 기차가 밀려감 → 끝에서도 겹치지 않음.
+function trainHud(){if(MC.on)return mcHud();const R=TRAIN.ride;if(!R)return null;const S=STN[R.b];let nx=S;STN.forEach(q=>{if((q.s-TRAIN.s)*TRAIN.dir>.5&&(q.s-STN[R.b].s)*TRAIN.dir<=0&&Math.abs(q.s-TRAIN.s)<Math.abs(nx.s-TRAIN.s))nx=q;});return ['🚇 노곤선',nx===S?`이번 역은 ${S.n} · ${ZNAME[S.z]}`:`${nx.n} 지나는 중 · ${S.n}까지`];}
+// ===== 🕹 직접 모는 전동차: 초록 띠 한 칸 (2026-12-22, 2026-12-23 전동차로, 다이앤) =====
+// 자동 전동차와 같은 레일. 늘 자동 전동차 앞(레일 거리 s가 큰 쪽)에 붙어 다니다가, 역에서 「직접 운전하기」를 누르면 떨어져 나와 내가 몲.
+// 두 대의 순서는 바뀌지 않음: MC.s >= TRAIN.s + G. 출발역 쪽으로 몰고 가면 앞에 있는 자동 전동차가 밀려감 → 끝에서도 겹치지 않음.
 // 앞/뒤 = W·S, ↑·↓, 조이스틱, 화면 단추. 스페이스 = 브레이크. 역 가까이 세우면 내릴 수 있음.
-const MC={on:null,s:0,v:0,free:false,btn:0,br:0,G:5.9,VM:14,clk:0,bump:0,hit:-1};
-function mcCar(){const g=new THREE.Group(),gr=lam(0x2f8f6a),cr=lam(0xf4e6c8),dk=lam(0x2c2a2e),wd=lam(0x9a6a3c),go=lam(0xe0b040,{emissive:0x2a1c00});
- const b=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||g).add(o);return o;};
- b(1.5,.16,2.4,dk,0,.36,0);b(1.42,.05,2.3,wd,0,.46,0);b(1.56,.62,.1,gr,0,.76,1.16);b(1.56,.36,.1,gr,0,.62,-1.16);for(const x of [-.76,.76]){b(.08,.32,1.0,gr,x,.6,.68);b(.08,.32,.9,gr,x,.6,-.7);b(.1,.06,1.0,cr,x,.79,.68);b(.1,.06,.9,cr,x,.79,-.7);}
- b(1.62,.07,.14,cr,0,1.09,1.16);b(1.2,.12,.5,wd,0,.68,-.5);b(1.2,.5,.08,wd,0,.96,-.78);
- for(const x of [-.55,.55])for(const z of [-.75,.75]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.1,16),dk);w.rotation.z=Math.PI/2;w.position.set(x,.38,z);g.add(w);}
- b(1.0,.3,.3,dk,0,.98,.92);for(const x of [-.28,.28]){const d=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.03,16),cr);d.rotation.x=Math.PI/2-.5;d.position.set(x,1.15,.8);g.add(d);}
- const bell=new THREE.Mesh(new THREE.SphereGeometry(.1,12,8,0,Math.PI*2,0,Math.PI/2),go);bell.position.set(.55,1.13,1.16);g.add(bell);
- const li=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),lampMat);li.position.set(0,.82,1.24);g.add(li);
- for(const k of [-1,1]){const s=new THREE.Mesh(new THREE.PlaneGeometry(.42,.26),signMat('수동','#f4e6c8','#1f6a4c',168,104,58));s.position.set(k*.5,.8,1.215);g.add(s);}
- // 깃대와 깃발: 멀리서도 보이게
- b(.04,1.5,.04,dk,-.7,1.5,-1.1);const f=new THREE.Mesh(new THREE.PlaneGeometry(.5,.3),lam(0xf2b632,{side:THREE.DoubleSide}));f.position.set(-.7,2.08,-1.36);f.rotation.y=Math.PI/2;g.add(f);
- const lv=new THREE.Group();lv.position.set(.0,.5,.36);g.add(lv);g.lever=lv;b(.06,.62,.06,dk,0,.31,0,lv);b(.46,.07,.07,go,0,.62,0,lv);
- g.userData.dyn=1;scene.add(g);return g;}
+const MC={on:null,s:0,v:0,free:false,btn:0,br:0,G:8.1,VM:13,clk:0,bump:0,hit:-1};
+function mcCar(){const g=metroCar({L:4,doors:[-.95],band:0x2f9f74,seat:0x2f8f6a,cab:'drive'});scene.add(g);return g;}
 MC.car=mcCar();MC.spare=[0,1].map(()=>{const g=mcCar();g.visible=false;return g;});
 MC.rod=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,1),lam(0x2c2a2e));MC.rod.userData.dyn=1;scene.add(MC.rod);
 {const st=document.createElement('style');st.textContent=`#mcPad{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:none;gap:8px;z-index:31;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -4262,46 +4362,48 @@ MC.rod=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,1),lam(0x2c2a2e));MC.rod.user
 @media(max-width:600px){#mcPad{bottom:122px;gap:5px}#mcPad button{min-width:52px;padding:6px 8px;font-size:13px}}
 #mcPad button.dn{background:#f2b632;color:#2a1c00}#mcPad #mcStop{background:rgba(160,48,34,.9)}#mcPad #mcOff{background:#fff8ea;color:#3a2414;display:none}#mcPad #mcOff.show{display:block}`;document.head.appendChild(st);
  const b=document.createElement('button');b.className='btn hi ctx';b.id='mcBtn';b.textContent='🕹 직접 운전하기';$('railBtn').after(b);b.onclick=()=>{const k=railNear();if(k>=0)mcGo(k);};
- const p=document.createElement('div');p.id='mcPad';p.innerHTML='<button id="mcBack">뒤로</button><button id="mcStop">브레이크</button><button id="mcFwd">앞으로</button><button id="mcBell">🔔</button><button id="mcOff">내리기</button>';document.body.appendChild(p);
+ const p=document.createElement('div');p.id='mcPad';p.innerHTML='<button id="mcBack">뒤로</button><button id="mcStop">브레이크</button><button id="mcFwd">앞으로</button><button id="mcBell">📢</button><button id="mcOff">내리기</button>';document.body.appendChild(p);
  const hold=(id,dn,up)=>{const e=$(id),u=()=>{e.classList.remove('dn');up();};e.addEventListener('pointerdown',ev=>{ev.preventDefault();e.setPointerCapture&&e.setPointerCapture(ev.pointerId);e.classList.add('dn');dn();});for(const n of ['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,u);e.addEventListener('contextmenu',ev=>ev.preventDefault());};
  hold('mcFwd',()=>MC.btn=1,()=>{if(MC.btn>0)MC.btn=0;});hold('mcBack',()=>MC.btn=-1,()=>{if(MC.btn<0)MC.btn=0;});hold('mcStop',()=>MC.br=1,()=>MC.br=0);
- $('mcBell').onclick=()=>{dingSnd(.1);popText('🔔 땡땡! 지나갑니다~');};$('mcOff').onclick=mcOff;}
+ $('mcBell').onclick=()=>{hornSnd(.1);popText('📢 빵— 지나갑니다~');};$('mcOff').onclick=mcOff;}
 const mcStop=k=>STN[k].s+MC.G;
+metroShell(MC.car,4,()=>MC.on&&MC.on.ph==='go');
 function mcAt(){for(let k=0;k<4;k++)if(Math.abs(MC.s-mcStop(k))<4.5)return k;return -1;} // 내릴 수 있는 역
 function mcGo(k){lying=null;if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}$('railPan').classList.remove('show');$('railBtn').classList.remove('show');$('mcBtn').classList.remove('show');
  MC.s=mcStop(k);TRAIN.s=Math.min(TRAIN.s,MC.s-MC.G);TRAIN.v=0;MC.v=0;MC.btn=MC.br=0;MC.free=true;MC.hit=k;MC.f=k===3?-1:1; // 장터역에서는 돌아가는 쪽을 앞으로
- MC.on={ph:'on',t:0,from:[pos.x,pos.z],k};dingSnd();}
-function mcOff(){const k=mcAt();if(!MC.on||MC.on.ph!=='go'||k<0||Math.abs(MC.v)>.8)return;MC.v=0;MC.on={ph:'off',t:0,from:[pos.x,pos.z],k};$('mcPad').classList.remove('show');dingSnd();}
+ MC.on={ph:'on',t:0,from:[pos.x,pos.z],k};doorSnd(1,.1);}
+function mcOff(){const k=mcAt();if(!MC.on||MC.on.ph!=='go'||k<0||Math.abs(MC.v)>.8)return;MC.v=0;MC.on={ph:'off',t:0,from:[pos.x,pos.z],k};$('mcPad').classList.remove('show');doorSnd(1,.1);}
 function mcDrive(dt){const R=MC.on;R.t+=dt;if(R.ph!=='go')return;
  const typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
  const u=typing?0:Math.max(-1,Math.min(1,(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y+MC.btn)),br=!typing&&(keys.Space||MC.br);MC.th=u;
  if(Math.abs(u)>.08){const same=MC.v*u>=0;MC.v+=u*(same?3.6*(1-(MC.v/MC.VM)**2):7.5)*dt;}
  const drag=(br?9:.35+Math.abs(MC.v)*.07)*dt;MC.v=Math.abs(MC.v)<=drag&&Math.abs(u)<.08?0:MC.v-Math.sign(MC.v)*Math.min(Math.abs(MC.v),br||Math.abs(u)<.08?drag:0);
  MC.s+=MC.v*MC.f*dt;const lo=mcStop(0),hi=mcStop(3)+1.5;
- if(MC.s<lo||MC.s>hi){MC.s=Math.max(lo,Math.min(hi,MC.s));if(Math.abs(MC.v)>1.2){MC.bump=1;chugSnd(0,.35);popText(Math.abs(MC.v)>6?'쿵!! 살살 몰아 주세요…':'쿵! 끝이에요');}MC.v*=-.22;if(Math.abs(MC.v)<.3)MC.v=0;}
- if(TRAIN.s>MC.s-MC.G){TRAIN.ph+=TRAIN.s-(MC.s-MC.G);TRAIN.s=MC.s-MC.G;TRAIN.dir=1;} // 자동 기차를 밀고 감
- MC.clk+=Math.abs(MC.v)*dt;if(MC.clk>1.5){MC.clk-=1.5;MC.n=(MC.n||0)+1;chugSnd(MC.n,.05+.05*Math.min(1,Math.abs(MC.v)/8));}
- const k=mcAt();if(k<0)MC.hit=-1;else if(MC.v===0&&MC.hit!==k&&Math.abs(u)<.08){MC.hit=k;const e=Math.abs(MC.s-mcStop(k));dingSnd();popText(e<.6?`👏 ${STN[k].n}에 딱 맞게 세웠어요!`:`${STN[k].n} 도착! 내릴 수 있어요`);}}
+ if(MC.s<lo||MC.s>hi){MC.s=Math.max(lo,Math.min(hi,MC.s));if(Math.abs(MC.v)>1.2){MC.bump=1;thumpSnd(.6);popText(Math.abs(MC.v)>6?'쿵!! 살살 몰아 주세요…':'쿵! 끝이에요');}MC.v*=-.22;if(Math.abs(MC.v)<.3)MC.v=0;}
+ if(TRAIN.s>MC.s-MC.G){TRAIN.ph+=TRAIN.s-(MC.s-MC.G);TRAIN.s=MC.s-MC.G;TRAIN.dir=1;} // 자동 전동차를 밀고 감
+ MC.clk+=Math.abs(MC.v)*dt;motorSnd(Math.abs(MC.v),Math.abs(u)>.08?1:.2,1);if(MC.clk>5.3){MC.clk-=5.3;thumpSnd(.08+.12*Math.min(1,Math.abs(MC.v)/8));}
+ const k=mcAt();if(k<0)MC.hit=-1;else if(MC.v===0&&MC.hit!==k&&Math.abs(u)<.08){MC.hit=k;const e=Math.abs(MC.s-mcStop(k));arriveSnd(.06);popText(e<.6?`👏 ${STN[k].n}에 딱 맞게 세웠어요!`:`${STN[k].n} 도착! 내릴 수 있어요`);}}
 function mcFollow(dt){const T=TRAIN;if(MC.on)return;
  if(!MC.free){MC.s=T.s+MC.G;return;}
  const d=STN[T.want].s+MC.G-MC.s;MC.s+=Math.sign(d)*Math.min(Math.abs(d),(Math.abs(d)>12?14:2.5)*dt);if(T.s>MC.s-MC.G)T.s=MC.s-MC.G;if(Math.abs(MC.s-T.s-MC.G)<.02&&Math.abs(d)<.02)MC.free=false;}
 function mcPlace(dt){const T=TRAIN,g=MC.car,R=MC.on;
- if(!MC.merged&&T.merged){MC.merged=1;[g,...MC.spare].forEach(c=>{const v=c.visible;c.visible=true;mergeUnder(c,new Set([c.lever]));c.visible=v;});}
- const f=MC.on?MC.f:(MC.free?MC.f:1),[x,z,y0]=trainAt(MC.s),ry=y0+(f<0?Math.PI:0);MC.bump=Math.max(0,MC.bump-dt*3);
+ if(!MC.merged&&T.merged){MC.merged=1;[g,...MC.spare].forEach(c=>{const v=c.visible;c.visible=true;metroMerge(c);c.visible=v;});}
+ const f=MC.on?MC.f:(MC.free?MC.f:1),[x,z,y0]=carAt(MC.s),ry=y0+(f<0?Math.PI:0);MC.bump=Math.max(0,MC.bump-dt*3);
  const tb=trainAt(MC.s+.8),ta=trainAt(MC.s-.8),cv=Math.atan2(Math.sin(tb[2]-ta[2]),Math.cos(tb[2]-ta[2]))/1.6,lean=Math.max(-.12,Math.min(.12,cv*MC.v*MC.v*.012))*f; // 빨리 돌면 바깥으로 기욺
- g.position.set(x,Math.sin(MC.clk*4.2)*.012*Math.min(1,Math.abs(MC.v)/5),z);g.rotation.set(-MC.bump*.06,ry,(g.rz=(g.rz||0)+(lean-(g.rz||0))*Math.min(1,dt*5)),'YXZ');
+ g.position.set(x,Math.sin(MC.clk*2.4)*.007*Math.min(1,Math.abs(MC.v)/5),z);g.rotation.set(-MC.bump*.06,ry,(g.rz=(g.rz||0)+(lean-(g.rz||0))*Math.min(1,dt*5)),'YXZ');
+ const dw=R&&(R.ph==='on'||R.ph==='off')?1:0;MC.door=(MC.door||0)+Math.sign(dw-(MC.door||0))*Math.min(Math.abs(dw-(MC.door||0)),dt/.45);metroDoors(g,f>0?0:1,MC.door);
  g.lever.rotation.x+=((R&&R.ph==='go'?(MC.th||0)*.5:0)-g.lever.rotation.x)*Math.min(1,dt*9);
- // 연결봉: 자동 기차에 붙어 있을 때만
- MC.rod.visible=!MC.free;if(MC.rod.visible){const a=trainAt(MC.s-1.1),b=trainAt(T.s+(T.dir>0?2.4:3.1));MC.rod.position.set((a[0]+b[0])/2,.36,(a[1]+b[1])/2);MC.rod.rotation.y=Math.atan2(a[0]-b[0],a[1]-b[1]);MC.rod.scale.z=Math.hypot(a[0]-b[0],a[1]-b[1]);}
- if(R){const sx=x-Math.sin(ry)*.42,sz=z-Math.cos(ry)*.42,hop=(tx,ty,tz,y0)=>{const L=Math.max(.7,Math.hypot(tx-R.from[0],tz-R.from[1])/7),k=Math.min(1,R.t/L);pos.set(R.from[0]+(tx-R.from[0])*k,y0+(ty-y0)*k+Math.sin(k*Math.PI)*.35,R.from[1]+(tz-R.from[1])*k);faceYaw=Math.atan2(tx-R.from[0],tz-R.from[1]);return k>=1;};
+ // 연결봉: 자동 전동차에 붙어 있을 때만
+ MC.rod.visible=!MC.free;if(MC.rod.visible){const a=trainAt(MC.s-2.2),b=trainAt(T.s+5.35);MC.rod.position.set((a[0]+b[0])/2,.34,(a[1]+b[1])/2);MC.rod.rotation.y=Math.atan2(a[0]-b[0],a[1]-b[1]);MC.rod.scale.z=Math.hypot(a[0]-b[0],a[1]-b[1]);}
+ if(R){const sx=x+Math.cos(ry)*MSEAT[0]+Math.sin(ry)*MSEAT[1],sz=z-Math.sin(ry)*MSEAT[0]+Math.cos(ry)*MSEAT[1],hop=(tx,ty,tz,y0)=>{const L=Math.max(.7,Math.hypot(tx-R.from[0],tz-R.from[1])/7),k=Math.min(1,R.t/L);pos.set(R.from[0]+(tx-R.from[0])*k,y0+(ty-y0)*k+Math.sin(k*Math.PI)*.35,R.from[1]+(tz-R.from[1])*k);faceYaw=Math.atan2(tx-R.from[0],tz-R.from[1]);return k>=1;};
   if(R.ph==='on'){if(hop(sx,.56,sz,0)){R.ph='go';R.t=0;R.yaw=ry;$('mcPad').classList.add('show');showNotice(coarse?'🕹 앞으로를 꾹 누르면 출발해요':'🕹 W 앞으로 · S 뒤로 · 스페이스 브레이크',3200);}}
-  else if(R.ph==='go'){pos.set(sx,.56,sz);let d=ry-R.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d;R.yaw=ry;faceYaw=ry;if(R.t<1.4)camYaw=angLerp(camYaw,ry+Math.PI-.25,Math.min(1,dt*3));seatPose(me,true);me.arms.forEach(a=>a.rotation.x=-1.15-(MC.th||0)*.2);
+  else if(R.ph==='go'){pos.set(sx,.56,sz);let d=ry-R.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d;R.yaw=ry;faceYaw=ry;if(R.t<1.4){camYaw=angLerp(camYaw,ry+Math.PI+.3,Math.min(1,dt*3));camPitch+=(.1-camPitch)*Math.min(1,dt*3);}seatPose(me,true);me.arms.forEach(a=>a.rotation.x=-1.15-(MC.th||0)*.2);
    const k=mcAt();$('mcOff').classList.toggle('show',k>=0&&Math.abs(MC.v)<.8);}
   else{const S=STN[R.k];if(hop(S.p[0],0,S.p[1],.56)){pos.y=0;MC.on=null;MC.th=0;T.want=R.k;showNotice(`${S.n}\n${ZNAME[S.z]}에 도착했어요`,2400);}}}
  // 수동 차를 모는 다른 손님
- let n=0;NET.peers.forEach(p=>{if(n<2&&p.py>.51&&p.py<.6&&railDist(p.px,p.pz)<1.2){const c=MC.spare[n++],q=p.a.g.rotation.y;c.visible=true;c.position.set(p.px+Math.sin(q)*.42,0,p.pz+Math.cos(q)*.42);c.rotation.y=q;}});for(;n<2;n++)MC.spare[n].visible=false;}
+ let n=0;NET.peers.forEach(p=>{if(n<2&&p.py>.51&&p.py<.6&&railDist(p.px,p.pz)<1.2){const c=MC.spare[n++],q=p.a.g.rotation.y;c.visible=true;c.position.set(p.px-Math.cos(q)*MSEAT[0]-Math.sin(q)*MSEAT[1],0,p.pz+Math.sin(q)*MSEAT[0]-Math.cos(q)*MSEAT[1]);c.rotation.y=q;}});for(;n<2;n++)MC.spare[n].visible=false;}
 function mcHud(){const mv=Math.abs(MC.v),D=(Math.sign(MC.v)||1)*MC.f;let k=-1,bd=1e9;for(let i=0;i<4;i++){const d=(mcStop(i)-MC.s)*D;if(d>-1&&d<bd){bd=d;k=i;}}
- const a=mcAt();return [`🕹 수동 기차 · 시속 ${Math.round(mv*3.6)}km`,a>=0&&mv<.8?`${STN[a].n}이에요 · 여기서 내릴 수 있어요`:k>=0?`다음은 ${STN[k].n} · ${Math.max(0,Math.round(bd))}m 남음`:'여기가 레일 끝이에요'];}
+ const a=mcAt();return [`🕹 직접 운전 · 시속 ${Math.round(mv*3.6)}km`,a>=0&&mv<.8?`${STN[a].n}이에요 · 여기서 내릴 수 있어요`:k>=0?`다음은 ${STN[k].n} · ${Math.max(0,Math.round(bd))}m 남음`:'여기가 레일 끝이에요'];}
 // ===== 🫧 몸 연출 (2026-12-09, 노곤 핵심): 발그레 · 파래짐 · 물방울 · 젖은 발자국 =====
 // 온탕(38℃↑)에 담그면 1분에 걸쳐 피부가 발그레, 냉탕은 20초 만에 파르스름, 나오면 1분 반에 걸쳐 원래대로.
 // 탕에서 나오면 젖음(CAMPUS.wet): 몸에서 물방울이 떨어지고 걸으면 젖은 발자국(12초 뒤 마름). 수건으로 닦거나 1분 지나면 마름.

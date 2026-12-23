@@ -22,10 +22,10 @@ const ZP={}; // 연못에 떠 있는 것, 노점
  const pw=put(blob(0,0,Z.rx,Z.rz,.035,.4,2.5),waterMat(0x17414a,0x5f9c98,0),.03);pw.position.set(Z.x,.03,Z.z);ZP.pond={name:'풍경 연못',type:'circle',x:Z.x,z:Z.z,r:-9}; // 물 셰이더만 탕과 같이 씀(nx-load.js nxWater)
  put(world(blob(Z.x-3,Z.z-1,5.2,3.8,.06,3),7),moss,.12);
  for(let k=0;k<22;k++){const a=k/22*6.283,s=rnd(.35,.8);rock(Z.x-3+Math.cos(a)*5,s*.2,Z.z-1+Math.sin(a)*3.7,s*1.2,s*.6,s);}
- for(let k=0;k<64;k++){const a=k/64*6.283,pwr=Math.pow(Math.abs(Math.cos(a))**2.5+Math.abs(Math.sin(a))**2.5,-1/2.5),s=rnd(.4,1.05);rock(Z.x+Math.cos(a)*(Z.rx+.5)*pwr,s*.2,Z.z+Math.sin(a)*(Z.rz+.5)*pwr,s*1.25,s*.65,s);}
+ for(let k=0;k<64;k++){const a=k/64*6.283,pwr=Math.pow(Math.abs(Math.cos(a))**2.5+Math.abs(Math.sin(a))**2.5,-1/2.5),s=rnd(.4,1.05);if(railDist(Z.x+Math.cos(a)*(Z.rx+.5)*pwr,Z.z+Math.sin(a)*(Z.rz+.5)*pwr)>2.6)rock(Z.x+Math.cos(a)*(Z.rx+.5)*pwr,s*.2,Z.z+Math.sin(a)*(Z.rz+.5)*pwr,s*1.25,s*.65,s);}
  // 연잎·수련
  const pad=new THREE.InstancedMesh(new THREE.CircleGeometry(.5,14,.3,5.7),lam(0x4f7f46,{side:THREE.DoubleSide}),60),fl=new THREE.InstancedMesh(new THREE.ConeGeometry(.17,.2,7,1,true),lam(0xf3b6c8,{side:THREE.DoubleSide,emissive:0x2a1018}),16),o=new THREE.Object3D();
- for(let i=0;i<60;i++){const c=[[-13,-17],[16,-33],[17,-16],[-12,-33]][i%4],x=c[0]+rnd(-4,4)+rnd(-2,2),z=c[1]+rnd(-2.6,2.6);o.position.set(x,.06,z);o.rotation.set(-Math.PI/2,0,rnd(0,6));o.scale.setScalar(rnd(.7,1.5));o.updateMatrix();pad.setMatrixAt(i,o.matrix);
+ for(let i=0;i<60;i++){const c=[[-12,-21],[19,-31],[18,-17],[-11,-31]][i%4];let x,z;do{x=c[0]+rnd(-4,4)+rnd(-2,2);z=c[1]+rnd(-3,3);}while(railDist(x,z)<2.5);o.position.set(x,.06,z);o.rotation.set(-Math.PI/2,0,rnd(0,6));o.scale.setScalar(rnd(.7,1.5));o.updateMatrix();pad.setMatrixAt(i,o.matrix);
   if(i<16){o.position.y=.17;o.rotation.set(Math.PI,0,0);o.scale.setScalar(rnd(.9,1.4));o.updateMatrix();fl.setMatrixAt(i,o.matrix);}}
  for(const m of [pad,fl]){m.userData.dyn=1;m.frustumCulled=false;scene.add(m);}
  // 출발역 마당: 연못 전망 마루(앉는 자리 6)
@@ -84,5 +84,5 @@ function stallNear(){return level===0?STALLS.find(s=>Math.abs(pos.x-s.x)<1.4&&Ma
 for(let i=0;i<10;i++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.25,.45),x:BIG.x+rnd(-3,3),z:-76,drift:rnd(-.8,.8),kind:1});
 function zoneName(){const s=zoneShape(pos.x,pos.z);return s?ZNAME[s.n]:'노곤';}
 function zoneSub(){const s=zoneShape(pos.x,pos.z),n=s&&s.n;if(n==='D'&&stallNear())return '노점이에요 · 하나 드셔 보세요';
- return n==='B'?'소나무 사이에 숨은 큰 탕':n==='C'?'큰 폭포 바로 앞까지 들어갈 수 있어요':n==='D'?'귤탕 · 바나나우유탕 · 노점 골목':'첫 탕은 바로 앞, 다른 구역은 기차로';}
+ return n==='B'?'소나무 사이에 숨은 큰 탕':n==='C'?'큰 폭포 바로 앞까지 들어갈 수 있어요':n==='D'?'귤탕 · 바나나우유탕 · 노점 골목':'첫 탕은 바로 앞, 다른 구역은 전동차로';}
 function zonesFrame(){const S=!TRAIN.ride&&!MC.on&&!cur&&started?stallNear():null,b=$('stallBtn');b.classList.toggle('show',!!S);if(S&&ZP.last!==S){b.textContent=S.n+' 먹기';}ZP.last=S;}
