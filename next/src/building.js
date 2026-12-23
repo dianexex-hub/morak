@@ -177,9 +177,7 @@ const MENUB=[{x:-21.4,z:51.83},{x:21.4,z:51.83}];MENUB.forEach(m=>plane(1.7,2.0,
 {const tb=lam(0x6a4426),st=lam(0xc8a46a);for(const x of [-7,0,7])for(const z of [57.5,64]){solid(x-.8,x+.8,.74,.8,z-.55,z+.55,tb);const lg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.74,8),tb);lg.position.set(x,.37,z);scene.add(lg);circles.push({x,z,r:.8,lv:0});
   for(const [dx,dz] of [[-1.2,0],[1.2,0]]){const s2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,.46,10),st);s2.position.set(x+dx,.23,z+dz);scene.add(s2);}}
  solid(-6,6,0,1.05,72.4,73.2,lam(0x7a4a2a),1,0);solid(-6.1,6.1,1.05,1.12,72.3,73.3,blackTopM);
- const mt=canvasTexF(900,420,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=6;g.strokeRect(12,12,w-24,h-24);g.fillStyle='#ffd9a0';g.font='58px "SgYeonsung",serif';g.textAlign='center';g.fillText('노곤 우걱우걱',w/2,84);
-  g.font='34px "SgYeonsung",sans-serif';g.textAlign='left';[['🍜 라면','3,500'],['🍙 김밥','3,000'],['🥚 맥반석 계란','2,000'],['🍚 식혜','2,500'],['🍧 팥빙수 (여름만)','6,000']].forEach(([a,b],i)=>{g.fillStyle='#fff';g.fillText(a,70,160+i*52);g.textAlign='right';g.fillText(b,w-70,160+i*52);g.textAlign='left';});},['SgYeonsung']);
- plane(4.2,2.0,lam(0xffffff,{map:mt}),0,2.3,BZ1-T-.01,Math.PI);
+ // (예전 작은 메뉴판은 dine.js의 큰 사진 메뉴판으로 대체돼 지움, 2026-12-23)
  for(const x of [-8,0,8])ceilPanel(x,61,H1-.01,1.4);
  for(const [x,z] of [[-11,53.2],[11,53.2],[-11,74.6],[11,74.6]])potPlant(x,z);}
 // ---- 2층: 수면실 · 626호 · 안마의자 라운지 · 만화방 · 살롱 ----

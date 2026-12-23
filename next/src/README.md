@@ -40,6 +40,7 @@
 | `train.js` | 레일, 연못 다리, 터널, 역, 전동차 타기 |
 | `manual.js` | 직접 운전하는 초록 띠 한 칸 |
 | `front.js` | 지배인 심 동작, 수건 받아야 입장 |
+| `dine2.js` | 식당 2차: 쟁반·그릇 모형(손에 듦·테이블·김), 손님 NPC 3명(공유 시계), 벽 TV·호출번호 전광판·신문 꽂이, 주방 소리 |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
 | `loop.js` | 메인 루프 `frame` |
