@@ -16,7 +16,7 @@
 | `building.js` | 건물(벽·바닥·계단·로비·프런트·키오스크·탈의실·실내탕·식당·2층 방), 문 |
 | `sauna-outdoor.js` | 지하 찜질방, 바깥 매점, 동상, 세신 코너 |
 | `avatar.js` | 아바타: 꾸미기 목록·`applyLook`·`build*`·`setOutfit`, 가상 손님·NPC |
-| `nx-avatar.js` | 한 덩어리 아바타(`nxUpgrade`, `nxAnim`) |
+| `nx-avatar.js` | 한 덩어리 4.5등신 아바타(`nxUpgrade`, `nxAnim`, `nxFit`), 머리카락·수건 모자·목수건 `hats.glb` 불러오기. 치수는 `next/tools/body_shape.py`와 같아야 함 |
 | `me-bubble.js` | 내 아바타 `me`, 말풍선 |
 | `audio.js` | 효과음·배경음(전부 Web Audio 합성) |
 | `player.js` | 시간·하늘 갱신, 플레이어 조작, 계단, 충돌 |
@@ -40,10 +40,16 @@
 | `train.js` | 레일, 연못 다리, 터널, 역, 전동차 타기 |
 | `manual.js` | 직접 운전하는 초록 띠 한 칸 |
 | `front.js` | 지배인 심 동작, 수건 받아야 입장 |
+| `dine2.js` | 식당 2차: 쟁반·그릇 모형(손에 듦·테이블·김), 손님 NPC 3명(공유 시계), 벽 TV·호출번호 전광판·신문 꽂이, 주방 소리 |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `b1rework.js` | 지하 찜질방 정리(2026-12-26): 엘리베이터 벽 안, 계단 수건 게이트, 방 앉는 자리, 열기·소금 불빛·낮잠 연출, 바닥 질감, 천장 한지 등 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
+| `furniture.js` | 본채 소파·식당 식탁·의자를 Blender 모형(`assets/furniture.glb`)으로 바꿔 끼움 |
+| `horse.js` | 귤 농부의 말·밀짚모자·바구니·귤을 Blender 모형(`assets/horse.glb` ← `tools/horse.py`)으로 바꿔 끼움. 말 다리는 `hLegs`, 꼬리 `HTAIL` |
+| `slides.js` | 워터·귤 슬라이드 겉모습을 Blender 모형(`assets/slides.glb`)으로 바꿔 끼움 (타는 길·충돌·물 리본은 newbaths.js 그대로) |
 | `loop.js` | 메인 루프 `frame` |
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
 
 새 기능은 되도록 **새 파일**로 만들고 `_page.html`의 알맞은 자리에 `@@include 새파일.js` 한 줄을 넣는다(쓰는 변수보다 뒤, `loop.js`보다 앞).
+
+- cliff.js — 큰 폭포 절벽(Blender cliff.glb)·돌·물 질감 섞기·폭포 물 막·거품 고리 (pools.js의 oldCliff가 대체 모습)

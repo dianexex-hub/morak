@@ -29,6 +29,7 @@ const SLIDE={R:.5,ride:null,lad:{x:29.75,z:9.5},T:0};
 SLIDE.curve=new THREE.CatmullRomCurve3([[31.5,6.4,8.2],[32.6,5.7,5.4],[32.2,4.7,2.0],[30.2,3.7,-.8],[27.2,2.7,-1.6],[24.4,1.8,-.5],[23.4,1.05,2.2],[24.7,.5,3.8]].map(a=>new THREE.Vector3(a[0],a[1],a[2])));
 SLIDE.len=SLIDE.curve.getLength();
 const rideU=t=>Math.min(1,.1*t+.04*t*t);SLIDE.T=(-.1+Math.sqrt(.01+.16))/.08; // 끝까지 약 3.9초
+const SLOLD={w:[],g:[]},_sw0=scene.children.length; // 예전 코드 모양(슬라이드.js가 Blender 모형을 불러오면 숨김)
 {const C=SLIDE.curve,R=SLIDE.R,N=160,M=14,up=new THREE.Vector3(0,1,0);
  const P=[],U=[],I=[],WP=[],WU=[],WI=[];const S=new THREE.Vector3(),Nn=new THREE.Vector3(),d=new THREE.Vector3();
  for(let i=0;i<=N;i++){const u=i/N,p=C.getPointAt(u),T=C.getTangentAt(u);S.crossVectors(T,up).normalize();Nn.crossVectors(S,T).normalize();
@@ -51,6 +52,7 @@ const rideU=t=>Math.min(1,.1*t+.04*t*t);SLIDE.T=(-.1+Math.sqrt(.01+.16))/.08; //
  for(const z of [9.15,9.85]){const r=new THREE.Mesh(new THREE.BoxGeometry(.06,TOP+.9,.06),rail);r.position.set(X0-.12,(TOP+.9)/2,z);scene.add(r);}
  for(let y=.35;y<TOP;y+=.38){const r=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.7,6),rail);r.rotation.x=Math.PI/2;r.position.set(X0-.12,y,9.5);scene.add(r);}
  boxes.push({x0:X0-.05,x1:X1+.05,z0:Z0-.05,z1:Z1+.05,lv:0});
+ SLOLD.w=scene.children.slice(_sw0).filter(o=>o.material!==wfMat);SLOLD.w.forEach(o=>o.userData.dyn=1); // dyn: perf.js가 합치지 않게(합쳐지면 나중에 숨길 수 없음)
  nbSign(28.3,11.9,[22,13],['🛝 워터 슬라이드','앉아서, 발부터 내려가요','머리부터 금지 · 어르신도 환영','도착하면 슬라이드탕에 풍덩!'],'#eaf8ff','#1f7fb0');}
 
 // ---- 🍌 바나나우유탕: 기울어진 큰 우유병이 쏟아붓는 탕 ----
@@ -184,6 +186,7 @@ GSL.lad={x:GSL.c.x,z:GSL.c.z-.75};
  for(let i=0;i<=N;i++){const f=i/N,a=ph0+(ph1-ph0)*f,rr=f<.07?1.3+(GSL.rr-1.3)*f/.07:GSL.rr,y=GSL.TOP-.1-(GSL.TOP-.1-yb)*f;pts.push(new THREE.Vector3(C.x+Math.cos(a)*rr,y,C.z+Math.sin(a)*rr));}
  [[C.x-1.8,2.5,C.z+3.5],[C.x-3.7,1.45,C.z+4.3],[C.x-5.4,.55,C.z+5.0]].forEach(a=>pts.push(new THREE.Vector3(a[0],a[1],a[2])));
  GSL.curve=new THREE.CatmullRomCurve3(pts);GSL.len=GSL.curve.getLength();}
+const _sg0=scene.children.length;
 {const Cv=GSL.curve,R=GSL.R,N=420,M=14,up=new THREE.Vector3(0,1,0);
  const P=[],U=[],I=[],WP=[],WU=[],WI=[];const S=new THREE.Vector3(),Nn=new THREE.Vector3(),d=new THREE.Vector3();
  for(let i=0;i<=N;i++){const u=i/N,p=Cv.getPointAt(u),T=Cv.getTangentAt(u);S.crossVectors(T,up).normalize();Nn.crossVectors(S,T).normalize();
@@ -209,6 +212,7 @@ GSL.lad={x:GSL.c.x,z:GSL.c.z-.75};
  for(let y=.4;y<TOP;y+=.45)add(new THREE.BoxGeometry(.56,.04,.04),lam(0xf4f4f4),C.x,y,GSL.lad.z-.06);
  for(let i=1;i<=12;i++){const u=i/13*.9,p=Cv.getPointAt(u),dx=p.x-C.x,dz=p.z-C.z,L=Math.hypot(dx,dz);if(L<1)continue;const arm=add(new THREE.BoxGeometry(L-.4,.1,.1),col,C.x+dx/2,p.y-R-.05,C.z+dz/2);arm.rotation.y=-Math.atan2(dz,dx);}
  circles.push({x:C.x,z:C.z,r:.8,lv:0});
+ SLOLD.g=scene.children.slice(_sg0).filter(o=>o.material!==wfMat);SLOLD.g.forEach(o=>o.userData.dyn=1);
  const sg=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#fff6e6';g.fillRect(0,0,w,h);g.strokeStyle='#ff8a1c';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.fillStyle='#e0601a';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('🍊 귤 슬라이드',w/2,100);g.fillStyle='#4a3020';g.font='30px sans-serif';g.fillText('세 바퀴 빙글빙글 → 귤탕 풍덩',w/2,160);g.font='24px sans-serif';g.fillText('키 10m · 어지러우면 쉬었다 타요',w/2,210);});
  const sb=add(new THREE.PlaneGeometry(1.5,.75),lam(0xffffff,{map:sg,side:THREE.DoubleSide}),C.x-.9,1.7,C.z-1.6);sb.rotation.y=Math.PI+.5;}
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='gslideBtn';b.textContent='🍊 귤 슬라이드 타기';$('peelBtn').after(b);
