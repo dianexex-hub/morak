@@ -36,4 +36,4 @@ const SHW={z:[...Array(7)].map((_,k)=>-31.5+k*2.05),x:-43.72,w:[],t:0,on:-1};
  const ws=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.36),signMat('🚿 샤워 먼저 하고 들어가기','#2f5a50','#f6efe0',560,80,36));ws.position.set(X+.08,Y+2.62,-25.4);ws.rotation.y=Math.PI/2;scene.add(ws);}
 function showerFrame(dt){const k=SIT.on&&SIT.on.shower!==undefined?SIT.on.shower:-1;
  if(k!==SHW.on){if(SHW.on>=0){SHW.w[SHW.on].visible=false;CAMPUS.wet=1;}SHW.on=k;SHW.t=0;if(k>=0){SHW.w[k].visible=true;SHW.n=0;popText('쏴아— 따뜻한 물이 쏟아진다');}}
- if(k<0)return;SHW.t-=dt;if(SHW.t<=0){SHW.t=.9;if(ok()){S.noise(AC.currentTime,1.1,.07,'highpass',1800);S.noise(AC.currentTime,1.1,.05,'bandpass',700,.8);}}}
+ if(sfxLoop('shower',k>=0?.35:0)||k<0)return;SHW.t-=dt;if(SHW.t<=0){SHW.t=.9;if(ok()){S.noise(AC.currentTime,1.1,.07,'highpass',1800);S.noise(AC.currentTime,1.1,.05,'bandpass',700,.8);}}}

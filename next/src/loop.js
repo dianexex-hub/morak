@@ -55,7 +55,7 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;campusFrame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
+ me.soak=!!cur;campusFrame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);hjFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
  ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);coFrame(dt);seshFrame(dt);theatreFrame(dt);lightsFrame(dt);nxReliefFrame();animWalk(me,moving&&!cur,dt);dine2Frame(dt);frontFrame(dt,moving);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
@@ -115,12 +115,15 @@ function frame(now){
   const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리
   const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300+7000*pathNear():16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
   const dw=me.g.position.distanceTo(wfPos);wfGain.gain.setTargetAtTime(.85*Math.pow(Math.max(0,1-dw/32),2),at,.2);
-  const db=Math.hypot(pos.x-BIG.x,pos.z-(-75));bigGain.gain.setTargetAtTime(.75*Math.max(0,Math.min(1,1-(db-25)/90)),at,.3);
+  sfxLoad();const db=Math.hypot(pos.x-BIG.x,pos.z-(-75)),bv=Math.max(0,Math.min(1,1-(db-25)/90));bigGain.gain.setTargetAtTime(sfxLoop('fall',.7*bv)?0:.75*bv,at,.3);
   humGain.gain.setTargetAtTime(level===-1?.05:0,at,.5);
   let fd=99;if(level===0&&inBldg(pos.x,pos.z))fans.forEach(f=>{fd=Math.min(fd,Math.hypot(pos.x-f.g.position.x,pos.z-f.g.position.z));});
   const fv=Math.max(0,1-fd/7)*.09;fanGain.gain.setTargetAtTime(fv,at,.3);fanGain.__lfo.gain.setTargetAtTime(fv*.35,at,.3);
-  let sd=99;if(level===0)spouts.forEach(s=>{sd=Math.min(sd,Math.hypot(pos.x-s.x,pos.z-s.z));});trickGain.gain.setTargetAtTime(Math.max(0,1-sd/7)*.12,at,.3);
-  hissGain.gain.setTargetAtTime(curRoom&&curRoom.key==='wet'?.05:0,at,.4);
+  let sd=99;if(level===0)spouts.forEach(s=>{sd=Math.min(sd,Math.hypot(pos.x-s.x,pos.z-s.z));});const tv=Math.max(0,1-sd/6);trickGain.gain.setTargetAtTime(sfxLoop('spout',.45*tv)?0:.12*tv,at,.3);   // 물대에서 탕으로 졸졸
+  const wet=!!(curRoom&&curRoom.key==='wet');hissGain.gain.setTargetAtTime(sfxLoop('steam',wet?.14:0)?0:(wet?.05:0),at,.4);   // 습식사우나 김
+  let mid=0;if(cur&&!SIT.on){const k=cur.type==='rect'?Math.max(Math.abs(pos.x-cur.x)/(cur.w/2),Math.abs(pos.z-cur.z)/(cur.d/2)):Math.hypot(pos.x-cur.x,pos.z-cur.z)/cur.r;mid=Math.max(0,1-k/.85);}
+  sfxLoop('soak',.3*mid,true);                                                        // 탕 가운데쯤의 작은 보글
+  sfxLoop('boil',level===0&&inBldg(pos.x,pos.z)?.3*Math.max(0,1-Math.hypot(pos.x,pos.z-73)/16):0);   // 노곤 우걱우걱 주방
   const dt2=Math.hypot(pos.x-tp.x,pos.z-tp.z);bloopT-=dt;if(bloopT<0){
    let nearE=99;if(outdoor)pools.forEach(q=>{nearE=Math.min(nearE,Math.max(0,edgeDist(q,pos.x,pos.z)));});
    if(cur===tp){bloopT=rnd(.03,.12);burble(.11,(Math.random()*3|0)+1);}

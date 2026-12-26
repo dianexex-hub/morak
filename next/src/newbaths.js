@@ -162,7 +162,7 @@ function kidFrame(dt){const a=SK.a,c=(Date.now()/1000+SK.o)%SK.T,L=SLIDE.lad,t1=
  a.g.position.set(x,y,z);a.g.rotation.y=yaw;animWalk(a,mv,dt,12);seatPose(a,seat);
  if(SK.prev>=0&&level===0&&started){const d=Math.hypot(x-pos.x,z-pos.z);
   if(SK.prev<t2&&c>=t2&&d<30)voice([['i',.12],['a',.5]],rnd(430,500),.12*(1-d/30),0,true);
-  if(SK.prev<t3&&c>=t3&&d<24){if(d<14)splash();bubbleAt(x,1.3,z,'풍덩!');}}
+  if(SK.prev<t3&&c>=t3&&d<24){if(d<14&&!sfxPlay('slide',.35))splash();bubbleAt(x,1.3,z,'풍덩!');}}
  SK.prev=c;}
 // 내가 슬라이드 타기
 function slideRide(dt){const R=SLIDE.ride;if(R.g)return gSlideRide(dt);R.t+=dt;const L=SLIDE.lad;
@@ -172,7 +172,7 @@ function slideRide(dt){const R=SLIDE.ride;if(R.g)return gSlideRide(dt);R.t+=dt;c
  if(R.ph===1){const [x,y,z,yaw]=onSlide(R.t);pos.set(x,y,z);faceYaw=yaw;camYaw=angLerp(camYaw,yaw+Math.PI,Math.min(1,dt*2.5));camPitch+=(.38-camPitch)*Math.min(1,dt*2);seatPose(me,true);
   if(R.t>=SLIDE.T){R.ph=2;R.t=0;}}
  if(R.ph===2){const f=Math.min(1,R.t/.45);pos.set(S_END.x,0,S_END.z);faceYaw=S_END.yaw;
-  if(f>=1){SLIDE.ride=null;burble(.16,12,true);setTimeout(()=>burble(.11,8),200);bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('💦 풍덩~!!\n한 번 더 탈까?',2200,'slide');}}}
+  if(f>=1){SLIDE.ride=null;if(!sfxPlay('slide',.8)){burble(.16,12,true);setTimeout(()=>burble(.11,8),200);}bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('💦 풍덩~!!\n한 번 더 탈까?',2200,'slide');}}}
 function whoosh(){if(!ok())return;const t=AC.currentTime;S.noise(t,SLIDE.T+.3,.22,'bandpass',700,.7);S.noise(t+.4,SLIDE.T-.2,.12,'highpass',2400,.5);}
 function shiver(){voice([['eu',.07],['eu',.07],['eu',.07],['eu',.07],['eu',.07],['u',.3]],rnd(150,175),.15,0);}
 $('slideBtn').onclick=()=>{if(SLIDE.ride||cur)return;lying=null;SLIDE.ride={ph:0,t:0};$('slideBtn').classList.remove('show');popText('사다리를 올라가요…');};
@@ -223,7 +223,7 @@ function gSlideRide(dt){const R=SLIDE.ride;R.t+=dt;const L=GSL.lad,C=GSL.c;
  if(R.ph===1){const [x,y,z,yaw]=gOnSlide(R.t);pos.set(x,y,z);faceYaw=yaw;camYaw=angLerp(camYaw,yaw+Math.PI,Math.min(1,dt*3));camPitch+=(.42-camPitch)*Math.min(1,dt*2);seatPose(me,true);
   if(R.t>=GSL.T){R.ph=2;R.t=0;}}
  if(R.ph===2){const f=Math.min(1,R.t/.45);pos.set(G_END.x,0,G_END.z);faceYaw=G_END.yaw;
-  if(f>=1){SLIDE.ride=null;splash();burble(.16,12,true);setTimeout(()=>burble(.11,8),200);bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('🍊💦 귤탕에 풍덩~!!\n세 바퀴… 아직 어지러워요',2600,'slide');}}}
+  if(f>=1){SLIDE.ride=null;if(!sfxPlay('slide',.8)){splash();burble(.16,12,true);setTimeout(()=>burble(.11,8),200);}bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('🍊💦 귤탕에 풍덩~!!\n세 바퀴… 아직 어지러워요',2600,'slide');}}}
 // 🍊 그냥 먹기: 귤 까기 미니게임 없이, 집어서 먹는 시늉만 2초쯤
 const QE={t:0};
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='quickEatBtn';b.textContent='🍊 그냥 먹기 (금방)';$('peelBtn').after(b);

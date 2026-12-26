@@ -262,6 +262,8 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 · 💃 울랄라! 스낵바는 출발역 마당(야외점)·찜질방(본점)·장터 한옥(쉼터점). 팔찌로 태그하면 나갈 때 계산!<br>
 · 🍊귤탕에서 귤을 직접 까먹을 수 있어요 (껍질 → 귤락 → 반 가르기 → 한 조각씩), 바쁘면 「그냥 먹기」. 🛝 탑에서 세 바퀴 도는 귤 슬라이드도 있어요. 귤이 다 떨어지면 귤 농부 아저씨가 채워줘요<br>
 · 🐴 귤 농부 아저씨가 가끔(10분에 3분쯤) 말을 타고 장터를 돌아요<br>
+· 🔥 숲속 노천탕 옆 한증막에서는 달궈진 돌에 물을 부을 수 있어요<br>
+· 🔊 큰 폭포 소리: kurt (OpenGameArt, CC BY 3.0)<br>
 · 🏓 찜질방 탁구 · 🧽 등 밀어주기 · ♨🧊 냉온탕 오가기 · 📺 TV 채널 6개 · 🧾 정문 앞 퇴장 영수증<br>
 · 🌌 밤에는 별이 쏟아져요: 보름달·🌠별똥별, 고개를 들어 별자리 5개를 찾아보세요<br>
 · 같은 주소로 들어온 사람들과 한 탕방에 모여요 (방당 최대 12명)</div>
@@ -355,7 +357,7 @@ window.dispatchEvent(new Event('net-ready'));
 <script>
 (function(){
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
-const VERSION='6.1.1',BUILD_TIME='2026.12.23 16:06';
+const VERSION='6.1.1',BUILD_TIME='2026.12.26 19:55';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>로비에서 시작해요 · 탕은 서쪽 한옥 탈의실을 거쳐 가요';
@@ -1862,6 +1864,17 @@ function coinSnd(){if(!ok())return;const t=AC.currentTime;S.tone(2400,t,.25,.07,
 function waterSnd(){if(!ok())return;const t=AC.currentTime;for(let i=0;i<6;i++)S.tone(320+Math.random()*120,t+i*.13,.1,.06);}                                    // 정수기 꼴꼴
 function windBell(){if(!ok())return;const t=AC.currentTime;[2093,2637,3136].forEach((f,i)=>{S.tone(f,t+i*.35,2.4,.05);S.tone(f*2.76,t+i*.35,.8,.012);});}        // 풍경
 function massHum(k){if(!ok())return;const t=AC.currentTime;if(k==='air')S.noise(t,.6,.2,'bandpass',500,1.5);else S.tone(k==='warm'?110:150,t,.8,.06,'sawtooth');}
+// ===== 🔊 녹음 효과음 (2026-12-23 다이앤이 골라 준 소리, 출처: docs/LICENSES_SOUNDS.md) =====
+// assets/sfx/*.mp3 는 소리가 처음 켜질 때 받아 옴. 못 받으면 예전 합성음으로(함수가 false를 돌려줌).
+const SFX={buf:{},loop:{},asked:false};
+function sfxLoad(){if(SFX.asked||!AC)return;SFX.asked=true;
+ ['spout','slide','shower','soak','boil','fall','pour1','pour2','steam'].forEach(n=>fetch('assets/sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+  .then(a=>new Promise((ok2,no)=>AC.decodeAudioData(a,ok2,no))).then(b=>{SFX.buf[n]=b;}).catch(()=>{}));}
+function sfxPlay(n,vol){if(!ok()||!SFX.buf[n])return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SFX.buf[n];g.gain.value=vol;s.connect(g);g.connect(master);s.start();return true;}
+// 이어지는 소리: 매번 원하는 크기를 넘겨 주면 부드럽게 따라감. 처음 들릴 때 한 번만 재생을 시작.
+function sfxLoop(n,vol,dry){const b=SFX.buf[n];if(!AC||!b)return false;let L=SFX.loop[n];
+ if(!L){if(vol<=0)return true;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=b.duration-.06;g.gain.value=0;s.connect(g);g.connect(dry?master:soakLP);s.start(0,.06);L=SFX.loop[n]=g;}
+ L.gain.setTargetAtTime(vol,AC.currentTime,.3);return true;}
 // ================= time / sky =================
 const KF=[[0,'#0a0f2c','#1b2244'],[5.6,'#0a0f2c','#1b2244'],[6.6,'#2b3a6e','#e99a6c'],[7.6,'#5b8fd2','#cfe1f0'],[12,'#4785d8','#bcd7ef'],[16.2,'#5585c6','#e6caa2'],[17.2,'#3a3f7c','#ff8a4c'],[17.9,'#1d2452','#8c4e6c'],[18.8,'#0a0f2c','#1b2244'],[24,'#0a0f2c','#1b2244']].map(k=>[k[0],new THREE.Color(k[1]),new THREE.Color(k[2])]);
 const modes=[['live','실시간'],['sunset','노을',17.25],['night','밤',22],['day','낮',13]];let modeI=0;
@@ -2633,7 +2646,7 @@ function kidFrame(dt){const a=SK.a,c=(Date.now()/1000+SK.o)%SK.T,L=SLIDE.lad,t1=
  a.g.position.set(x,y,z);a.g.rotation.y=yaw;animWalk(a,mv,dt,12);seatPose(a,seat);
  if(SK.prev>=0&&level===0&&started){const d=Math.hypot(x-pos.x,z-pos.z);
   if(SK.prev<t2&&c>=t2&&d<30)voice([['i',.12],['a',.5]],rnd(430,500),.12*(1-d/30),0,true);
-  if(SK.prev<t3&&c>=t3&&d<24){if(d<14)splash();bubbleAt(x,1.3,z,'풍덩!');}}
+  if(SK.prev<t3&&c>=t3&&d<24){if(d<14&&!sfxPlay('slide',.35))splash();bubbleAt(x,1.3,z,'풍덩!');}}
  SK.prev=c;}
 // 내가 슬라이드 타기
 function slideRide(dt){const R=SLIDE.ride;if(R.g)return gSlideRide(dt);R.t+=dt;const L=SLIDE.lad;
@@ -2643,7 +2656,7 @@ function slideRide(dt){const R=SLIDE.ride;if(R.g)return gSlideRide(dt);R.t+=dt;c
  if(R.ph===1){const [x,y,z,yaw]=onSlide(R.t);pos.set(x,y,z);faceYaw=yaw;camYaw=angLerp(camYaw,yaw+Math.PI,Math.min(1,dt*2.5));camPitch+=(.38-camPitch)*Math.min(1,dt*2);seatPose(me,true);
   if(R.t>=SLIDE.T){R.ph=2;R.t=0;}}
  if(R.ph===2){const f=Math.min(1,R.t/.45);pos.set(S_END.x,0,S_END.z);faceYaw=S_END.yaw;
-  if(f>=1){SLIDE.ride=null;burble(.16,12,true);setTimeout(()=>burble(.11,8),200);bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('💦 풍덩~!!\n한 번 더 탈까?',2200,'slide');}}}
+  if(f>=1){SLIDE.ride=null;if(!sfxPlay('slide',.8)){burble(.16,12,true);setTimeout(()=>burble(.11,8),200);}bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('💦 풍덩~!!\n한 번 더 탈까?',2200,'slide');}}}
 function whoosh(){if(!ok())return;const t=AC.currentTime;S.noise(t,SLIDE.T+.3,.22,'bandpass',700,.7);S.noise(t+.4,SLIDE.T-.2,.12,'highpass',2400,.5);}
 function shiver(){voice([['eu',.07],['eu',.07],['eu',.07],['eu',.07],['eu',.07],['u',.3]],rnd(150,175),.15,0);}
 $('slideBtn').onclick=()=>{if(SLIDE.ride||cur)return;lying=null;SLIDE.ride={ph:0,t:0};$('slideBtn').classList.remove('show');popText('사다리를 올라가요…');};
@@ -2694,7 +2707,7 @@ function gSlideRide(dt){const R=SLIDE.ride;R.t+=dt;const L=GSL.lad,C=GSL.c;
  if(R.ph===1){const [x,y,z,yaw]=gOnSlide(R.t);pos.set(x,y,z);faceYaw=yaw;camYaw=angLerp(camYaw,yaw+Math.PI,Math.min(1,dt*3));camPitch+=(.42-camPitch)*Math.min(1,dt*2);seatPose(me,true);
   if(R.t>=GSL.T){R.ph=2;R.t=0;}}
  if(R.ph===2){const f=Math.min(1,R.t/.45);pos.set(G_END.x,0,G_END.z);faceYaw=G_END.yaw;
-  if(f>=1){SLIDE.ride=null;splash();burble(.16,12,true);setTimeout(()=>burble(.11,8),200);bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('🍊💦 귤탕에 풍덩~!!\n세 바퀴… 아직 어지러워요',2600,'slide');}}}
+  if(f>=1){SLIDE.ride=null;if(!sfxPlay('slide',.8)){splash();burble(.16,12,true);setTimeout(()=>burble(.11,8),200);}bubbleAt(pos.x,1.6,pos.z,'풍덩!');showNotice('🍊💦 귤탕에 풍덩~!!\n세 바퀴… 아직 어지러워요',2600,'slide');}}}
 // 🍊 그냥 먹기: 귤 까기 미니게임 없이, 집어서 먹는 시늉만 2초쯤
 const QE={t:0};
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='quickEatBtn';b.textContent='🍊 그냥 먹기 (금방)';$('peelBtn').after(b);
@@ -3718,7 +3731,7 @@ const SHW={z:[...Array(7)].map((_,k)=>-31.5+k*2.05),x:-43.72,w:[],t:0,on:-1};
  const ws=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.36),signMat('🚿 샤워 먼저 하고 들어가기','#2f5a50','#f6efe0',560,80,36));ws.position.set(X+.08,Y+2.62,-25.4);ws.rotation.y=Math.PI/2;scene.add(ws);}
 function showerFrame(dt){const k=SIT.on&&SIT.on.shower!==undefined?SIT.on.shower:-1;
  if(k!==SHW.on){if(SHW.on>=0){SHW.w[SHW.on].visible=false;CAMPUS.wet=1;}SHW.on=k;SHW.t=0;if(k>=0){SHW.w[k].visible=true;SHW.n=0;popText('쏴아— 따뜻한 물이 쏟아진다');}}
- if(k<0)return;SHW.t-=dt;if(SHW.t<=0){SHW.t=.9;if(ok()){S.noise(AC.currentTime,1.1,.07,'highpass',1800);S.noise(AC.currentTime,1.1,.05,'bandpass',700,.8);}}}
+ if(sfxLoop('shower',k>=0?.35:0)||k<0)return;SHW.t-=dt;if(SHW.t<=0){SHW.t=.9;if(ok()){S.noise(AC.currentTime,1.1,.07,'highpass',1800);S.noise(AC.currentTime,1.1,.05,'bandpass',700,.8);}}}
 // ===== 🏮 탕으로 가는 길 (2026-12-22, 다이앤: 길은 짧게, 그 사이에 재밌는 효과) =====
 // (1) 유리 복도 바닥 등: 지나가는 발걸음에 맞춰 하나씩 켜지며 음이 올라감(오음계) (2) 게이트 쪽으로 갈수록 김이 짙어지고 물소리가 또렷해짐
 // (3) 게이트를 나서면 따뜻한 돌길: 맨발에 「앗 뜨」 하고 폴짝
@@ -4270,6 +4283,50 @@ function zoneName(){const s=zoneShape(pos.x,pos.z);return s?ZNAME[s.n]:'노곤';
 function zoneSub(){const s=zoneShape(pos.x,pos.z),n=s&&s.n;if(n==='D'&&stallNear())return '노점이에요 · 하나 드셔 보세요';
  return n==='B'?'소나무 사이에 숨은 큰 탕':n==='C'?'큰 폭포 바로 앞까지 들어갈 수 있어요':n==='D'?'귤탕 · 바나나우유탕 · 노점 골목':'첫 탕은 바로 앞, 다른 구역은 전동차로';}
 function zonesFrame(){const S=!TRAIN.ride&&!MC.on&&!cur&&started?stallNear():null,b=$('stallBtn');b.classList.toggle('show',!!S);if(S&&ZP.last!==S){b.textContent=S.n+' 먹기';}ZP.last=S;}
+// ===== 🔥 한증막 (2026-12-23 다이앤): 숲속 노천탕 옆 황토 돔. 달궈진 돌에 물을 부으면 「치이익」 =====
+const HJ={x:-47.5,z:-72.5,r:3.1,cool:0,puff:[],arm:0};
+{const toPool=Math.atan2(-64-HJ.z,-60-HJ.x); // 문은 큰 탕 쪽
+ HJ.door=toPool;const g=new THREE.Group();g.position.set(HJ.x,0,HJ.z);g.rotation.y=-toPool;scene.add(g); // 그룹 안에서는 +x가 문
+ const gap=1.3;
+ const clay=lam(0xb06a3c,{side:THREE.DoubleSide,flatShading:true}),dark=lam(0x5a3a24);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(HJ.r,24,12,Math.PI+gap/2,Math.PI*2-gap,0,Math.PI/2),clay);g.add(dome);blockers.push(dome);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,.3,14),dark);cap.position.y=HJ.r;g.add(cap);
+ // 문틀
+ const dx=Math.cos(gap/2)*HJ.r,dz=Math.sin(gap/2)*HJ.r;for(const k of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.22,2.3,.22),dark);p.position.set(dx,1.15,k*dz);g.add(p);}
+ const lt=new THREE.Mesh(new THREE.BoxGeometry(.26,.22,dz*2+.4),dark);lt.position.set(dx,2.35,0);g.add(lt);
+ // 바닥 멍석
+ const mat=new THREE.Mesh(new THREE.CircleGeometry(HJ.r-.15,28),lam(0xc2a05e));mat.rotation.x=-Math.PI/2;mat.position.y=.03;g.add(mat);
+ const world=(lx,lz)=>{const c=Math.cos(toPool),s=Math.sin(toPool);return [HJ.x+lx*c-lz*s,HJ.z+lx*s+lz*c];};
+ // 충돌(문 자리만 비움)
+ for(let a=gap/2+.1;a<Math.PI*2-gap/2-.05;a+=.2){const [x,z]=world(Math.cos(a)*HJ.r,Math.sin(a)*HJ.r);circles.push({x,z,r:.3,lv:0});}
+ // 돌 화덕(안쪽 벽 앞)
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.75,.85,.55,14),lam(0x6a6460));base.position.set(-1.7,.28,0);g.add(base);
+ const hot=new THREE.MeshLambertMaterial({color:0x4a4440,emissive:0x8a2a0a});
+ for(let i=0;i<22;i++){const s=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(.13,.22),0),hot);const a=rnd(0,6.28),d=rnd(0,.55);s.position.set(-1.7+Math.cos(a)*d,.62+(.55-d)*.35+rnd(0,.08),Math.sin(a)*d);s.rotation.set(rnd(0,3),rnd(0,3),0);g.add(s);}
+ [HJ.sx,HJ.sz]=world(-1.7,0);circles.push({x:HJ.sx,z:HJ.sz,r:.8,lv:0});
+ // 물통과 바가지
+ const bk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.24,.42,16,1,true),lam(0xb08a5a,{side:THREE.DoubleSide}));bk.position.set(-.9,.21,1.15);g.add(bk);
+ const wt=new THREE.Mesh(new THREE.CircleGeometry(.26,16),lam(0x8fc4d0));wt.rotation.x=-Math.PI/2;wt.position.set(-.9,.34,1.15);g.add(wt);
+ const la=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.6,8),dark);la.position.set(-.8,.55,1.15);la.rotation.z=-.5;g.add(la);
+ // 앉는 자리(양옆 벽 앞, 가운데를 보고)
+ for(const [lx,lz] of [[-.5,-2.2],[.8,-2.1],[-.2,2.25],[.9,2.1]]){const [x,z]=world(lx,lz);const [cx,cz]=world(lx*.5,0);const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.08,.6),lam(0x8a3a2a));m.position.set(lx,.07,lz);g.add(m);SEATS.push({x,z,ry:Math.atan2(cx-x,cz-z),y:0});}
+ const glow=new THREE.PointLight(0xff7a30,1.3,9,1.8);glow.position.set(HJ.sx,1.6,HJ.sz);scene.add(glow);
+ // 간판(문 위)
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.45),litSign('🔥 한증막','#6a2a14','#ffe0b0',440,116,62));sg.position.set(dx+.16,2.72,0);sg.rotation.y=Math.PI/2;g.add(sg);
+ for(let i=0;i<22;i++)HJ.puff.push({s:mkSprite(),t:9,d:0,x:0,z:0});
+ const b=document.createElement('button');b.className='btn hi ctx';b.id='pourBtn';b.textContent='💧 돌에 물 붓기';$('peelBtn').after(b);b.onclick=hjPour;}
+function hjInside(){return level===0&&Math.hypot(pos.x-HJ.x,pos.z-HJ.z)<HJ.r-.1;}
+function hjPour(){if(HJ.cool>0||!hjInside())return;HJ.cool=3.2;HJ.arm=1;
+ if(!sfxPlay(Math.random()<.5?'pour1':'pour2',.8))saunaHiss();
+ popText('치이이익— 뜨거운 김이 확 올라온다');
+ HJ.puff.forEach(p=>{p.t=-rnd(0,.5);p.d=rnd(1.8,3);p.x=HJ.sx+rnd(-.35,.35);p.z=HJ.sz+rnd(-.35,.35);p.vx=rnd(-.5,.5);p.vz=rnd(-.5,.5);});}
+let hjWas=false;
+function hjFrame(dt){const inside=hjInside();if(HJ.cool>0)HJ.cool-=dt;
+ if(inside!==hjWas){hjWas=inside;if(inside)popText('🔥 한증막 · 뜨끈뜨끈하다');}
+ $('pourBtn').classList.toggle('show',inside&&!lying&&HJ.cool<=0&&Math.hypot(pos.x-HJ.sx,pos.z-HJ.sz)<2.6);
+ if(HJ.arm>0){HJ.arm-=dt;me.arms[1].rotation.x=-1.6*Math.sin(Math.max(0,HJ.arm)*Math.PI);}
+ for(const p of HJ.puff){if(p.t>=p.d){p.s.material.opacity=0;continue;}p.t+=dt;if(p.t<0)continue;const k=p.t/p.d;
+  p.s.position.x=p.x+p.vx*p.t;p.s.position.y=.9+1.7*k;p.s.position.z=p.z+p.vz*p.t;p.s.scale.setScalar(.6+1.6*k);p.s.material.opacity=Math.max(0,Math.sin(k*Math.PI))*.55;}}
 // ===== 🚇 전동차 모형과 소리 (2026-12-23, 다이앤 「모던한 전동차, 지하철 느낌」) =====
 // metroCar(): 은색 차체 + 색 띠, 미닫이문, 긴 의자, 손잡이, LED 행선지. 자동 전동차(train.js)와 직접 모는 한 칸(manual.js)이 같이 씀.
 // 칸의 좌표: 앞이 +z, 바닥 높이 .42, 반너비 1.0. 문은 g.dr[쪽][방향](쪽 0=+x·1=-x), 닫힌 모습은 g.shut 하나로 합쳐 그림.
@@ -4821,7 +4878,7 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;campusFrame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
+ me.soak=!!cur;campusFrame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);hjFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
  ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);coFrame(dt);seshFrame(dt);theatreFrame(dt);lightsFrame(dt);nxReliefFrame();animWalk(me,moving&&!cur,dt);dine2Frame(dt);frontFrame(dt,moving);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
@@ -4881,12 +4938,15 @@ function frame(now){
   const inside=(!outdoor||(level===0&&!!campusZone(pos.x,pos.z)))&&level!==2;   // 한옥 날개채 안도 실내 소리
   const lpf=cur?650:(level===-1?(curRoom?320:420):(inside?1300+7000*pathNear():16000));soakLP.frequency.setTargetAtTime(lpf,at,.35);
   const dw=me.g.position.distanceTo(wfPos);wfGain.gain.setTargetAtTime(.85*Math.pow(Math.max(0,1-dw/32),2),at,.2);
-  const db=Math.hypot(pos.x-BIG.x,pos.z-(-75));bigGain.gain.setTargetAtTime(.75*Math.max(0,Math.min(1,1-(db-25)/90)),at,.3);
+  sfxLoad();const db=Math.hypot(pos.x-BIG.x,pos.z-(-75)),bv=Math.max(0,Math.min(1,1-(db-25)/90));bigGain.gain.setTargetAtTime(sfxLoop('fall',.7*bv)?0:.75*bv,at,.3);
   humGain.gain.setTargetAtTime(level===-1?.05:0,at,.5);
   let fd=99;if(level===0&&inBldg(pos.x,pos.z))fans.forEach(f=>{fd=Math.min(fd,Math.hypot(pos.x-f.g.position.x,pos.z-f.g.position.z));});
   const fv=Math.max(0,1-fd/7)*.09;fanGain.gain.setTargetAtTime(fv,at,.3);fanGain.__lfo.gain.setTargetAtTime(fv*.35,at,.3);
-  let sd=99;if(level===0)spouts.forEach(s=>{sd=Math.min(sd,Math.hypot(pos.x-s.x,pos.z-s.z));});trickGain.gain.setTargetAtTime(Math.max(0,1-sd/7)*.12,at,.3);
-  hissGain.gain.setTargetAtTime(curRoom&&curRoom.key==='wet'?.05:0,at,.4);
+  let sd=99;if(level===0)spouts.forEach(s=>{sd=Math.min(sd,Math.hypot(pos.x-s.x,pos.z-s.z));});const tv=Math.max(0,1-sd/6);trickGain.gain.setTargetAtTime(sfxLoop('spout',.45*tv)?0:.12*tv,at,.3);   // 물대에서 탕으로 졸졸
+  const wet=!!(curRoom&&curRoom.key==='wet');hissGain.gain.setTargetAtTime(sfxLoop('steam',wet?.14:0)?0:(wet?.05:0),at,.4);   // 습식사우나 김
+  let mid=0;if(cur&&!SIT.on){const k=cur.type==='rect'?Math.max(Math.abs(pos.x-cur.x)/(cur.w/2),Math.abs(pos.z-cur.z)/(cur.d/2)):Math.hypot(pos.x-cur.x,pos.z-cur.z)/cur.r;mid=Math.max(0,1-k/.85);}
+  sfxLoop('soak',.3*mid,true);                                                        // 탕 가운데쯤의 작은 보글
+  sfxLoop('boil',level===0&&inBldg(pos.x,pos.z)?.3*Math.max(0,1-Math.hypot(pos.x,pos.z-73)/16):0);   // 노곤 우걱우걱 주방
   const dt2=Math.hypot(pos.x-tp.x,pos.z-tp.z);bloopT-=dt;if(bloopT<0){
    let nearE=99;if(outdoor)pools.forEach(q=>{nearE=Math.min(nearE,Math.max(0,edgeDist(q,pos.x,pos.z)));});
    if(cur===tp){bloopT=rnd(.03,.12);burble(.11,(Math.random()*3|0)+1);}

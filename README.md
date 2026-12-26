@@ -42,6 +42,11 @@
 
 ## 📢 업데이트 소식
 
+### v6.1.1 · 2026년 12월 26일 19:55 (KST)
+
+- 💧 졸졸 흐르는 물, 샤워기, 큰 폭포 같은 물·증기 소리가 새로워졌어요
+- 🔥 숲속 노천탕 옆에 한증막이 생겼어요. 달궈진 돌에 물을 부어 보세요
+
 ### v6.1.1 · 2026년 12월 23일 16:06 (KST)
 
 - 🌤 낮에 너무 밝던 본채와 전동차 안을 눈이 편하게 낮췄어요
@@ -172,3 +177,7 @@
 - 테스트: 같은 브라우저의 탭끼리 시험하려면 주소 끝에 `?local`을 붙여요.
 
 </details>
+
+## 🔊 소리 출처
+
+큰 폭포 소리: [Stream Sounds](https://opengameart.org/content/stream-sounds) by kurt, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (편집함). 그 밖의 출처는 [docs/LICENSES_SOUNDS.md](docs/LICENSES_SOUNDS.md).
