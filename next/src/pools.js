@@ -153,6 +153,7 @@ function oldFall(){plane(5.5,18.5,wfMat,BIG.x,9.2,-78.2);}
 if(NX.old||!THREE.GLTFLoader){oldCliff();oldFall();}
 const bigPool=new THREE.Mesh(new THREE.CircleGeometry(10,48),waterMat(0x1b4a5a,0x6aa9bf,0));bigPool.rotation.x=-Math.PI/2;bigPool.position.set(BIG.x,.05,-70);scene.add(bigPool);
 for(let k=0;k<26;k++){const a=k/26*Math.PI*2,s=Math.sin(a)>-.1?rnd(.45,.75):rnd(1,2); // 앞쪽 돌은 낮게(걸어 들어감)
+ if(!NX.old&&Math.sin(a)<-.6&&Math.abs(Math.cos(a)*10.5)<3.4)continue; // 폭포 떨어지는 자리는 돌 없이 물이 못으로 이어지게
  rock(BIG.x+Math.cos(a)*10.5,s*.3,-70+Math.sin(a)*10.5,s*1.4,s*.7,s);}
 
 // ================= 🌌 v4.1 밤하늘: 별자리 찾기 · 별똥별 · 가로등 =================

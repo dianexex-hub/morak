@@ -29,6 +29,13 @@
     C.set(c,i*3);}
    g.setAttribute('color',new THREE.BufferAttribute(C,3));return g;});
   const newM=new THREE.MeshLambertMaterial({vertexColors:true});
+  // 폭포 절벽과 같은 돌 결을 약하게(3면 투영) + 물가 젖은 띠(높이 .5 아래 어둡게) → 절벽과 이어져 보임 (2026-12-26)
+  new THREE.TextureLoader().load('assets/cliff_rock.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;
+   newM.onBeforeCompile=s=>{s.uniforms.cRock={value:t};
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 rW,rN;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);vec3 nn=normal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;nn=mat3(instanceMatrix)*nn;\n#endif\nrW=(modelMatrix*q).xyz;rN=normalize(mat3(modelMatrix)*nn);}');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D cRock;varying vec3 rW,rN;')
+     .replace('#include <color_fragment>','#include <color_fragment>\n{vec3 w=pow(abs(normalize(rN)),vec3(4.));w/=w.x+w.y+w.z;float rk=texture2D(cRock,rW.zy*.09).g*w.x+texture2D(cRock,rW.xz*.09).g*w.y+texture2D(cRock,rW.xy*.09).g*w.z;\ndiffuseColor.rgb*=mix(1.,clamp((rk-.55)*1.5+.6,0.,1.4)*1.5,.5);float wt=1.-smoothstep(.15,.65,rW.y);diffuseColor.rgb*=1.-.35*wt;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.95,1.1),wt*.5);}');};
+   newM.needsUpdate=true;});
   IM.forEach(({im,v,old})=>{im.geometry=G[v];if(old)im.material=newM;});
   NX.loaded.push('rocks.glb');
  },undefined,e=>console.warn('바위 모형 불러오기 실패',e));}

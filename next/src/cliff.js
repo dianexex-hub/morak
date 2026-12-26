@@ -19,15 +19,16 @@ if(!NX.old&&THREE.GLTFLoader){
     .replace('#include <project_vertex>','#include <project_vertex>\ncC=cCol;cW=(modelMatrix*vec4(transformed,1.)).xyz;cN=normalize(mat3(modelMatrix)*normal);');
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D cRock;uniform float uT,uL;varying vec3 cC,cW,cN;')
     .replace('#include <map_fragment>',`{vec3 w=pow(abs(normalize(cN)),vec3(4.));w/=w.x+w.y+w.z;
-     float rk=texture2D(cRock,cW.zy*.05).g*w.x+texture2D(cRock,cW.xz*.05).g*w.y+texture2D(cRock,cW.xy*.05).g*w.z;
+     float rk=texture2D(cRock,cW.zy*.028).g*w.x+texture2D(cRock,cW.xz*.028).g*w.y+texture2D(cRock,cW.xy*.028).g*w.z;
      float ao=cC.x,wet=cC.y,moss=cC.z;
-     float rc=clamp((rk-.55)*2.2+.55,0.,1.5);vec3 c=vec3(.64,.63,.60)*(rc*1.55);
+     float rc=clamp((rk-.55)*1.5+.6,0.,1.5);vec3 c=vec3(.64,.63,.60)*(rc*1.55);
      c=mix(c,vec3(.25,.34,.16)*(.65+.7*rk),moss);
      c*=mix(1.,.5,wet);c=mix(c,c*vec3(.82,.95,1.1)+vec3(0.,.025,.045),wet*.55);
      float sh=sin(cW.y*6.5-uT*2.6+rk*10.)*.5+.5;c+=vec3(.5,.68,.8)*wet*wet*.16*sh*(.3+.7*uL);
      c*=mix(.42,1.,ao);
      diffuseColor.rgb=c;}`);};
   cm.customProgramCacheKey=()=>'cliff-1';
+  solid(BIG.x-32,BIG.x+32,0,17,-96,-84,lam(0x4a4743)); // 절벽 뒤 채움(하늘이 비치지 않게)
   const m=new THREE.Mesh(G,cm);m.position.set(BIG.x,0,CZ);m.userData.dyn=1;scene.add(m);
   // 폭포 물 막: 아래로 갈수록 앞으로 휘며 퍼짐
   const fg=new THREE.PlaneGeometry(5.8,18.6,10,28),P=fg.attributes.position,UV=fg.attributes.uv;
@@ -49,16 +50,16 @@ if(!NX.old&&THREE.GLTFLoader){
      gl_FragColor=vec4(c*(.62+.38*lite),a);}`});
   const f=new THREE.Mesh(fg,fm);f.position.set(BIG.x,9.55,FZ);f.userData.dyn=1;f.renderOrder=2;scene.add(f);
   // 못 위 거품 고리: 폭포가 떨어지는 자리에서 바깥으로 번지며 흩어짐
-  const rg=new THREE.PlaneGeometry(11,7.5),rm=new THREE.ShaderMaterial({uniforms:{t:shared.t,lite:shared.lite,tx:{value:fallT}},transparent:true,depthWrite:false,
+  const rg=new THREE.PlaneGeometry(13,9),rm=new THREE.ShaderMaterial({uniforms:{t:shared.t,lite:shared.lite,tx:{value:fallT}},transparent:true,depthWrite:false,
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:`uniform float t,lite;uniform sampler2D tx;varying vec2 vUv;
-    void main(){vec2 q=(vUv-vec2(.5,.93))*vec2(11.,7.5);float r=length(q*vec2(.72,1.));
-     float n=texture2D(tx,q*.22+vec2(0.,-t*.05)).g,n2=texture2D(tx,q*.5+vec2(t*.05,t*.08)).g;
-     float ring=smoothstep(.2,1.,n*.65+n2*.5)*smoothstep(5.2,2.2,r)*smoothstep(.0,.7,r);
-     float core=smoothstep(2.4,.6,r)*(.55+.45*n);
+    void main(){vec2 q=(vUv-vec2(.5,.93))*vec2(13.,9.);float r=length(q*vec2(.72,1.));
+     float n=texture2D(tx,q*.22+vec2(0.,-t*.028)).g,n2=texture2D(tx,q*.5+vec2(t*.05,t*.08)).g;
+     float ring=smoothstep(.2,1.,n*.65+n2*.5)*smoothstep(6.2,2.6,r)*smoothstep(.0,.7,r);
+     float core=smoothstep(3.2,.8,r)*(.6+.4*n);
      float a=clamp(ring*.75+core*.8,0.,.85);
      gl_FragColor=vec4(vec3(.93,.98,1.)*(.7+.3*lite),a);}`});
-  const r=new THREE.Mesh(rg,rm);r.rotation.x=-Math.PI/2;r.position.set(BIG.x,.1,FZ+3.0);r.userData.dyn=1;r.renderOrder=1;scene.add(r);
+  const r=new THREE.Mesh(rg,rm);r.rotation.x=-Math.PI/2;r.position.set(BIG.x,.1,FZ+3.6);r.userData.dyn=1;r.renderOrder=1;scene.add(r);
   NX.loaded.push('cliff.glb');
  }
 }
