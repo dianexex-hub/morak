@@ -18,10 +18,10 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(3500)
         await pg.evaluate("()=>{document.getElementById('intro').style.display='none';document.getElementById('kiosk').style.display='none';}")
         dbg = lambda c: pg.evaluate("c=>__dbg(c)", c)
-        await dbg("modeI=3;started=true;pos.set(-6,0,12);faceYaw=0;camPitch=-.05;camDist=2.4;camDistNow=2.4;")
+        await dbg("modeI=3;started=true;pos.set(-6,0,12);faceYaw=0;camPitch=.02;camDist=1.5;camDistNow=1.5;")
         for nm,(ht,ac) in {'yang':(1,0),'sauna':(2,0),'fold':(6,0),'neck':(0,3)}.items():
             await dbg(f"applyLook(me,Object.assign(defLook(),me.look,{{tp:0,tc:TOPS[0][2],bt:0,bc:BOTS[0][2],ht:{ht},htc:HATS[{ht}][2],ac:{ac},acc:ACCS[{ac}][2]}}));")
-            for k,yaw in (('f',0.9),('b',2.4)):
+            for k,yaw in (('f',0.0),('b',3.14)):
                 await dbg(f"camYaw={yaw};"); await pg.wait_for_timeout(500); await pg.screenshot(path=f'{OUT}_{nm}_{k}.png')
         print(await dbg("({loaded:NX.loaded, hat:Object.keys(NX.hat||{})})")); print('errors:', errs[:6])
         await b.close()

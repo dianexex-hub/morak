@@ -10,7 +10,7 @@ OUT = sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/home/claude/ou
 bpy.ops.wm.read_factory_settings(use_empty=True)
 col = bpy.context.scene.collection
 HC, HR = 1.15, .27           # 머리 중심 높이·반지름(three y)
-WHITE = (1, 1, 1, 1); BLUE = (.42, .72, .95, 1); EMB = (.85, .38, .26, 1); STITCH = (.82, .5, .36, 1)
+WHITE = (1, 1, 1, 1); BLUE = (.22, .5, .9, 1); EMB = (.8, .28, .18, 1); STITCH = (.82, .5, .36, 1)
 
 def T(x, y, z):               # three → blender
     return Vector((x, -z, y))
@@ -21,7 +21,7 @@ def new_obj(name, bm, colfn=None, smooth=True):
     for p in me.polygons: p.use_smooth = smooth
     ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
     for i, v in enumerate(me.vertices):
-        ca.data[i].color = colfn(v.co) if colfn else WHITE
+        ca.data[i].color = colfn(v.co, i) if colfn else WHITE
     ob = bpy.data.objects.new(name, me); col.objects.link(ob)
     mat = bpy.data.materials.new(name); ob.data.materials.append(mat)
     return ob
@@ -48,9 +48,9 @@ def yang():
     N = 18
     for i in range(N+1):
         a = math.radians(-78 + 156*i/N)            # 0 = 정수리
-        pts.append(T(math.sin(a)*R0, HC + math.cos(a)*R0*1.0 - .0, -.015))
+        pts.append(T(math.sin(a)*R0, HC + math.cos(a)*R0*1.0 - .0, .055 - .035*abs(math.sin(a))))
     wd = lambda i: Vector((0, 1, 0))               # blender y = 앞뒤
-    tube_ribbon(bm, pts, wd, .028, .125)
+    tube_ribbon(bm, pts, wd, .03, .13)
     # 말이: 양쪽에 소용돌이 띠(축 = 앞뒤)
     for s in (-1, 1):
         cx, cz = s*.285, HC + .115
@@ -92,15 +92,16 @@ def sauna():
         ang = math.pi/2 - u*.42                      # three +z 쪽이 앞
         lean = (h/.535)**2 * .07
         return T(math.cos(ang)*r, base_y + h, math.sin(ang)*r - lean + .004)
-    def thin(pts, wdt=.006):
-        tube_ribbon(bm, pts, lambda i: Vector((0, 0, 1)), .0025, wdt)
+    emb0 = len(bm.verts)
+    def thin(pts, wdt=.013):
+        tube_ribbon(bm, pts, lambda i: Vector((0, 0, 1)), .006, wdt)
     bowl = [surf(-.55 + 1.1*i/8, .12 - .1*math.sin(math.pi*i/8)*.9) for i in range(9)]
     bowl = [surf(-.5 + i/8, .08 + .07*(1-math.cos(math.pi*(i/8)))/2*0) for i in range(9)]
     thin([surf(-.5 + i/8, .12 - .1*math.sin(math.pi*i/8)) for i in range(9)])
     for u0 in (-.3, 0, .3):
-        thin([surf(u0 + .08*math.sin(j/6*math.pi*2), .35 + .45*j/6) for j in range(7)], .0045)
+        thin([surf(u0 + .08*math.sin(j/6*math.pi*2), .4 + .5*j/6) for j in range(7)], .01)
     me_bm = bm
-    return new_obj('hat_sauna', me_bm, lambda p: EMB if (p.y > -.0 and False) else WHITE)
+    return new_obj('hat_sauna', me_bm, lambda p, i=0: EMB if i >= emb0 else WHITE)
 
 # ---------- 3. 접어 올리기: 네 겹으로 갠 수건을 정수리에 얹음. 양 끝에 파란 줄 ----------
 def fold():
@@ -125,7 +126,7 @@ def fold():
             bm.faces.new((top[k+1][1], bot[k+1][1], bot[k][1], top[k][1]))   # 앞면
         bm.faces.new((top[0][1], bot[0][1], bot[0][0], top[0][0]))            # 왼쪽 끝
         bm.faces.new((top[N][0], bot[N][0], bot[N][1], top[N][1]))            # 오른쪽 끝
-    def colfn(p):
+    def colfn(p, i=0):
         x = p.x
         return BLUE if (abs(abs(x) - .135) < .014 or abs(abs(x) - .105) < .006) else WHITE
     return new_obj('hat_fold', bm, colfn, smooth=False)
@@ -155,11 +156,11 @@ def neck():
         return pts
     for s, L in ((-1, .43), (1, .34)):
         pts = strand(s, L)
-        tube_ribbon(bm, pts, lambda i: Vector((1, 0, 0)) if i > 15 else Vector((0, 1, 0)).cross(Vector((1, 0, 0))).normalized() if False else Vector((1, 0, 0)), .014, .045)
+        tube_ribbon(bm, pts, lambda i: Vector((1, 0, 0)) if i > 15 else Vector((0, 1, 0)).cross(Vector((1, 0, 0))).normalized() if False else Vector((1, 0, 0)), .014, .07)
     # 뒷목 이음: 두 가닥을 뒤에서 잇는 가로 띠
     back = [T(-.08 + .16*i/8, NZ + .005 + .008*math.sin(i/8*math.pi), -.105) for i in range(9)]
     tube_ribbon(bm, back, lambda i: Vector((0, 0, 1)), .016, .045)
-    def colfn(p):
+    def colfn(p, i=0):
         z_three = p.z
         # 늘어진 가닥 끝(blender z = three y) 근처에 파란 줄 두 개
         for off in (.02, .06):
