@@ -50,8 +50,8 @@ def parts(p):
         d['shn'+k] = sd_cap(p, Vector((s*.085, 0, KNEE_Z)), Vector((s*.085, 0, .085)), .068, .05)
         d['foot'+k] = sd_ell(p, Vector((s*.09, -.05, .045)), (.072, .125, .055))
         a0 = SH[s] - ADIR[s]*.03
-        d['arm'+k] = sd_cap(p, a0, SH[s] + ADIR[s]*ARM_LEN*.92, .068, .05)
-        d['hand'+k] = sd_ell_ax(p, SH[s] + ADIR[s]*(ARM_LEN+.035), ADIR[s], .085, .056)
+        d['arm'+k] = sd_cap(p, a0, SH[s] + ADIR[s]*ARM_LEN*.92, .079, .058)
+        d['hand'+k] = sd_ell_ax(p, SH[s] + ADIR[s]*(ARM_LEN+.035), ADIR[s], .09, .064)
         d['dlt'+k] = sd_ell(p, SH[s] + Vector((-s*.01, 0, .0)), (.085, .08, .085))   # 어깨 둥글게
     return d
 def field(p):

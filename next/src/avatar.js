@@ -93,7 +93,7 @@ function buildHair(G,i,c){if(!i)return;const m=lam(c,{side:THREE.DoubleSide});
  const tie=(x,y,z)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.045,.014,5,10),lam(0xe2453c));t.position.set(x,y,z);G.add(t);return t;};
  switch(i){
  case 1:cap(.42,-.35);break;
- case 2:cap(.5,-.2,.292,1.17);break;
+ case 2:cap(.5,-.2,.292,1.17);add(new THREE.CylinderGeometry(.285,.292,.15,20,1,true,1.15,Math.PI*2-2.3),0,1.09,-.005);break; // 바가지: 앞머리 선 + 뒤는 목덜미까지
  case 3:cap(.42,-.35);add(new THREE.CylinderGeometry(.29,.315,.3,20,1,true,.95,Math.PI*2-1.9),0,1.06,0);break;
  case 4:{cap(.42,-.35);const t=add(new THREE.SphereGeometry(.09,10,8),0,1.0,-.34);t.scale.set(1,2,1);t.rotation.x=.35;tie(0,1.16,-.3).rotation.x=1.2;break;}
  case 5:cap(.42,-.35);add(new THREE.SphereGeometry(.12,12,10),0,1.45,-.05);break;
