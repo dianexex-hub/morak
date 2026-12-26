@@ -3,7 +3,7 @@ const RH=3.4; // room wall height
 const hallWall=lam(0xc99a63);
 // perimeter walls
 solid(BBX0,BBX1,Y1,-.3,BBZ0,BBZ0+T,hallWall,1,-1);
-solid(BBX0,BBX1,Y1,-.3,BBZ1-T,BBZ1,hallWall,1,-1);
+solid(BBX0,-1.25,Y1,-.3,BBZ1-T,BBZ1,hallWall,1,-1);solid(1.25,BBX1,Y1,-.3,BBZ1-T,BBZ1,hallWall,1,-1); // 가운데 x±1.25는 엘리베이터 칸이 벽 안으로 들어옴(2026-12-26)
 solid(BBX0,BBX0+T,Y1,-.3,BBZ0,BBZ1,hallWall,1,-1);
 solid(BBX1-T,BBX1,Y1,-.3,BBZ0,BBZ1,hallWall,1,-1);
 // ceilings outside the 1F footprint
@@ -38,7 +38,7 @@ function makeRoom(o){ // o:{key,name,x0,x1,z0,z1,door:'n'|'s',kind,floorCol,temp
  [x0,x1].forEach(x=>solid(x-t/2,x+t/2,Y1,Y1+RH,Math.min(z0,z1),Math.max(z0,z1),wmz,1,-1));
  // ceiling
  solid(x0,x1,Y1+RH,Y1+RH+.15,z0,z1,lam(o.kind==='love'?0x8a1a30:o.kind==='salt'?0xc87868:0x6a5040),1);
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),lam(o.floorCol));fl.rotation.x=-Math.PI/2;fl.position.set(cx,Y1+.012,(z0+z1)/2);scene.add(fl);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),lam(o.floorCol));fl.rotation.x=-Math.PI/2;fl.position.set(cx,Y1+.012,(z0+z1)/2);scene.add(fl);o.fl=fl;
  plane(.9,.9,glowM,cx,Y1+RH-.01,(z0+z1)/2).rotation.x=Math.PI/2;
  // door (swings into the room)
  const inward=o.door==='n'?-1:1;
@@ -47,9 +47,9 @@ function makeRoom(o){ // o:{key,name,x0,x1,z0,z1,door:'n'|'s',kind,floorCol,temp
  const out=-inward;exitSign(cx,Y1+2.55,fz+out*(t/2+.02),out>0?0:Math.PI);exitSign(cx,Y1+2.55,fz-out*(t/2+.02),out>0?Math.PI:0);
  plane(2.0,.5,signMat(o.name,'#3a2a20','#ffd9a0',640,160,o.name.length>9?50:60),cx+1.75,Y1+1.85,fz+out*(t/2+.02),out>0?0:Math.PI);
  if(o.light){const l=new THREE.PointLight(o.light,1.6,9,2);l.position.set(cx,Y1+2.4,(z0+z1)/2);scene.add(l);o.pl=l;}
- o.cx=cx;o.cz=(z0+z1)/2;rooms.push(o);return o;}
+ o.wm=wm;o.wmz=wmz;o.cx=cx;o.cz=(z0+z1)/2;rooms.push(o);return o;}
 const rA=makeRoom({key:'kiln',name:'불가마 · 75℃',x0:BBX0+T,x1:-16.2,z0:BBZ0+T,z1:34.6,door:'n',kind:'clay',floorCol:0x7a4a2a,temp:'75℃',light:0xff7a30,doorCol:0x6a3a1e,sub:'황토가 뜨끈뜨끈… 오래 있진 마세요'});
-const rB=makeRoom({key:'love',name:'박현빈 사랑방',x0:-16.2,x1:-8.6,z0:BBZ0+T,z1:34.6,door:'n',kind:'love',floorCol:0xd86a7a,light:0xff4060,doorCol:0xa02040,sub:'사랑의 온도 ∞℃ · 숨이 턱 막혀요'});
+const rB=makeRoom({key:'love',name:'사랑방',x0:-16.2,x1:-8.6,z0:BBZ0+T,z1:34.6,door:'n',kind:'love',floorCol:0xd86a7a,light:0xff4060,doorCol:0xa02040,sub:'사랑의 온도 ∞℃ · 숨이 턱 막혀요'});
 const rC=makeRoom({key:'salt',name:'Alaska Pink Salt 방',x0:-8.6,x1:-1.0,z0:BBZ0+T,z1:34.6,door:'n',kind:'salt',floorCol:0xf0c8c0,doorCol:0xc07a6a,sub:'분홍 소금벽이 은은하게 빛나요 · 52℃'});
 const rD=makeRoom({key:'hinoki',name:'편백열방 · 58℃',x0:12.3,x1:BBX1-T,z0:BBZ0+T,z1:34.6,door:'n',kind:'hinoki',floorCol:0xd8b47e,doorCol:0xb08a5a,sub:'편백 향 가득… 숲속에 온 것 같아요'});
 const rE=makeRoom({key:'jade',name:'옥보석방 · 48℃',x0:BBX0+T,x1:-13.5,z0:45.4,z1:BBZ1-T,door:'s',kind:'jade',floorCol:0x3a8a66,doorCol:0x2f6a4a,sub:'옥과 천연석이 반짝반짝'});
@@ -67,9 +67,9 @@ const rF=makeRoom({key:'wet',name:'습식사우나 · 45℃',x0:13.5,x1:BBX1-T,z
 {const logGeo=new THREE.CylinderGeometry(.13,.13,1.8,10);const logM=lam(0xc9a06a);const n=64;const logs=new THREE.InstancedMesh(logGeo,logM,n);let i=0;
  for(let row=0;row<4;row++)for(let c=0;c<2;c++)for(let k=0;k<5;k++){dm.position.set(rD.x0+1.1+k*1.9,Y1+.13+row*.24,BBZ0+T+.18+c*.26+(row%2)*.06);dm.rotation.set(0,0,Math.PI/2);dm.updateMatrix();logs.setMatrixAt(i++,dm.matrix);}
  for(let row=0;row<3;row++)for(let c=0;c<3;c++){dm.position.set(rD.x1-.2-c*.26,Y1+.13+row*.24,30.8);dm.rotation.set(Math.PI/2,0,0);dm.updateMatrix();logs.setMatrixAt(i++,dm.matrix);}
- for(;i<n;i++){dm.position.set(rnd(rD.x0+1,rD.x1-1.5),Y1+.13,rnd(30.5,32.2));dm.rotation.set(0,rnd(0,3),Math.PI/2);dm.updateMatrix();logs.setMatrixAt(i,dm.matrix);}
- scene.add(logs);
- const cubeM=lam(0xe6c48e);const cubes=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.14,.14),cubeM,120);for(let k=0;k<120;k++){dm.position.set(rnd(rD.x0+.6,rD.x1-.6),Y1+.07,rnd(BBZ0+T+.5,34.2));dm.rotation.set(rnd(0,1),rnd(0,3),rnd(0,1));dm.updateMatrix();cubes.setMatrixAt(k,dm.matrix);}scene.add(cubes);
+ for(;i<0;i++){dm.position.set(rnd(rD.x0+1,rD.x1-1.5),Y1+.13,rnd(30.5,32.2));dm.rotation.set(0,rnd(0,3),Math.PI/2);dm.updateMatrix();logs.setMatrixAt(i,dm.matrix);}
+ logs.count=i;scene.add(logs);
+ const cubeM=lam(0xe6c48e);const cubes=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.14,.14),cubeM,44);for(let k=0;k<44;k++){dm.position.set(rnd(rD.x0+.6,rD.x1-.6),Y1+.07,rnd(BBZ0+T+.5,34.2));dm.rotation.set(rnd(0,1),rnd(0,3),rnd(0,1));dm.updateMatrix();cubes.setMatrixAt(k,dm.matrix);}scene.add(cubes);
  solid(rD.x0+.3,rD.x1-.3,Y1,Y1+.42,32.6,33.2,woodMat);}
 // 옥보석방: sparkles
 const sparkU={t:shared.t};let sparkPts;
@@ -84,7 +84,7 @@ const sparkU={t:shared.t};let sparkPts;
  for(let i=0;i<26;i++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.08,.15),x:rnd(rF.x0+.5,rF.x1-.5),z:rnd(45.8,BBZ1-.6),drift:rnd(-.4,.4),kind:3});}
 // hall: mats, shop, TV, signs
 const mats=[];const matCols=[0x9b7fb3,0x8a6a54];
-[-10.5,-7.5,-4.5,4.5,7.5,10.5].forEach((x,i)=>[47.2,50.2].forEach((z,j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.1,.06,2),lam(matCols[(i+j)%2]));m.position.set(x,Y1+.03,z);scene.add(m);
+[4.5,7.5,10.5].forEach((x,i)=>[47.2,50.2].forEach((z,j)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.1,.06,2),lam(matCols[(i+j)%2]));m.position.set(x,Y1+.03,z);scene.add(m);
  const pil=new THREE.Mesh(new THREE.BoxGeometry(.45,.16,.22),woodMat);pil.position.set(x,Y1+.14,z-.8);scene.add(pil);mats.push({x,z});}));
 solid(.5,6.8,Y1,Y1+1,BBZ0+T,29.8,woodMat,0,-1);
 solid(5.6,7.0,Y1,Y1+2,BBZ0+T,29.1,lam(0xeeeeea));
@@ -93,8 +93,8 @@ for(let k=0;k<8;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.
 {const eg=new THREE.SphereGeometry(.09,10,8),em=lam(0x8a5a36);for(let k=0;k<9;k++){const e=new THREE.Mesh(eg,em);e.scale.set(1,1.25,1);e.position.set(4.3+(k%3)*.18,Y1+1.08+Math.floor(k/3)*.05,29.15+Math.floor(k/3)*.15);scene.add(e);}}
 plane(4.2,.7,signMat('💃 울랄라! 스낵바 · 본점','#ffd23a','#d0201a',900,150,60),3.6,Y1+2.6,BBZ0+T+.02);
 const tvC=document.createElement('canvas');tvC.width=192;tvC.height=108;const tvG=tvC.getContext('2d');const tvTex=new THREE.CanvasTexture(tvC);
-solid(-1.6,1.6,Y1+1.1,Y1+2.9,BBZ1-T-.12,BBZ1-T,lam(0x111111));
-plane(3,1.7,new THREE.MeshBasicMaterial({map:tvTex}),0,Y1+2.0,BBZ1-T-.13,Math.PI);
+solid(-9.1,-5.9,Y1+1.1,Y1+2.9,BBZ1-T-.12,BBZ1-T,lam(0x111111)); // 엘리베이터가 가운데로 들어와 TV는 왼쪽 벽으로
+plane(3,1.7,new THREE.MeshBasicMaterial({map:tvTex}),-7.5,Y1+2.0,BBZ1-T-.13,Math.PI);
 const TVN=['오늘 밤 전국 첫눈 소식','귤탕 오픈! 오렌지 쥬스 주의보','속보: 626호 개발자 아직 출근 전','세신 사장님 행방 묘연','사랑방 실내온도 측정 불가'];
 function drawTV(t){const h=(t*15)%360;tvG.fillStyle=`hsl(${h},40%,40%)`;tvG.fillRect(0,0,192,108);tvG.fillStyle=`hsl(${(h+50)%360},55%,70%)`;tvG.beginPath();tvG.arc(96+Math.sin(t*.7)*45,44+Math.cos(t)*12,20,0,7);tvG.fill();tvG.fillStyle='rgba(0,0,0,.6)';tvG.fillRect(0,80,192,28);tvG.fillStyle='#fff';tvG.font='bold 12px sans-serif';tvG.fillText('노곤TV · '+TVN[Math.floor(t/6)%TVN.length],6,99);tvTex.needsUpdate=true;}
 plane(2.6,.6,signMat('찜질방','#3a2a20','#ffd9a0'),9.65,Y1+3.0,43.68,Math.PI);

@@ -34,7 +34,7 @@ function paddle(av,on){if(av.paddle){av.paddle.parent&&av.paddle.parent.remove(a
  const g=new THREE.Group();const blade=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.015,16),lam(0xd8302a));blade.rotation.x=Math.PI/2;blade.position.y=-.1;g.add(blade);
  const handle=new THREE.Mesh(new THREE.BoxGeometry(.03,.1,.02),lam(0x8a6a3a));handle.position.y=.0;g.add(handle);g.position.set(0,-.36*(av.nx?NX_ARMK:1),.04);av.arms[1].add(g);av.paddle=g;}
 // 찜질방 TV 앞 소파
-sofa(0,49.2,0,3,-1,Y1);
+sofa(-7.5,49.2,0,3,-1,Y1);
 // 안마의자 (2층 라운지)
 const MASS={on:false,t:0,ch:null};
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='massBtn';b.textContent='💺 안마 받기';$('peelBtn').after(b);}

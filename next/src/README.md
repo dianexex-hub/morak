@@ -42,6 +42,7 @@
 | `front.js` | 지배인 심 동작, 수건 받아야 입장 |
 | `dine2.js` | 식당 2차: 쟁반·그릇 모형(손에 듦·테이블·김), 손님 NPC 3명(공유 시계), 벽 TV·호출번호 전광판·신문 꽂이, 주방 소리 |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
+| `b1rework.js` | 지하 찜질방 정리(2026-12-26): 엘리베이터 벽 안, 계단 수건 게이트, 방 앉는 자리, 열기·소금 불빛·낮잠 연출, 바닥 질감, 천장 한지 등 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
 | `furniture.js` | 본채 소파·식당 식탁·의자를 Blender 모형(`assets/furniture.glb`)으로 바꿔 끼움 |
 | `horse.js` | 귤 농부의 말·밀짚모자·바구니·귤을 Blender 모형(`assets/horse.glb` ← `tools/horse.py`)으로 바꿔 끼움. 말 다리는 `hLegs`, 꼬리 `HTAIL` |
