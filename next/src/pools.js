@@ -141,12 +141,16 @@ function displayFrame(dt){for(const D of DISPLAYS)if(D.needMerge){D.needMerge=fa
 // ================= big outdoor waterfall =================
 const BIG=new THREE.Vector3(6,0,-76);
 const cliffMat=lam(0x6a625b,{flatShading:true});
+function oldCliff(){ // 예전 절벽: 돌 40여 개 + 상자(Blender 절벽이 안 오면 이걸로)
 for(let i=-6;i<=6;i++){if(Math.abs(i)<=1)continue;rock(BIG.x+i*4.2,rnd(5,8),-83+rnd(-1.5,1.5),rnd(3.5,5),rnd(7,10),rnd(4,5.5),cliffMat);}
 rock(BIG.x,8,-87,6,10,4,cliffMat);
 solid(BIG.x-32,BIG.x+32,0,18,-96,-84,cliffMat);for(let i=-7;i<=7;i++)rock(BIG.x+i*4.4,rnd(3,13),-84.5,rnd(2.5,3.5),rnd(3,5),2,cliffMat);
 rock(BIG.x-4.5,17.5,-82,3.5,2.2,3.5,cliffMat);rock(BIG.x+4.5,17.5,-82,3.5,2.2,3.5,cliffMat);
 for(let i=-5;i<=5;i++)rock(BIG.x+i*5,17+rnd(-1,2),-85,rnd(4,6),rnd(2.5,4),rnd(4,6),cliffMat);
-plane(5.5,18.5,wfMat,BIG.x,9.2,-78.2);
+}
+function oldFall(){plane(5.5,18.5,wfMat,BIG.x,9.2,-78.2);}
+// 새 절벽(2026-12-26): next/src/cliff.js 가 불러옴. 모형이 못 오면 예전 모습
+if(NX.old||!THREE.GLTFLoader){oldCliff();oldFall();}
 const bigPool=new THREE.Mesh(new THREE.CircleGeometry(10,48),waterMat(0x1b4a5a,0x6aa9bf,0));bigPool.rotation.x=-Math.PI/2;bigPool.position.set(BIG.x,.05,-70);scene.add(bigPool);
 for(let k=0;k<26;k++){const a=k/26*Math.PI*2,s=Math.sin(a)>-.1?rnd(.45,.75):rnd(1,2); // 앞쪽 돌은 낮게(걸어 들어감)
  rock(BIG.x+Math.cos(a)*10.5,s*.3,-70+Math.sin(a)*10.5,s*1.4,s*.7,s);}

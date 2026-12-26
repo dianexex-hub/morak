@@ -801,12 +801,16 @@ function displayFrame(dt){for(const D of DISPLAYS)if(D.needMerge){D.needMerge=fa
 // ================= big outdoor waterfall =================
 const BIG=new THREE.Vector3(6,0,-76);
 const cliffMat=lam(0x6a625b,{flatShading:true});
+function oldCliff(){ // 예전 절벽: 돌 40여 개 + 상자(Blender 절벽이 안 오면 이걸로)
 for(let i=-6;i<=6;i++){if(Math.abs(i)<=1)continue;rock(BIG.x+i*4.2,rnd(5,8),-83+rnd(-1.5,1.5),rnd(3.5,5),rnd(7,10),rnd(4,5.5),cliffMat);}
 rock(BIG.x,8,-87,6,10,4,cliffMat);
 solid(BIG.x-32,BIG.x+32,0,18,-96,-84,cliffMat);for(let i=-7;i<=7;i++)rock(BIG.x+i*4.4,rnd(3,13),-84.5,rnd(2.5,3.5),rnd(3,5),2,cliffMat);
 rock(BIG.x-4.5,17.5,-82,3.5,2.2,3.5,cliffMat);rock(BIG.x+4.5,17.5,-82,3.5,2.2,3.5,cliffMat);
 for(let i=-5;i<=5;i++)rock(BIG.x+i*5,17+rnd(-1,2),-85,rnd(4,6),rnd(2.5,4),rnd(4,6),cliffMat);
-plane(5.5,18.5,wfMat,BIG.x,9.2,-78.2);
+}
+function oldFall(){plane(5.5,18.5,wfMat,BIG.x,9.2,-78.2);}
+// 새 절벽(2026-12-26): next/src/cliff.js 가 불러옴. 모형이 못 오면 예전 모습
+if(NX.old||!THREE.GLTFLoader){oldCliff();oldFall();}
 const bigPool=new THREE.Mesh(new THREE.CircleGeometry(10,48),waterMat(0x1b4a5a,0x6aa9bf,0));bigPool.rotation.x=-Math.PI/2;bigPool.position.set(BIG.x,.05,-70);scene.add(bigPool);
 for(let k=0;k<26;k++){const a=k/26*Math.PI*2,s=Math.sin(a)>-.1?rnd(.45,.75):rnd(1,2); // 앞쪽 돌은 낮게(걸어 들어감)
  rock(BIG.x+Math.cos(a)*10.5,s*.3,-70+Math.sin(a)*10.5,s*1.4,s*.7,s);}
@@ -4733,6 +4737,70 @@ function lightsFrame(dt){LMG.scan-=dt;if(LMG.scan<=0){LMG.scan=2;lmgScan();}
   IM.forEach(({im,v,old})=>{im.geometry=G[v];if(old)im.material=newM;});
   NX.loaded.push('rocks.glb');
  },undefined,e=>console.warn('바위 모형 불러오기 실패',e));}
+// ===== 큰 폭포: Blender 절벽 + 돌·물 질감 섞기 (2026-12-26, next/tools/cliff.py) =====
+// 절벽 = 모형 1개(그리기 1번). 정점 색 R=틈 어둡기(AO) G=젖음 B=이끼 를 돌 결 그림(cliff_rock.jpg, 3면 투영)에 섞음.
+//  → 물길 가운데·바닥 물보라 쪽은 젖어 어둡고 반짝이고, 윗면·젖은 곳 둘레엔 이끼, 틈은 어둡게.
+// 폭포 물 = 물줄기 결(fall.jpg R)을 두 겹 다른 빠르기로 흘리고, 가장자리는 들쭉날쭉, 떨어지며 앞으로 휘고, 바닥엔 거품 알갱이 띠 + 못 위에 퍼지는 거품 고리.
+// 모형·그림이 못 오면 예전 모습(pools.js 의 oldCliff/oldFall).
+if(!NX.old&&THREE.GLTFLoader){
+ const CZ=-81,FZ=-80.2;                                   // 절벽 앞면 z, 물 막 z (예전 -78.2에서 절벽 홈 속으로)
+ const TL=new THREE.TextureLoader(),rep=t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t;};
+ let cnt=0;const done=()=>{if(++cnt<3)return;build();},fail=()=>{if(cnt>=0){cnt=-99;oldCliff();oldFall();}};
+ let G=null,rockT=null,fallT=null;
+ new THREE.GLTFLoader().load('assets/cliff.glb',gl=>{gl.scene.traverse(o=>{if(o.isMesh&&!G)G=o.geometry;});G?done():fail();},undefined,e=>{console.warn('절벽 불러오기 실패',e);fail();});
+ rockT=TL.load('assets/cliff_rock.jpg',t=>{rep(t);t.encoding=THREE.sRGBEncoding;done();},undefined,fail);
+ fallT=TL.load('assets/fall.jpg',t=>{rep(t);done();},undefined,fail);
+ function build(){
+  G.setAttribute('cCol',G.attributes.color);G.deleteAttribute('color');G.computeVertexNormals();
+  const cm=new THREE.MeshLambertMaterial({color:0xffffff});cm.userData.keep=1;
+  cm.onBeforeCompile=s=>{s.uniforms.cRock={value:rockT};s.uniforms.uT=shared.t;s.uniforms.uL=shared.lite;
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 cCol;varying vec3 cC,cW,cN;')
+    .replace('#include <project_vertex>','#include <project_vertex>\ncC=cCol;cW=(modelMatrix*vec4(transformed,1.)).xyz;cN=normalize(mat3(modelMatrix)*normal);');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D cRock;uniform float uT,uL;varying vec3 cC,cW,cN;')
+    .replace('#include <map_fragment>',`{vec3 w=pow(abs(normalize(cN)),vec3(4.));w/=w.x+w.y+w.z;
+     float rk=texture2D(cRock,cW.zy*.05).g*w.x+texture2D(cRock,cW.xz*.05).g*w.y+texture2D(cRock,cW.xy*.05).g*w.z;
+     float ao=cC.x,wet=cC.y,moss=cC.z;
+     float rc=clamp((rk-.55)*2.2+.55,0.,1.5);vec3 c=vec3(.64,.63,.60)*(rc*1.55);
+     c=mix(c,vec3(.25,.34,.16)*(.65+.7*rk),moss);
+     c*=mix(1.,.5,wet);c=mix(c,c*vec3(.82,.95,1.1)+vec3(0.,.025,.045),wet*.55);
+     float sh=sin(cW.y*6.5-uT*2.6+rk*10.)*.5+.5;c+=vec3(.5,.68,.8)*wet*wet*.16*sh*(.3+.7*uL);
+     c*=mix(.42,1.,ao);
+     diffuseColor.rgb=c;}`);};
+  cm.customProgramCacheKey=()=>'cliff-1';
+  const m=new THREE.Mesh(G,cm);m.position.set(BIG.x,0,CZ);m.userData.dyn=1;scene.add(m);
+  // 폭포 물 막: 아래로 갈수록 앞으로 휘며 퍼짐
+  const fg=new THREE.PlaneGeometry(5.8,18.6,10,28),P=fg.attributes.position,UV=fg.attributes.uv;
+  for(let i=0;i<P.count;i++){const v=UV.getY(i),u=UV.getX(i)-.5,d=1-v;P.setZ(i,.9*d*d*d+.15*d);P.setX(i,P.getX(i)*(1+.35*d*d));}
+  fg.computeBoundingSphere();
+  const fm=new THREE.ShaderMaterial({uniforms:{t:shared.t,lite:shared.lite,tx:{value:fallT}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`uniform float t,lite;uniform sampler2D tx;varying vec2 vUv;
+    void main(){float u=vUv.x,v=vUv.y;
+     float s1=texture2D(tx,vec2(u*1.6,v*.30+t*.55)).r,s2=texture2D(tx,vec2(u*3.1+.37,v*.55+t*.92)).r,s3=texture2D(tx,vec2(u*.8+.7,v*.2+t*.33)).r;
+     float st=s1*.5+s2*.35+s3*.25;
+     float rag=texture2D(tx,vec2(v*3.,.5)).b*.09;
+     float edge=smoothstep(.0,.10+rag,u)*smoothstep(1.,.90-rag,u);
+     float body=.42+.5*st;
+     float foam=texture2D(tx,vec2(u*4.+t*.2,v*2.5+t*1.6)).g;
+     float bot=1.-smoothstep(.0,.16,v),lip=smoothstep(.94,.995,v);
+     float a=edge*(body+.5*bot*foam)*(1.-.55*smoothstep(.55,1.,v)*(1.-s1));a=max(a,lip*edge*.8);a=clamp(a,0.,.88);
+     vec3 c=mix(vec3(.62,.82,.95),vec3(.97,.99,1.),clamp(st*.9+bot*foam+lip,0.,1.));
+     gl_FragColor=vec4(c*(.62+.38*lite),a);}`});
+  const f=new THREE.Mesh(fg,fm);f.position.set(BIG.x,9.55,FZ);f.userData.dyn=1;f.renderOrder=2;scene.add(f);
+  // 못 위 거품 고리: 폭포가 떨어지는 자리에서 바깥으로 번지며 흩어짐
+  const rg=new THREE.PlaneGeometry(11,7.5),rm=new THREE.ShaderMaterial({uniforms:{t:shared.t,lite:shared.lite,tx:{value:fallT}},transparent:true,depthWrite:false,
+   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`uniform float t,lite;uniform sampler2D tx;varying vec2 vUv;
+    void main(){vec2 q=(vUv-vec2(.5,.93))*vec2(11.,7.5);float r=length(q*vec2(.72,1.));
+     float n=texture2D(tx,q*.22+vec2(0.,-t*.05)).g,n2=texture2D(tx,q*.5+vec2(t*.05,t*.08)).g;
+     float ring=smoothstep(.2,1.,n*.65+n2*.5)*smoothstep(5.2,2.2,r)*smoothstep(.0,.7,r);
+     float core=smoothstep(2.4,.6,r)*(.55+.45*n);
+     float a=clamp(ring*.75+core*.8,0.,.85);
+     gl_FragColor=vec4(vec3(.93,.98,1.)*(.7+.3*lite),a);}`});
+  const r=new THREE.Mesh(rg,rm);r.rotation.x=-Math.PI/2;r.position.set(BIG.x,.1,FZ+3.0);r.userData.dyn=1;r.renderOrder=1;scene.add(r);
+  NX.loaded.push('cliff.glb');
+ }
+}
 // ===== 🛋 본채 가구: Blender 모형 (2026-12-26) =====
 // 소파·식당 식탁·식당 의자를 assets/furniture.glb(next/tools/furniture.py)로 바꿔 끼움. 예전 코드 상자 가구는 building.js의 OLDF에 모아 두었다가 모형이 불러와지면 뺀다(실패하면 그대로 둠, ?v4도 예전 모습).
 // 한 장짜리 그림을 같이 써서 전부 한 메시로 합침(그리기 1번). 의자는 앉는 자리(DINE.seats)와 같은 방향.

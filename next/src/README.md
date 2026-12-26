@@ -48,3 +48,5 @@
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
 
 새 기능은 되도록 **새 파일**로 만들고 `_page.html`의 알맞은 자리에 `@@include 새파일.js` 한 줄을 넣는다(쓰는 변수보다 뒤, `loop.js`보다 앞).
+
+- cliff.js — 큰 폭포 절벽(Blender cliff.glb)·돌·물 질감 섞기·폭포 물 막·거품 고리 (pools.js의 oldCliff가 대체 모습)
