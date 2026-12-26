@@ -114,13 +114,15 @@ def bone(name, head, tail, parent=None):
     b = E.new(name); b.head = head; b.tail = tail
     if parent: b.parent = E[parent]
     return b
+def lv(v): return Vector((v[0], v[1], low(v[2])))
+for v in me.vertices: v.co.z = low(v.co.z)                                   # 다리 줄이기(무게·구역·그늘은 줄이기 전에 계산)
 bone('body', (0, 0, .0), (0, 0, .7))
-bone('head', (0, 0, NECK_Z), (0, 0, 1.45), 'body')
+bone('head', lv((0, 0, NECK_Z)), lv((0, 0, 1.45)), 'body')
 for s in (-1, 1):
     k = 'L' if s < 0 else 'R'
-    bone('arm'+k, Vector(sh(s)), Vector(sh(s) + adir(s)*ARM_LEN), 'body')
-    bone('leg'+k, (s*HIP_X, 0, HIP_Z), (s*HIP_X, 0, KNEE_Z), 'body')
-    bone('shin'+k, (s*HIP_X, 0, KNEE_Z), (s*HIP_X, 0, .03), 'leg'+k)
+    bone('arm'+k, lv(sh(s)), lv(sh(s) + adir(s)*ARM_LEN), 'body')
+    bone('leg'+k, lv((s*HIP_X, 0, HIP_Z)), lv((s*HIP_X, 0, KNEE_Z)), 'body')
+    bone('shin'+k, lv((s*HIP_X, 0, KNEE_Z)), (s*HIP_X, 0, .03), 'leg'+k)
 bpy.ops.object.mode_set(mode='OBJECT')
 for n in ['body', 'head', 'armL', 'armR', 'legL', 'legR', 'shinL', 'shinR']: ob.vertex_groups.new(name=n)
 for v, w in zip(me.vertices, weights):
