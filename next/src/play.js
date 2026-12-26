@@ -186,7 +186,7 @@ function drawTVch(t){const ch=TVCH.ch,g=tvG,W=192,H=108;
  tvTex.needsUpdate=true;}
 $('tvBtn').onclick=()=>{TVCH.ch=(TVCH.ch+1)%6;TVCH.osd=2.5;if(ok())S.tone(1600,AC.currentTime,.05,.05,'square');popText(`📺 CH${TVCH.ch+1} · ${TV_NAMES[TVCH.ch]}`);};
 
-// ---- 🧾 퇴장 영수증 (1층 정문 안쪽) ----
+// ---- 🧾 퇴장 영수증 (1층 프런트) ----
 const EXIT={x:0,z:29.6};
 function priceOf(p){const m=String(p).match(/[\d,]+(?!.*\d)/);return m?parseInt(m[0].replace(/,/g,''))||0:0;}
 $('exitBtn').onclick=()=>{const tab=lsGet('morak-next-tab',[]).filter(t=>t&&t.t>=FUN.sessionStart),grp={};let tot=0;tab.forEach(t=>{const k=t.n;grp[k]=grp[k]||{n:0,p:priceOf(t.p)};grp[k].n++;tot+=priceOf(t.p);});

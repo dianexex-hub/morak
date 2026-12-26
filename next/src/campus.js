@@ -92,9 +92,6 @@ const SEATS=[],SIT={on:null};
  CAMPUS.link={k:'link',zone:[BX0-11.4,BX0+T+.1,28.75,32.85],plinth:[BX0-11.4,BX0-.05,28.3,33]};
  // 마당에서 탈의실 앞 기단을 따라 복도로 새지 않게 막음(대나무 울타리 한 칸)
  solid(-35.6,-33.2,0,1.2,27.6,27.9,lam(0x8c7c4c),1,0);}
-// 본채 정문(로비 ↔ 마당)은 잠금: 탕은 탈의실·수건 게이트로만. 자동문은 유리 복도 입구로 옮김
-sdoors.forEach(d=>{d.lock=1;});solid(-1.6,1.6,0,2.9,BZ0,BZ0+T+.1,new THREE.MeshBasicMaterial({visible:false}),0,0);
-{const lb=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.34),signMat('정문 닫힘 · 탕은 ← 서쪽 한옥 탈의실로','#2a2d31','#ffd9a0',760,100,40));lb.position.set(0,2.4,BZ0+T+.12);scene.add(lb);}
 {const gl=new THREE.MeshLambertMaterial({color:0xbfe3ee,transparent:true,opacity:.32,depthWrite:false}),fr=lam(0x9aa3ab),xx=BX0+T/2,zc=30.8;
  [-1,1].forEach(k=>{const g=new THREE.Group();g.userData.dyn=1;g.rotation.y=Math.PI/2;
   const pane=new THREE.Mesh(new THREE.BoxGeometry(1.56,2.84,.03),gl);pane.position.y=1.45;g.add(pane);

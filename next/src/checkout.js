@@ -2,7 +2,7 @@
 // 구성: claude/노곤_계산_구성안.md. 다이앤 결정: 팔찌 보라색, 테라피스트 이름 진우.
 // 팔찌 = 사물함 열쇠 = 장부(왼손목, 절대 못 뺌). 프런트에서 「🧾 계산하고 나가기」 → 감열지 영수증 → 팔찌 반납 → 내 옷으로 → 화면 어두워지고 진우의 「오늘의 노곤」.
 const CO={soak:{},lieT:0,jjimT:0,swaps:0,lastTemp:0,out:false};
-EXIT.x=-8.6;EXIT.z=34.2; // 계산은 로비 프런트(정문은 잠겨 있음)
+EXIT.x=-8.6;EXIT.z=34.2; // 계산은 로비 프런트(정문은 통벽)
 // ---- 보라 팔찌 (왼손목) ----
 function wristband(av){if(av.band)return;const g=new THREE.Group();
  const coil=new THREE.Mesh(new THREE.TorusGeometry(.052,.014,6,18),lam(0x8a4ad8,{emissive:0x1a0a2a}));coil.rotation.x=Math.PI/2;g.add(coil);

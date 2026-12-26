@@ -25,7 +25,7 @@ if(!NX.old&&!/nofx/.test(location.search+location.hash)){
  edge(-11.85,52.2,-11.85,DZ1,1,0,1.9);edge(11.85,52.2,11.85,DZ1,-1,0,1.9);edge(-11.85,DZ1-.1,11.85,DZ1-.1,0,-1,1.7);
  // 로비 물확·검은 낮은 탁자·화분(로비 6개·식당 4개) 밑
  blob(0,43.6,3.3,3.3);blob(0,47.4,2.7,1.9);
- [[-11,50.8],[11,50.8],[-11,41],[11,44.9],[-3.2,28.9],[3.2,28.9],[-11,53.2],[11,53.2],[-11,74.6],[11,74.6]].forEach(([x,z])=>blob(x,z,1.2,1.2));
+ [[-11,50.8],[11,50.8],[-11,47.4],[11,44.9],[-3.2,28.9],[3.2,28.9],[-11,53.2],[11,53.2],[-11,74.6],[11,74.6]].forEach(([x,z])=>blob(x,z,1.2,1.2));
  // 가구 밑
  OLDF.sofa.forEach(f=>{if(f.y0)return;blob(f.x,f.z+0,f.w*.62,1.7,f.ry+Math.PI/2);});
  OLDF.table.forEach(f=>blob(f.x,f.z,2.4,1.7,0));
@@ -45,7 +45,7 @@ if(!NX.old&&!/nofx/.test(location.search+location.hash)){
  const fg=new THREE.PlaneGeometry(1,1);fg.rotateX(-Math.PI/2);const ft=fxTex.clone();ft.repeat.set(.48,1);ft.offset.set(.01,0);ft.needsUpdate=true;
  const fm=new THREE.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  function footShadow(a){if(!a||!a.g||a.g.userData.fsh)return;const m=new THREE.Mesh(fg,fm);m.scale.set(.95,1,.95);m.position.y=.035;m.userData.dyn=1;m.renderOrder=2;a.g.add(m);a.g.userData.fsh=m;}
- footShadow(me);try{footShadow(MGR.a);}catch(e){}try{DINERS.forEach(d=>footShadow(d.a));}catch(e){}
+ footShadow(me);try{footShadow(MGR.a);}catch(e){}try{footShadow(STAFF2.a);}catch(e){}try{DINERS.forEach(d=>footShadow(d.a));}catch(e){}
  const _ba=buildAvatar;buildAvatar=function(){const a=_ba.apply(this,arguments);footShadow(a);return a;};
  // 밤일수록 진하게(밝아지는 양은 작게)
  glowM.userData.o.onBeforeRender=()=>{const n=(typeof nightF==='number')?nightF:0;glowM.opacity=.10+.5*n;poolM.opacity=.07+.26*n;};
