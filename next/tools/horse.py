@@ -229,8 +229,17 @@ for name, s, r in (('noseband', .70, .083), ('browband', .12, .125)):
 for sx in (-1, 1):
     v_, f_ = tube([(sx*.118, 1.90, 1.115), (sx*.108, 1.80, 1.205), (sx*.092, 1.70, 1.35)], .0085, 5); bridle.append((v_, tri(f_)))
     v_, f_ = tube([(sx*.09, 1.69, 1.37), (sx*.13, 1.69, 1.36), (sx*.13, 1.60, 1.36)], .0075, 5); bridle.append((v_, tri(f_)))   # 고삐 고리 자리
+# 등자(발걸이)·등자끈·고삐: 농부 앉은 자세(gyul.js ridePose)에서 잰 발 (±.354,1.234,.008)·손 (±.274,1.803,.337)에 맞춤
+mtl = lambda P, N: np.tile(np.array([.55, .55, .58]), (len(P), 1))
+for sx in (-1, 1):
+    ring = [(sx*.356, 1.262+.062*math.sin(t), .005+.052*math.cos(t)) for t in np.linspace(0, 2*math.pi, 17)]
+    v_, f_ = tube(ring, .0085, 5); bridle.append((v_, tri(f_), mtl))
+    v_, f_ = tube([(sx*.356, 1.322, .005), (sx*.30, 1.40, -.01), (sx*.19, 1.50, -.03)], .011, 5); bridle.append((v_, tri(f_), lea))
+    rein = [(sx*.13, 1.66, 1.37), (sx*.19, 1.70, 1.00), (sx*.23, 1.69, .66), (sx*.26, 1.74, .46), (sx*.274, 1.79, .345)]
+    v_, f_ = tube(rein, .0065, 5); bridle.append((v_, tri(f_), lea))
+bridle = [b if len(b) == 3 else (b[0], b[1], lea) for b in bridle]
 bobjs = []
-for k, (v_, f_) in enumerate(bridle): bobjs.append(make_obj('br%d' % k, v_, f_, 'leather', 'box', lea, ao=False))
+for k, (v_, f_, cf) in enumerate(bridle): bobjs.append(make_obj('br%d' % k, v_, f_, 'leather', 'box', cf, ao=False))
 
 print({o.name: (len(o.data.vertices), len(o.data.polygons), np.round(np.array([v.co for v in o.data.vertices]).min(0),2).tolist()) for o in bpy.data.objects})
 horse_body = join([body, mane, blanket, seat]+eyes+bobjs, 'horse_body')
@@ -305,7 +314,7 @@ pos = [(-.12, .07, -.1), (.12, .06, -.08), (0, .07, .12), (-.14, .06, .1), (.13,
 for k, (x, y, z) in enumerate(pos):
     r = .105 + .005*(k % 2)
     v_, f_ = sdf_mesh(lambda p, c=(x, y, z), r=r: sd_ell(p, c, (r, r*.92, r)), (x-r-.02, y-r-.02, z-r-.02), (x+r+.02, y+r+.02, z+r+.02), .02)
-    fr.append(make_obj('f%d' % k, v_, tri(f_), 'citrus', 'box', lambda P, N: np.tile(np.array([1.0, .52, .12]), (len(P), 1)), ao=False, decimate=.10))
+    fr.append(make_obj('f%d' % k, v_, tri(f_), 'citrus', 'box', lambda P, N: np.tile(np.array([1.0, .62, .16]), (len(P), 1)), ao=False, decimate=.10))
 fruit = join(fr, 'fruit')
 
 # ---------------- 내보내기 ----------------

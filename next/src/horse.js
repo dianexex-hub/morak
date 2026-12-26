@@ -16,6 +16,6 @@ if(!NX.old)new THREE.GLTFLoader().load('assets/horse.glb',gl=>{
  hLegs.forEach((p,i)=>{p.clear();const m=mk(i<2?'leg_f':'leg_h',p);if(p.position.x<0)m.scale.x=-1;});
  HTAIL=new THREE.Group();HTAIL.position.set(0,1.42,-.93);horse.add(HTAIL);mk('tail',HTAIL);
  basket.children.slice().forEach(o=>{if(o!==basketFruit)basket.remove(o);});mk('basket',basket);
- basketFruit.clear();mk('fruit',basketFruit);
+ basketFruit.clear();{const fm=mat.clone();fm.emissive=new THREE.Color(0x5a2a08);const f=new THREE.Mesh(src.fruit.geometry,fm);f.userData.dyn=1;basketFruit.add(f);} // 귤은 밝은 귤색이 한눈에 보이게 살짝 스스로 빛남
  NX.farm={mat,src};if(rider.nx)setHead(rider,'straw');NX.loaded.push('horse.glb');
 },undefined,e=>console.warn('NEXT 말 불러오기 실패',e));

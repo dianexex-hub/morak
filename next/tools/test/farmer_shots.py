@@ -24,6 +24,7 @@ async def main():
         async def shot(yaw,y,dist,ty,w=600,h=620):
             u=await d(f"(()=>{{const a={yaw}*Math.PI/180;STU.c.position.set(Math.sin(a)*{dist},{y},Math.cos(a)*{dist});STU.c.lookAt(0,{ty},0);renderer.setPixelRatio(1);renderer.setSize({w},{h},false);STU.c.aspect={w}/{h};STU.c.updateProjectionMatrix();renderer.info.reset();renderer.render(STU.s,STU.c);return renderer.domElement.toDataURL('image/jpeg',.92);}})()")
             return Image.open(io.BytesIO(base64.b64decode(u.split(',')[1])))
+        await d("ridePose()")
         # 걷는 자세 한 프레임
         await d("hLegs.forEach((l,i)=>{l.rotation.x=Math.sin(1.3+(i<2?0:Math.PI)+(i%2)*.6)*.5});0")
         STU_c=await d("(()=>{STU.c.position.set(6,1.7,0);STU.c.lookAt(0,1.3,0);STU.c.updateMatrixWorld();0})()")

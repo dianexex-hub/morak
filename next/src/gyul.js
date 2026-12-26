@@ -43,7 +43,8 @@ const hM=lam(0x7a4a2a),hD=lam(0x2e1d10);const hLegs=[];
 const horseOld=horse.children.slice(); // 예전 도형 말(다리 그룹 포함). horse.js 가 Blender 모형을 불러오면 바꿔 끼움
 let HTAIL=null; // 꼬리(horse.js)
 const rider=buildAvatar(0xffd6a5,'farmer','straw');scene.remove(rider.g);horse.add(rider.g);rider.g.position.set(0,1.14,-.05);rider.g.scale.setScalar(.95);
-rider.legs.forEach((l,i)=>{l.rotation.x=-1.35;l.rotation.z=(i?1:-1)*.35;});rider.arms.forEach(a=>{a.rotation.x=-1.0;});
+rider.legs.forEach((l,i)=>{l.rotation.x=-.4;l.rotation.z=(i?1:-1)*.6;});rider.arms.forEach(a=>{a.rotation.x=-1.0;}); // 말 양옆으로 벌려 걸터앉음(무릎은 새 몸이 올라오면 ridePose 가 굽힘)
+function ridePose(){if(rider.nx&&!rider.posed){rider.posed=1;rider.nx.shins.forEach(k=>k.rotation.x=.55);}}
 
 const basket=new THREE.Group();basket.position.set(0,1.95,.48);horse.add(basket);
 {const bk=new THREE.Mesh(new THREE.CylinderGeometry(.34,.26,.3,14,1,true),new THREE.MeshLambertMaterial({color:0xb0803a,side:THREE.DoubleSide}));basket.add(bk);
@@ -92,6 +93,7 @@ const R_SAY=['다들 잘 담그고 계시죠~?','순찰 중입니다~','귤 모�
 function roamAt(d){for(const s of R_PATH.segs)if(d<=s.s+s.l){const f=(d-s.s)/(s.l||1);return [s.a[0]+(s.b[0]-s.a[0])*f,s.a[1]+(s.b[1]-s.a[1])*f,Math.atan2(s.b[0]-s.a[0],s.b[1]-s.a[1])];}const l=R_PTS[R_PTS.length-1];return [l[0],l[1],0];}
 function roamPhase(){return ((Date.now()/1000+ROAM.off)%ROAM.cycle+ROAM.cycle)%ROAM.cycle;}
 function roamFrame(dt){
+ ridePose();
  if(FARM.active){if(ROAM.vis){ROAM.vis=false;sparkleAt(ROAM.x,1.5,ROAM.z);}return;}
  const ph=roamPhase();
  if(ph>=ROAM.win){if(ROAM.vis){ROAM.vis=false;farmer.visible=false;}return;}
