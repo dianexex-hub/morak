@@ -45,6 +45,7 @@
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
 | `furniture.js` | 본채 소파·식당 식탁·의자를 Blender 모형(`assets/furniture.glb`)으로 바꿔 끼움 |
 | `horse.js` | 귤 농부의 말·밀짚모자·바구니·귤을 Blender 모형(`assets/horse.glb` ← `tools/horse.py`)으로 바꿔 끼움. 말 다리는 `hLegs`, 꼬리 `HTAIL` |
+| `slides.js` | 워터·귤 슬라이드 겉모습을 Blender 모형(`assets/slides.glb`)으로 바꿔 끼움 (타는 길·충돌·물 리본은 newbaths.js 그대로) |
 | `loop.js` | 메인 루프 `frame` |
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
 
