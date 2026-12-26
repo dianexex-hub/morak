@@ -44,6 +44,7 @@
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
 | `furniture.js` | 본채 소파·식당 식탁·의자를 Blender 모형(`assets/furniture.glb`)으로 바꿔 끼움 |
+| `horse.js` | 귤 농부의 말·밀짚모자·바구니·귤을 Blender 모형(`assets/horse.glb` ← `tools/horse.py`)으로 바꿔 끼움. 말 다리는 `hLegs`, 꼬리 `HTAIL` |
 | `loop.js` | 메인 루프 `frame` |
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
 

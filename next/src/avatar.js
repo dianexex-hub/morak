@@ -214,6 +214,7 @@ function setHead(av,h){av.head=h;av.headG.clear();const wm=lam(0xfbf9f3);
  if(h==='mine'){const L=av.look||defLook();buildHat(av.headG,L.ht,L.htc);}
  if(h==='towel'&&nxHatMesh(av.headG,'fold',0xfbf9f3)){}else if(h==='towel'){const t=new THREE.Mesh(new THREE.BoxGeometry(.34,.07,.24),wm);t.position.y=1.44;t.rotation.y=.25;av.headG.add(t);}
  if(h==='hat')buildHat(av.headG,4,0xe6c56a);
+ if(h==='straw'&&!nxStraw(av.headG))buildHat(av.headG,4,0xe6c56a); // 귤 농부 밀짚모자(horse.js), 모형이 없으면 예전 모자
  if(h==='yang'&&nxHatMesh(av.headG,'yang',0xfbf9f3)){}else if(h==='yang'){for(let k=-1;k<=1;k+=2){const r=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),wm);r.scale.set(1,1,1.25);r.position.set(k*.22,1.33,0);av.headG.add(r);}const b=new THREE.Mesh(new THREE.BoxGeometry(.44,.06,.26),wm);b.position.y=1.41;av.headG.add(b);}
 }
 function lieOn(a){a.body.rotation.x=-Math.PI/2;a.body.position.set(0,.36,.3);}

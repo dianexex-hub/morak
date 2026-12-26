@@ -16,7 +16,8 @@ function nxZones(av){const sk=av.skin.color.getHex(),L=av.look||defLook(),o=av.o
  if(o==='towel')return [sk,sk,sk,sk,0xfbf9f3,0xfbf9f3,sk,sk];
  if(o==='jjim')return [sk,0xf08a4b,0xf08a4b,sk,0xe07a3b,0xe07a3b,sk,sk];
  return [sk,sk,sk,sk,0x3a8ae0,0x3a8ae0,sk,sk];}
-function nxPats(av){const L=av.look||defLook(),z=[0,0,0,0,0,0,0,0];if(av.outfit!=='clothes')return z;const t=W_TPAT[L.tp]||0,b=W_BPAT[L.bt]||0,s=W_SLEEVE[L.tp]??1,q=W_BZ[L.bt]||[1,1,1];z[1]=t;z[2]=s>=1?t:0;z[3]=s>=2?t:0;q.forEach((on,i)=>z[4+i]=on?b:0);return z;} // 무늬는 옷이 있는 구역에만
+function nxPats(av){const L=av.look||defLook(),z=[0,0,0,0,0,0,0,0];if(av.outfit==='farmer'){z[1]=7;z[4]=z[5]=z[6]=6;return z;} // 농부: 셔츠 리넨 결(7)·멜빵바지 데님(6)
+ if(av.outfit!=='clothes')return z;const t=W_TPAT[L.tp]||0,b=W_BPAT[L.bt]||0,s=W_SLEEVE[L.tp]??1,q=W_BZ[L.bt]||[1,1,1];z[1]=t;z[2]=s>=1?t:0;z[3]=s>=2?t:0;q.forEach((on,i)=>z[4+i]=on?b:0);return z;} // 무늬는 옷이 있는 구역에만
 function nxPaint(av){if(!av.nx)return;const on=!!NX_OK[av.outfit];
  av.nx.mesh.visible=on;av.nx.old.forEach(m=>m.visible=!on);av.extra.forEach(m=>m.visible=!on||!!m.userData.nk);
  if(!on)return;const d=av.nx.pal.image.data,pt=nxPats(av);nxZones(av).forEach((c,i)=>{d[i*4]=c>>16&255;d[i*4+1]=c>>8&255;d[i*4+2]=c&255;d[i*4+3]=pt[i]*32;});av.nx.pal.needsUpdate=true;}
@@ -30,6 +31,8 @@ function nxPatShader(mat){mat.onBeforeCompile=s=>{
  else if(nxId==3.){nxM=vec3(.82+.35*abs(sin(q.y*38.+sin(q.x*11.)*2.5)));}
  else if(nxId==4.){vec2 g=fract(q*vec2(8.,8.))-.5;float f=1.-smoothstep(.12,.18,length(g));nxM=mix(vec3(1.),vec3(1.9,1.7,1.8),f);}
  else if(nxId==5.){nxM=vec3(.95+.05*sin(q.x*140.)*sin(q.y*140.));}
+ else if(nxId==6.){float tw=sin((q.x+q.y*1.3)*95.),fd=sin(q.y*9.+sin(q.x*13.)*1.6)*.5+.5;nxM=vec3(.84+.05*tw+.13*fd);nxM.b+=.04;nxM*=1.0-.1*step(.97,fract(q.y*18.));} // 데님: 빗금 결 + 바랜 줄
+ else if(nxId==7.){float w=sin(q.x*64.)*sin(q.y*60.),sl=sin(q.y*23.+sin(q.x*5.)*2.)*sin(q.x*17.);nxM=vec3(.94+.03*w+.04*sl);} // 리넨: 올이 보이는 성긴 결 + 슬러브
  diffuseColor.rgb*=nxT.rgb*nxM;`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=nxM*vColor.rgb;');};}
 // 새 몸 비율에 맞춰 예전 좌표로 만든 물건을 옮김: 몸 위 덧옷·몸에 거는 액세서리는 좁고 길어진 몸통에, 팔에 든 것은 길어진 팔에. 머리 쪽(높이 1.05 위)은 줄어든 머리 그룹에 그대로 넣음.
