@@ -6,17 +6,18 @@ if(!NX.old&&!/nofx/.test(location.search+location.hash)){
  const fxTex=canvasTex(256,128,g=>{
   let gr=g.createRadialGradient(64,64,6,64,64,62);gr.addColorStop(0,'rgba(26,14,6,.78)');gr.addColorStop(.55,'rgba(26,14,6,.42)');gr.addColorStop(1,'rgba(30,18,8,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
   gr=g.createLinearGradient(128,0,256,0);gr.addColorStop(0,'rgba(26,14,6,.72)');gr.addColorStop(.4,'rgba(26,14,6,.30)');gr.addColorStop(1,'rgba(30,18,8,0)');g.fillStyle=gr;g.fillRect(128,0,128,128);});
+ fxTex.generateMipmaps=false;fxTex.minFilter=THREE.LinearFilter;fxTex.needsUpdate=true; // 두 무늬가 이웃해서 가장자리가 번지지 않게
  const glowTx=canvasTex(128,128,g=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.45)');gr.addColorStop(.6,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);});
  const P=[],U=[],I=[];
  // 바닥에 눕힌 네모: 가운데(cx,cz), 반폭 hw(로컬 x)·hd(로컬 z), 회전 ry, 그림 칸 u0~u1
  function quad(cx,cz,hw,hd,ry,u0,u1,y,flipU){const c=Math.cos(ry),s=Math.sin(ry),b=P.length/3;
   [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]].forEach(([a,d,uu,vv])=>{const lx=a*hw,lz=d*hd;P.push(cx+lx*c+lz*s,y,cz-lx*s+lz*c);U.push(u0+(u1-u0)*(flipU?1-uu:uu),vv);});
   I.push(b,b+2,b+1,b,b+3,b+2);}
- const blob=(x,z,w,d,ry)=>quad(x,z,w/2,d/2,ry||0,0,.5,.025);
+ const blob=(x,z,w,d,ry)=>quad(x,z,w/2,d/2,ry||0,.01,.49,.025);
  // 벽 구석 띠: 벽에서 안쪽으로 폭 wd (그림의 진한 쪽이 벽)
  const edge=(x0,z0,x1,z1,nx,nz,wd)=>{const len=Math.hypot(x1-x0,z1-z0),mx=(x0+x1)/2+nx*wd/2,mz=(z0+z1)/2+nz*wd/2;
   // 로컬 x = 벽에서 안쪽(법선) 방향, 로컬 z = 벽을 따라
-  quad(mx,mz,wd/2,len/2,Math.atan2(-nz,nx),.5,1,.022);};
+  quad(mx,mz,wd/2,len/2,Math.atan2(-nz,nx),.51,.99,.022);};
  // 로비(x ±12, z 28~52): 양옆·뒷벽 구석
  edge(-11.85,28.2,-11.85,51.8,1,0,1.9);edge(11.85,28.2,11.85,51.8,-1,0,1.9);edge(-11.85,51.85,11.85,51.85,0,-1,1.7);
  // 식당(x ±12, z 52~?): 양옆·뒷벽
@@ -41,7 +42,7 @@ if(!NX.old&&!/nofx/.test(location.search+location.hash)){
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),poolM);pl.rotation.x=-Math.PI/2;pl.position.set(x,.03,z);pl.userData.dyn=1;pl.renderOrder=3;scene.add(pl);});
  for(const x of [-7,0,7])for(const z of [57.5,64]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.0),poolM);pl.rotation.x=-Math.PI/2;pl.position.set(x,.815,z);pl.userData.dyn=1;pl.renderOrder=3;scene.add(pl);}
  // 캐릭터 발밑: 작은 그림자를 몸 그룹에 달아 따라다니게(공유 도형·재질)
- const fg=new THREE.PlaneGeometry(1,1);fg.rotateX(-Math.PI/2);const ft=fxTex.clone();ft.repeat.set(.5,1);ft.needsUpdate=true;
+ const fg=new THREE.PlaneGeometry(1,1);fg.rotateX(-Math.PI/2);const ft=fxTex.clone();ft.repeat.set(.48,1);ft.offset.set(.01,0);ft.needsUpdate=true;
  const fm=new THREE.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  function footShadow(a){if(!a||!a.g||a.g.userData.fsh)return;const m=new THREE.Mesh(fg,fm);m.scale.set(.95,1,.95);m.position.y=.035;m.userData.dyn=1;m.renderOrder=2;a.g.add(m);a.g.userData.fsh=m;}
  footShadow(me);try{footShadow(MGR.a);}catch(e){}try{DINERS.forEach(d=>footShadow(d.a));}catch(e){}
