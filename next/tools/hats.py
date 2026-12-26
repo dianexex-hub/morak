@@ -1,202 +1,247 @@
-# 노곤 — 수건 모자·목수건 (Blender 5.3). 2026-12-26 새 캐릭터 시안 「수건디자인_3」을 게임 모형으로.
-# 좌표: three(x, y, z) = blender(x, -z, y). 얼굴은 three +z = blender -y.
-# 머리 쪽 물건(양머리·사우나 모자·접은 수건)은 예전 머리 좌표(머리 중심 높이 1.15, 반지름 .27)로 만들어 둔다 → 게임에서 줄어든 머리 그룹(headG)에 그대로 넣음.
-# 목수건은 새 몸 좌표(목 높이 1.2, 어깨 ±.215/1.03)로 만들어 몸에 바로 얹음.
-# 색: 정점 색(COLOR_0)이 재질 색에 곱해짐 — 1 = 그대로, 파랑 줄·자수·바느질은 별도 색.
+# 노곤 — 머리카락(짧은 머리)·양머리·사우나 모자·접어 올리기·목수건 (Blender 5.3). 시안 「수건디자인_3」(towel_3_*.jpg)에서 잰 크기.
+# 전부 새 몸 좌표(body_shape.py, z 위·얼굴 -y)로 만든다 → 게임에서 머리 물건은 nxHeadMesh, 목수건은 몸에 바로 얹음(avatar.js).
+# UV 는 실제 길이 기준(1 = TILE m) → 게임의 수건 올·펠트 결 그림이 어디서나 같은 크기로 보임.
+# 정점 색 = 그늘(구석이 따뜻하게 어두움) × 줄무늬·자수 색. 게임에서 재질 색에 곱해짐.
 import bpy, bmesh, math, sys, os
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from body_shape import *
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 OUT = sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/home/claude/out'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 col = bpy.context.scene.collection
-HC, HR = 1.15, .27           # 머리 중심 높이·반지름(three y)
-WHITE = (1, 1, 1, 1); BLUE = (.22, .5, .9, 1); EMB = (.8, .28, .18, 1); STITCH = (.82, .5, .36, 1)
+TILE = .06
+W1 = (1, 1, 1); BLUE = (.47, .73, .87); RED = (.70, .22, .13)
 
-def T(x, y, z):               # three → blender
-    return Vector((x, -z, y))
+class Geo:
+    """격자 조각들을 모아 메시 하나로. add(P): P[i][j] 점 격자, close_j 면 단면이 닫힌 고리"""
+    def __init__(s): s.V, s.F, s.UV, s.C = [], [], [], []; s.n = 0
+    def add(s, P, close_j=True, close_i=False, caps=False, color=None, flip=False):
+        P = np.asarray(P, float); ni, nj = P.shape[:2]; b = s.n
+        s.V.append(P.reshape(-1, 3)); s.n += ni*nj
+        Q = np.concatenate([P, P[:, :1]], 1) if close_j else P
+        Q = np.concatenate([Q, Q[:1]], 0) if close_i else Q
+        U = np.concatenate([np.zeros((Q.shape[0], 1)), np.cumsum(np.linalg.norm(np.diff(Q, axis=1), axis=-1), 1)], 1)/TILE
+        L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=-1).mean(1))])/TILE
+        for i in range(Q.shape[0]-1):
+            for j in range(Q.shape[1]-1):
+                q = [(i, j), (i, j+1), (i+1, j+1), (i+1, j)]
+                if flip: q = q[::-1]
+                s.F.append([b + (a % ni)*nj + (c % nj) for a, c in q]); s.UV.append([(U[a, c], L[a]) for a, c in q])
+                s.C.append(color(i, j) if color else W1)
+        if caps:
+            for i, rev in ((0, False), (ni-1, True)):
+                f = [b + i*nj + j for j in range(nj)]
+                if rev != flip: f = f[::-1]
+                s.F.append(f); s.UV.append([(P[i, v-b-i*nj, 0]/TILE, P[i, v-b-i*nj, 2]/TILE) for v in f]); s.C.append(color(min(i, ni-2), 0) if color else W1)
+    def tube(s, pts, r, color, k=5, closed=False):
+        pts = np.asarray(pts, float); n = len(pts); R = []
+        for i in range(n):
+            t = pts[(i+1) % n]-pts[i-1] if closed else pts[min(i+1, n-1)]-pts[max(i-1, 0)]
+            t = t/np.linalg.norm(t); a = np.cross(t, [0, 0, 1] if abs(t[2]) < .9 else [0, 1, 0]); a /= np.linalg.norm(a); bb = np.cross(t, a)
+            R.append([pts[i] + r*(math.cos(2*math.pi*j/k)*a + math.sin(2*math.pi*j/k)*bb) for j in range(k)])
+        s.add(R, close_i=closed, color=lambda i, j: color)
 
-def new_obj(name, bm, colfn=None, smooth=True):
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+def thick(M, th, w_ax, cuts=None):
+    """가운데 면 M[i][j](폭 방향 j, w_ax[j]=-1..1)에 두께를 줘 가장자리가 둥근 닫힌 단면으로. 돌려주는 격자는 [i][단면]"""
+    M = np.asarray(M, float); du = np.gradient(M, axis=0); dv = np.gradient(M, axis=1)
+    N = np.cross(du, dv); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+    e = .16; w = np.abs(np.asarray(w_ax)); t = np.sqrt(np.clip(1-np.maximum(0, (w-(1-e))/e)**2, 0, 1))*th
+    t = np.broadcast_to(t, M.shape[:2])
+    top = M + N*t[..., None]; bot = M - N*t[..., None]
+    return np.concatenate([top, bot[:, 1:-1][:, ::-1]], 1), N
+
+def build(name, g, occ=(), dist=.07, strength=1.25, shade=(.52, .45, .40), smooth=True, only=None):
+    V = np.concatenate(g.V); me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in V], [], g.F); me.update()
     for p in me.polygons: p.use_smooth = smooth
-    ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
-    for i, v in enumerate(me.vertices):
-        ca.data[i].color = colfn(v.co, i) if colfn else WHITE
-    ob = bpy.data.objects.new(name, me); col.objects.link(ob)
-    mat = bpy.data.materials.new(name); ob.data.materials.append(mat)
-    return ob
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()   # 바깥을 보게(그늘 계산 전에)
+    uv = me.uv_layers.new(name='UVMap')
+    for p, f, q in zip(me.polygons, g.F, g.UV):
+        at = dict(zip(f, q))
+        for l in p.loop_indices: uv.data[l].uv = at[me.loops[l].vertex_index]
+    tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+    if any(c == RED for c in g.C): tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p, c in zip(me.polygons, g.C) if c != RED])   # 자수·바늘땀은 그늘을 만들지 않음
+    ao = ao_colors([v.co for v in me.vertices], [v.normal for v in me.vertices], [tree, *occ], dist, strength, shade, n=48)
+    ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+    for p, c in zip(me.polygons, g.C):
+        for l in p.loop_indices: ca.data[l].color = (*((1 if c == RED else ao[me.loops[l].vertex_index])*np.array(c)), 1)
+    me.color_attributes.active_color = ca
+    ob = bpy.data.objects.new(name, me); col.objects.link(ob); ob.data.materials.append(bpy.data.materials.new(name))
+    print(name, 'tris', sum(len(p.vertices)-2 for p in me.polygons), 'size', np.round(np.ptp(V, axis=0), 3), 'ao', np.round(ao.min(0), 2))
+    return tree
 
-def tube_ribbon(bm, pts, width_dir, thick, w):
-    """점 목록 pts(Vector)를 따라 폭 w·두께 thick 의 띠(닫힌 단면)를 만든다. width_dir(i)= 폭 방향 단위벡터."""
-    rings = []
-    for i, p in enumerate(pts):
-        t = (pts[min(i+1, len(pts)-1)] - pts[max(i-1, 0)]).normalized()
-        wd = width_dir(i); nd = t.cross(wd).normalized()
-        c4 = [p + wd*w + nd*thick, p - wd*w + nd*thick, p - wd*w - nd*thick, p + wd*w - nd*thick]
-        rings.append([bm.verts.new(c) for c in c4])
-    for a, b in zip(rings[:-1], rings[1:]):
-        for k in range(4):
-            bm.faces.new((a[k], a[(k+1) % 4], b[(k+1) % 4], b[k]))
-    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+def sst(a, b, x): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
+def head_pt(az, el, off):                          # 방위각 az(0 = 얼굴 앞, + = three +x), 높이각 el → 머리 겉에서 off 만큼 바깥
+    d = np.array([math.sin(az)*math.cos(el), -math.cos(az)*math.cos(el), math.sin(el)])
+    p = HEAD_C + HEAD_R*d; n = d/HEAD_R; return p + n/np.linalg.norm(n)*off
 
-def add_quad(bm, p0, p1, p2, p3):
-    return bm.faces.new([bm.verts.new(p) for p in (p0, p1, p2, p3)])
+# 가려서 그늘을 만드는 머리(살)
+def ell_tree(c, r, nu=32, nv=16):
+    V = [c + r*np.array([math.sin(b)*math.cos(a), math.sin(b)*math.sin(a), math.cos(b)]) for b in np.linspace(.01, math.pi-.01, nv) for a in np.linspace(0, 2*math.pi, nu, endpoint=False)]
+    F = [(i*nu+j, i*nu+(j+1) % nu, (i+1)*nu+(j+1) % nu, (i+1)*nu+j) for i in range(nv-1) for j in range(nu)]
+    return BVHTree.FromPolygons([Vector(v) for v in V], F)
+skin = ell_tree(HEAD_C, HEAD_R)
 
-def circle_ribbon(bm, c, rx, ry, z0, wdt, thick, n=28):
-    """높이 z0(three y)에서 타원 고리(수평), 세로 폭 wdt, 두께 thick — 닫힌 띠"""
-    pts = [T(c[0] + math.cos(k/n*2*math.pi)*rx, z0, c[1] + math.sin(k/n*2*math.pi)*ry) for k in range(n)]
-    rings = []
-    for k, p in enumerate(pts):
-        d = (p - T(c[0], z0, c[1])); d.z = 0; d = d.normalized()
-        up = Vector((0, 0, 1))
-        rings.append([bm.verts.new(p + up*wdt + d*thick), bm.verts.new(p - up*wdt + d*thick), bm.verts.new(p - up*wdt - d*thick), bm.verts.new(p + up*wdt - d*thick)])
-    for k in range(n):
-        a, b = rings[k], rings[(k+1) % n]
-        for j in range(4):
-            bm.faces.new((a[j], a[(j+1) % 4], b[(j+1) % 4], b[j]))
-
-# ---------- 1. 양머리: 넓은 수건이 이마와 정수리를 덮고, 양옆 끝을 돌돌 말아 귀 위에 붙임 ----------
-def yang():
-    bm = bmesh.new()
-    R0 = HR + .03
-    N = 22
-    # 넓은 띠: 앞뒤 폭 ±.2, 머리 곡면을 따라 귀 위(±82°)까지, 앞쪽(이마)이 조금 더 내려옴
-    rows = []
-    for zz in (-.19, -.09, .0, .09, .19):
+# ---------- 짧은 머리: 정수리에서 내려오는 결, 이마 위 물결 앞머리, 볼까지 옆머리, 목덜미까지 뒷머리 ----------
+def hem_z(az, side=1.236, back=1.188):
+    a = abs(math.degrees(az)); s = math.degrees(az)
+    fringe = 1.392 - .017*abs(math.sin(math.radians(s*2.6+38)))**1.4        # 이마 물결(넓은 물결 몇 개)
+    side = side + .003*math.cos(math.radians(a*9))
+    back = back + .010*abs(math.sin(math.radians(s*3.0+15)))
+    z = fringe + (side-fringe)*sst(44, 60, a)
+    return z + (back-z)*sst(92, 122, a)
+def hair(name='hair_short', side=1.236, back=1.188, puff=0):
+    g = Geo(); na, G = 100, 20; rows = []
+    ts = [.02, .11, .22, .34, .46, .58, .70, .82, .93, .98, 1.0, .985]; offs = [1, 1, 1, 1, 1, 1, 1, 1, .92, .62, .25, -.25]
+    for t, o in zip(ts, offs):
         row = []
-        for i in range(N+1):
-            a = math.radians(-84 + 168*i/N)
-            r = R0 * math.sqrt(max(.2, 1 - (zz/ (HR*1.08))**2)) + .005    # 앞뒤로 갈수록 머리 단면이 작아짐
-            y = HC + math.cos(a)*r + (zz/ (HR*1.08))**2 * (-.07)
-            row.append((math.sin(a)*r, y, zz))
+        for i in range(na):
+            az = -math.pi + 2*math.pi*i/na; el1 = math.asin(np.clip((hem_z(az)-HEAD_C[2])/HEAD_R[2], -1, 1)) if not puff else 0
+            el = math.pi/2 + (el1-math.pi/2)*t
+            groove = abs(math.cos(G*az/2 + .35*math.sin(3*az)))**.8 - 1
+            if puff:                                             # 단발: 귀 높이부터는 머리를 따라 오므라들지 않고 곧게 내려와 끝만 안으로 말림
+                zt, a_ = hem_z(az, side, back), abs(math.degrees(az)); L = HEAD_C[2]-zt; z = HEAD_C[2]+HEAD_R[2] - (HEAD_R[2]+L)*math.sin(min(t, 1)*math.pi/2)**1.15
+                h = (z-HEAD_C[2])/HEAD_R[2]; k_ = math.sqrt(max(1-h*h, 0)) if h > 0 else 1 - .10*sst(.35, 1.1, -h)
+                g_ = 1 + (.10*o + .025*(abs(math.cos(G*az/2 + .35*math.sin(3*az)))**.8 - 1)*sst(.05, .5, t)*max(o, 0))*(.35 + .65*sst(30, 70, a_))
+                row.append((math.sin(az)*HEAD_R[0]*k_*g_, -math.cos(az)*HEAD_R[1]*k_*g_, z + (.0135*o if h > .6 else 0))); continue
+            row.append(head_pt(az, el, .0135*o + .0034*groove*sst(.05, .5, t)*max(o, 0)))
         rows.append(row)
-    TH = .032
-    def P(r, i, up): 
-        x, y, z = rows[r][i]; n = Vector((math.sin(math.radians(-84 + 168*i/N)), math.cos(math.radians(-84 + 168*i/N)), 0))
-        return T(x + n.x*TH*up, y + n.y*TH*up, z)
-    for r in range(len(rows)-1):
-        for i in range(N):
-            add_quad(bm, P(r, i, 1), P(r+1, i, 1), P(r+1, i+1, 1), P(r, i+1, 1))      # 겉
-            add_quad(bm, P(r, i, -1), P(r, i+1, -1), P(r+1, i+1, -1), P(r+1, i, -1))  # 안
-    for r in (0, len(rows)-1):                                                          # 앞·뒤 단면
-        for i in range(N):
-            add_quad(bm, P(r, i, 1), P(r, i+1, 1), P(r, i+1, -1), P(r, i, -1))
-    # 양옆 말이(소용돌이 3바퀴): 축 = 앞뒤, 길이 .4
+    top = [[head_pt(0, math.pi/2, .0135)]*na]
+    g.add(np.array(top + rows), color=None)
+    # 결 골을 조금 어둡게(그늘 계산이 못 잡는 얕은 골)
+    k = 0
+    for i in range(len(rows)):
+        for j in range(na):
+            az = -math.pi + 2*math.pi*(j+.5)/na; c = 1 - .16*(1-abs(math.cos(G*az/2 + .35*math.sin(3*az)))**.8)*sst(1, 5, i); g.C[k] = (c, c, c); k += 1
+    return build(name, g, [skin], .05, 1.0, (.62, .55, .52))
+
+# ---------- 양머리: 이마 바로 위까지 푹 덮는 두툼한 수건 + 양옆에 앞뒤로 긴 돌돌 말이(앞에서 소용돌이가 보임) ----------
+def yang():
+    g = Geo(); na = 56; rows = []
+    prof = [(1.0, .0), (.985, .36), (.93, .58), (.82, .765), (.66, .885), (.45, .96), (.22, .992), (.001, 1.0)][::-1]      # (가로 배율, 높이 비율) 정수리 → 테두리
+    R = np.array([.178, .172]); z0, z1 = 1.334, 1.494
+    def pt(rr, h, az, o=0):
+        a = math.degrees(az); fold = .0045*math.sin(az*9+.8)*sst(.25, .8, rr) + .003*math.sin(az*17)*sst(.5, .9, rr)
+        zz = z0 + (z1-z0)*h + .004*math.sin(az*5)*(1-rr) - .010*sst(120, 170, abs(a))*(1-h)
+        return (math.sin(az)*(R[0]*rr+fold+o), -math.cos(az)*(R[1]*rr+fold+o), zz)
+    A_ = [-math.pi + 2*math.pi*i/na for i in range(na)]
+    for rr, h in prof[:-1]: rows.append([pt(rr, h, a) for a in A_])
+    for rr, h, o in ((.995, .20, 0), (1.0, .07, .002), (1.0, .0, .0), (1.0, -.035, -.007), (.985, .0, -.014), (.95, .3, -.014)): rows.append([pt(rr, h, a, o) for a in A_])   # 둥근 단
+    g.add(rows)
+    ws = [-1, -.95, -.84, 0, .84, .95, 1]
     for s in (-1, 1):
-        cx, cz = s*.29, HC + .09
-        sp = []
-        for i in range(0, 70):
-            t = i/69; ang = t*math.pi*2*2.8; r = .03 + t*.105
-            sp.append(T(cx + math.cos(ang)*r*s, cz + math.sin(ang)*r, 0))
-        tube_ribbon(bm, sp, lambda i: Vector((0, 1, 0)), .02, .2)
-    return new_obj('hat_yang', bm)
+        M = []; n = 52; turns = 2.55
+        for i in range(n):
+            t = i/(n-1); th = t*turns*2*math.pi; r = .010 + .058*t
+            a = math.pi*.30 + turns*2*math.pi - th                                  # 바깥 끝이 머리 위쪽 수건으로 이어지게
+            M.append([(s*(.177 - math.cos(a)*r), w*.088 - .012, 1.356 + math.sin(a)*r) for w in ws])
+        P, _ = thick(M, .0088, ws); g.add(P, caps=True, flip=(s > 0))
+    return build('hat_yang', g, [skin], .06, 1.35)
 
-# ---------- 2. 사우나 모자: 낮고 둥근 종 모양 펠트 + 얇은 챙(바늘땀) + 앞 자수 + 꼭대기 고리 ----------
+# ---------- 사우나 모자: 옆이 통통한 종 모양 펠트, 끝이 살짝 기울고, 얇은 챙에 빨간 바늘땀·♨ 자수·고리 ----------
 def sauna():
-    bm = bmesh.new()
-    base_y = HC + .1
-    prof = [(.37, 0), (.365, .008), (.34, .02), (.3, .03), (.285, .05), (.275, .11), (.25, .19), (.2, .26), (.14, .31), (.07, .338), (.0, .348)]
-    seg = 32; rings = []
-    for (r, h) in prof:
-        ring = []
-        for k in range(seg):
-            a = k/seg*math.pi*2
-            lean = (h/.348)**2 * .03
-            ring.append(bm.verts.new(T(math.cos(a)*r, base_y + h, math.sin(a)*r - lean)))
-        rings.append(ring)
-    for a, b in zip(rings[:-1], rings[1:]):
-        for k in range(seg):
-            bm.faces.new((a[k], a[(k+1) % seg], b[(k+1) % seg], b[k]))
-    bm.faces.new(rings[0][::-1])
-    emb0 = len(bm.verts)
-    # 꼭대기 고리(작은 도넛)
-    top = T(0, base_y + .348, -.03)
-    ringp = [top + Vector((math.cos(k/12*2*math.pi)*.028, 0, math.sin(k/12*2*math.pi)*.028)) + Vector((0, 0, .028)) for k in range(13)]
-    tube_ribbon(bm, ringp, lambda i: Vector((0, 1, 0)), .006, .006)
-    # 챙 가장자리 바늘땀: 짧은 점선
-    for k in range(40):
-        a0 = k/40*math.pi*2; a1 = a0 + .075
-        r = .322; hy = .036
-        p0 = T(math.cos(a0)*r, base_y + hy, math.sin(a0)*r); p1 = T(math.cos(a1)*r, base_y + hy, math.sin(a1)*r)
-        tube_ribbon(bm, [p0, p1], lambda i: Vector((0, 0, 1)), .0045, .0045)
-    def surf(u, v):
-        h = .09 + v*.15; r = .285 - (h-.05)*.35 + .003
-        ang = math.pi/2 - u*.45
-        lean = (h/.348)**2 * .03
-        return T(math.cos(ang)*r, base_y + h, math.sin(ang)*r - lean + .004)
-    def thin(pts, wdt=.012):
-        tube_ribbon(bm, pts, lambda i: Vector((0, 0, 1)), .0055, wdt)
-    thin([surf(-.5 + i/8, .1 - .1*math.sin(math.pi*i/8)) for i in range(9)])
-    for u0 in (-.3, 0, .3):
-        thin([surf(u0 + .08*math.sin(j/6*math.pi*2), .4 + .5*j/6) for j in range(7)], .009)
-    return new_obj('hat_sauna', bm, lambda p, i=0: EMB if i >= emb0 else WHITE)
+    g = Geo(); seg = 48; zb, H = 1.316, .262
+    prof = [(.0005, 1.0), (.018, .994), (.034, .972), (.053, .92), (.078, .83), (.103, .70), (.126, .54), (.144, .37), (.157, .21), (.165, .09), (.169, .035), (.180, .016), (.193, .011), (.1985, .004), (.1985, -.006), (.192, -.012), (.176, -.008), (.160, .03)]
+    lean = lambda h: .042*max(0, h)**2.2
+    def pt(r, h, a): return (math.sin(a)*r + lean(h), -math.cos(a)*r, zb + H*h + (.004*math.sin(a*2+.6)*sst(.15, .2, r)))
+    g.add([[pt(r, h, -math.pi + 2*math.pi*k/seg) for k in range(seg)] for r, h in prof])
+    for k in range(38):                                                         # 챙 끝 바늘땀
+        a0 = k/38*2*math.pi; g.tube([pt(.1945, .0135, a0+t) for t in (0, .045, .09)], .0021, RED, 4)
+    hs = np.array([p[1] for p in prof[:11]])[::-1]; rs = np.array([p[0] for p in prof[:11]])[::-1]
+    def surf(u, z):                                                             # 앞면 위의 점(u = 옆으로 간 거리)
+        h = (z-zb)/H; r = np.interp(h, hs, rs) + .0012; return pt(r, h, u/r)
+    cx, cz = 0, 1.405
+    bowl = [(math.cos(t)*.034, -math.sin(t)*.023) for t in np.linspace(0, math.pi, 13)] + [(-math.cos(t)*.034, -math.sin(t)*.007) for t in np.linspace(0, math.pi, 11)[1:-1]]
+    g.tube([surf(cx+x, cz+z) for x, z in bowl], .0021, RED, 5, closed=True)
+    for x0, z0, L in ((-.017, .006, .026), (0, .006, .034), (.017, .006, .026)):
+        g.tube([surf(cx + x0 + .0045*math.sin(t*2*math.pi), cz + z0 + L*t) for t in np.linspace(0, 1, 9)], .0021, RED, 5)
+    tx = lean(1); g.tube([(tx + math.sin(a)*.0095, 0, zb + H + .010 + math.cos(a)*.0135) for a in np.linspace(0, 2*math.pi, 14, endpoint=False)], .0026, RED, 5, closed=True)
+    return build('hat_sauna', g, [skin], .05, 1.1)
 
-# ---------- 3. 접어 올리기: 네 겹으로 갠 수건. 양 끝 파란 줄(면마다 따로 칠해 번지지 않게) ----------
+# ---------- 접어 올리기: 앞뒤로 네 번 접은 수건(앞뒤에서 둥근 접힌 자리가 보임), 정수리를 따라 살짝 휨, 한쪽 끝에 파란 줄 ----------
 def fold():
-    bm = bmesh.new()
-    cols = {}
-    W, D, TH = .42, .29, .032
-    layers = [(0, 1.0, 0, 0), (1, .98, .012, .005), (2, 1.0, -.014, -.004), (3, .97, .008, .003)]
-    N = 20
-    for (i, sc, ox, oz) in layers:
-        y0 = HC + HR - .015 + i*TH*.93
-        def pt(k, zz, top):
-            x = -W/2*sc + ox + W*sc*k/N
-            sag = (x/(W/2))**2 * .04
-            return T(x, y0 + (TH if top else 0) - sag, zz*D/2*sc + oz)
-        for k in range(N):
-            xc = abs(-W/2*sc + ox + W*sc*(k+.5)/N)
-            blue = (.115 < xc < .135) or (.15 < xc < .165)
-            f = new = None
-            q = add_quad(bm, pt(k, -1, 1), pt(k+1, -1, 1), pt(k+1, 1, 1), pt(k, 1, 1))
-            cols[q.index] = BLUE if blue else WHITE
-            q = add_quad(bm, pt(k, 1, 0), pt(k+1, 1, 0), pt(k+1, -1, 0), pt(k, -1, 0)); cols[q.index] = WHITE
-            q = add_quad(bm, pt(k, -1, 0), pt(k+1, -1, 0), pt(k+1, -1, 1), pt(k, -1, 1)); cols[q.index] = BLUE if blue else WHITE
-            q = add_quad(bm, pt(k+1, 1, 0), pt(k, 1, 0), pt(k, 1, 1), pt(k+1, 1, 1)); cols[q.index] = BLUE if blue else WHITE
-        add_quad(bm, pt(0, -1, 0), pt(0, 1, 0), pt(0, 1, 1), pt(0, -1, 1))
-        add_quad(bm, pt(N, 1, 0), pt(N, -1, 0), pt(N, -1, 1), pt(N, 1, 1))
-    # 면(face) 색을 정점 색으로: 면마다 점이 따로라 번지지 않음
-    me_cols = {}
-    for f in bm.faces:
-        for v in f.verts: me_cols[v.index] = cols.get(f.index, WHITE)
-    return new_obj('hat_fold', bm, lambda p, i=0: me_cols.get(i, WHITE), smooth=False)
+    g = Geo(); th, gap, D = .0088, .0205, .078
+    path = []                                                                  # 단면(앞뒤 y, 높이): 지그재그
+    for k in range(4):
+        d = 1 if k % 2 == 0 else -1; z = k*gap; L = D - .004*(k % 2)
+        for u in (-.96, -.5, 0, .5, .96): path.append((d*u*L, z + .0015*math.sin(u*5+k)))
+        if k < 3:
+            for a in (-55, 0, 55): path.append((d*(L*.96 + math.cos(math.radians(a))*gap*.52), z + gap/2 + math.sin(math.radians(a))*gap*.5))
+    path = np.array(path); t = np.gradient(path, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); n = np.stack([-t[:, 1], t[:, 0]], 1)
+    ring = np.concatenate([path + n*th, (path[-1:] + t[-1:]*th*.9), (path - n*th)[::-1], (path[:1] - t[:1]*th*.9)])
+    W = .120; stripes = [(.072, .085), (.092, .097)]
+    xs = sorted(set([-W, -W*.985, -.09, -.055, -.02, .02, .05] + [v for s in stripes for v in s] + [.108, W*.985, W]))
+    def pt(x, y, z, sc=1):
+        bend = .042*(x/W)**2; rr = 1 + .03*(x/W)**2
+        return (x*(1 - .02*z/.06) + .003*math.sin(z*90), y*rr*sc + .006 + .003*math.sin(z*70+x*12), 1.464 + z*(1+.10*abs(x/W)) - bend - .10*y**2/.08 + .0012*math.sin(x*60))
+    P = []
+    for x in xs:
+        shr = .55 if abs(x) >= W else 1
+        c = np.concatenate([path + n*th*shr, (path[-1:] + t[-1:]*th*.9*shr), (path - n*th*shr)[::-1], (path[:1] - t[:1]*th*.9*shr)])
+        P.append([pt(x, y, z) for y, z in c])
+    mid = [(a+b)/2 for a, b in zip(xs[:-1], xs[1:])]
+    g.add(P, color=lambda i, j: BLUE if any(a < mid[i] < b for a, b in stripes) else W1)
+    m = len(path); b0 = 0; nj = len(ring)
+    for i, rev in ((0, False), (len(xs)-1, True)):                                # 양 끝 막기: 띠를 따라 사각형으로
+        for a in range(m-1):
+            q = [i*nj+a, i*nj+a+1, i*nj+(2*m-1-a), i*nj+(2*m-a)]
+            q = q if rev else q[::-1]; g.F.append(q); g.UV.append([(0, 0), (.1, 0), (.1, .1), (0, .1)]); g.C.append(W1)
+    return build('hat_fold', g, [skin], .045, 1.3)
 
-# ---------- 4. 목수건: 뒷목을 둥글게 감싼 고리 + 가슴 앞으로 두 가닥(길이 다름, 끝에 파란 줄) ----------
+# ---------- 목수건: 뒷목을 숄처럼 감싸고 어깨를 넘어 가슴으로 내려온 두 가닥(세로 주름, 물결 밑단, 길이 다름) ----------
 def neck():
-    bm = bmesh.new()
-    NZ = 1.10
-    circle_ribbon(bm, (0, -.005), .098, .094, NZ + .0, .036, .022, n=28)          # 목 둘레 고리
-    def strand(s, length):
-        pts = []
-        for i in range(0, 8):                          # 어깨 위로 올라와서
-            t = i/7
-            pts.append(T(s*(.09 + .05*t), NZ + .035 - .03*t, .02 + .075*t))
-        n = 14
-        for j in range(1, n+1):                        # 가슴 앞으로 늘어짐
-            t = j/n
-            pts.append(T(s*(.135 - .02*t), NZ + .005 - length*t, .098 + .02*math.sin(t*math.pi*.5)))
-        return pts
-    for s, L in ((-1, .43), (1, .33)):
-        tube_ribbon(bm, strand(s, L), lambda i: Vector((1, 0, 0)), .012, .062)
-    ends = {-1: NZ - .43, 1: NZ - .33}
-    def colfn(p, i=0):
-        for e in (.43 - .33,):
-            pass
-        for L in (.43, .33):
-            for off in (.025, .065):
-                if abs(p.z - (NZ - L + off)) < .013 and p.y < -.06: return BLUE
-        return WHITE
-    return new_obj('neck_towel', bm, colfn)
+    g = Geo()
+    ZL, ZR = .762, .792                                                          # 두 가닥 끝 높이(three -x 쪽이 더 길다)
+    STR = [(.024, .040), (.047, .053)]
+    S = np.array(sorted(set(np.round(np.concatenate([[0, .012], [v for q in STR for v in q], np.linspace(.07, .30, 7), np.linspace(.33, .5, 9)]), 4))))
+    W = np.array([-1, -.95, -.84, -.66, -.5, -.33, -.16, 0, .16, .33, .5, .66, .84, .95, 1])
+    def half(sd, zend):
+        rows = []
+        for s in S:
+            f = min(1, s/.33)
+            zc = zend + (1.07-zend)*f
+            if s <= .33:
+                inn = np.array([sd*(.038 + .010*f), -.20, zc]); out = np.array([sd*(.146 - .002*f), -.17, zc])
+            else:                                                                # 어깨 위 → 뒷목
+                a = (s-.33)/.17*math.pi/2 + 0; k = (s-.33)/.17
+                ang = -math.pi/2*(1-k)*.98 + math.pi/2*k                         # 앞 → 옆 → 뒤
+                inn = np.array([sd*math.cos(ang)*.074, math.sin(ang)*.074, 1.144]); out = np.array([sd*math.cos(ang)*.134, math.sin(ang)*.122, 1.082 + .003*k])
+                b = sst(0, .55, k); f_in = np.array([sd*.048, -.115, 1.09]); f_out = np.array([sd*.144, -.10, 1.055])
+                inn = f_in + (inn-f_in)*b; out = f_out + (out-f_out)*b
+            rows.append([inn + (out-inn)*(w+1)/2 for w in W])
+        return np.array(rows)
+    A1 = half(-1, ZL); B1 = half(1, ZR)[::-1][1:]
+    M = np.concatenate([A1, B1]); ni = len(M); sfull = np.concatenate([S, S[::-1][1:]])
+    base = body_field
+    for _ in range(5): M[7:-7] = (M[6:-8] + 2*M[7:-7] + M[8:-6])/4                # 어깨에서 꺾인 자리를 둥글게
+    th = .0085
+    for _ in range(14):                                                          # 몸 겉에서 살짝 띄운 면에 붙이기
+        d = base(M) - (th + .003); M = M - grad(base, M)*np.clip(d, -.02, .02)[..., None]
+    # 주름: 가닥에서는 세로 골, 목 뒤로 갈수록 얕게
+    N = grad(base, M); up = sst(.0, .3, sfull)[:, None]
+    ple = np.abs(np.sin((W[None]*1.55 + .25 + .10*np.sin(sfull[:, None]*22))*math.pi))**.8
+    M = M + N*((.0075*(1-.55*sst(.3, .45, sfull))[:, None])*ple)[..., None]
+    bulge = np.exp(-((sfull-.36)/.05)**2)[:, None]; M = M + N*(.013*bulge*(1-W[None]**2))[..., None]   # 어깨 넘는 자리가 도톰하게
+    tail = np.exp(-(sfull/.02)**2)[:, None]; M[..., 2] += .003*np.sin(W[None]*7.5)*tail
+    P, _ = thick(M, th, W)
+    mid = [(sfull[i]+sfull[i+1])/2 for i in range(ni-1)]
+    g.add(P, caps=False, color=lambda i, j: BLUE if any(a < mid[i] < b for a, b in STR) else W1)
+    nj = P.shape[1]; m = len(W)
+    for i, rev in ((0, False), (ni-1, True)):
+        for a in range(m-1):
+            q = [i*nj+a, i*nj+a+1, i*nj+(nj-a-1), i*nj+(nj-a) % nj]
+            if a == m-2: q = [i*nj+a, i*nj+a+1, i*nj+(nj-a) % nj]
+            if a == 0: q = [i*nj, i*nj+1, i*nj+nj-1]
+            q = q if rev else q[::-1]; g.F.append(q); g.UV.append([(0, 0), (.1, 0), (.1, .1), (0, .1)][:len(q)]); g.C.append(W1)
+    return build('neck_towel', g, [skin], .05, 1.15)
 
-yang(); sauna(); fold(); neck()
+hair(); hair('hair_bob', 1.165, 1.150, 1); yang(); sauna(); fold(); neck()
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=OUT + '/hats.blend')
 bpy.ops.object.select_all(action='SELECT')
-kw = dict(filepath=OUT + '/hats.glb', export_format='GLB', use_selection=True, export_animations=False, export_yup=True,
-          export_texcoords=False, export_normals=True, export_materials='PLACEHOLDER')
-try:
-    bpy.ops.export_scene.gltf(export_vertex_color='ACTIVE', **kw)
-except TypeError:
-    bpy.ops.export_scene.gltf(**kw)
-for o in bpy.data.objects: print(o.name, len(o.data.polygons))
+bpy.ops.export_scene.gltf(filepath=OUT + '/hats.glb', export_format='GLB', use_selection=True, export_animations=False, export_yup=True,
+                          export_texcoords=True, export_normals=True, export_materials='PLACEHOLDER', export_vertex_color='ACTIVE')
 print('done')

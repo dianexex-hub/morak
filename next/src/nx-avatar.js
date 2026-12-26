@@ -3,9 +3,10 @@
 // 그래서 걷기·앉기·헤엄·탁구 같은 기존 동작 코드가 새 몸도 그대로 움직인다. 색은 8칸 팔레트(구역별) → 몸 그리기 1번.
 // 구역: 0 피부(머리·목·손·발) 1 윗몸 2 위팔 3 아래팔 4 골반 5 허벅지 6 정강이. ?v4 면 예전 몸.
 // 대상: 나·다른 손님(온라인)·키오스크 미리보기·가상 손님(guests)·걷는 NPC(walkers). 옷이 NX_OK에 없으면(농부 등) 예전 몸.
-NX.avs=[];NX.npc=new Set();NX.avGeo=null;NX.avBones=null;const NX_BIND=.8,NX_REST=.13;
-// 4.5등신(2026-12-26): 뼈 자리·머리 크기. avatar.py 의 SH·HIP·KNEE_Z·NECK_Z 와 같아야 함. 머리·얼굴·머리카락·모자는 예전 좌표 그대로 두고 머리 뼈 그룹을 NX_HS 배로 줄임
-const NX_SH=[.215,1.03],NX_HIP=[.085,.60],NX_KNEE=.31,NX_NECK=1.2,NX_HS=.66,NX_ARMK=1.45,NX_HD=NX_HIP[1]-.38; // NX_ARMK: 팔 길이 배(손에 드는 것·팔찌 자리), NX_HD: 앉을 때 내릴 높이 // 팔 내린 각도(rad). 예전 .3은 팔이 몸 밖으로 뜬 느낌
+NX.avs=[];NX.npc=new Set();NX.avGeo=null;NX.avBones=null;const NX_BIND=.8,NX_REST=.27;
+// 4.5등신(2026-12-26 시안에 맞춰 다시 잼): 뼈 자리·머리 크기는 next/tools/body_shape.py 와 같아야 함(A=NX_BIND, SH_X·SH_Z, HIP, KNEE_Z, NECK_Z, HEAD_C).
+// 얼굴·예전 머리카락·모자는 예전 좌표(중심 높이 1.15, 반지름 .27) 그대로 두고 머리 뼈 그룹을 NX_HS 배로 줄여 달걀형 새 머리에 맞춤
+const NX_SH=[.165,1.03],NX_HIP=[.085,.60],NX_KNEE=.31,NX_NECK=1.15,NX_HC=1.295,NX_HS=[.150/.27,.160/.27,.145/.27],NX_ARMK=1.33,NX_HD=NX_HIP[1]-.38; // NX_ARMK: 팔 길이 배(손에 드는 것·팔찌 자리), NX_HD: 앉을 때 내릴 높이
 // 소매·하의 길이·무늬 표는 avatar.js 의 W_SLEEVE·W_BZ·W_TPAT·W_BPAT(찜질방 꾸미기). 무늬는 팔레트 알파에 담아 셰이더가 그림.
 const NX_OK={clothes:1,towel:1,jjim:1,kid:1,farmer:1};
 function nxZones(av){const sk=av.skin.color.getHex(),L=av.look||defLook(),o=av.outfit;
@@ -15,7 +16,7 @@ function nxZones(av){const sk=av.skin.color.getHex(),L=av.look||defLook(),o=av.o
  if(o==='towel')return [sk,sk,sk,sk,0xfbf9f3,0xfbf9f3,sk,sk];
  if(o==='jjim')return [sk,0xf08a4b,0xf08a4b,sk,0xe07a3b,0xe07a3b,sk,sk];
  return [sk,sk,sk,sk,0x3a8ae0,0x3a8ae0,sk,sk];}
-function nxPats(av){const L=av.look||defLook(),z=[0,0,0,0,0,0,0,0];if(av.outfit!=='clothes')return z;const t=W_TPAT[L.tp]||0,b=W_BPAT[L.bt]||0;z[1]=z[2]=z[3]=t;z[4]=z[5]=z[6]=b;return z;}
+function nxPats(av){const L=av.look||defLook(),z=[0,0,0,0,0,0,0,0];if(av.outfit!=='clothes')return z;const t=W_TPAT[L.tp]||0,b=W_BPAT[L.bt]||0,s=W_SLEEVE[L.tp]??1,q=W_BZ[L.bt]||[1,1,1];z[1]=t;z[2]=s>=1?t:0;z[3]=s>=2?t:0;q.forEach((on,i)=>z[4+i]=on?b:0);return z;} // 무늬는 옷이 있는 구역에만
 function nxPaint(av){if(!av.nx)return;const on=!!NX_OK[av.outfit];
  av.nx.mesh.visible=on;av.nx.old.forEach(m=>m.visible=!on);av.extra.forEach(m=>m.visible=!on||!!m.userData.nk);
  if(!on)return;const d=av.nx.pal.image.data,pt=nxPats(av);nxZones(av).forEach((c,i)=>{d[i*4]=c>>16&255;d[i*4+1]=c>>8&255;d[i*4+2]=c&255;d[i*4+3]=pt[i]*32;});av.nx.pal.needsUpdate=true;}
@@ -30,24 +31,25 @@ function nxPatShader(mat){mat.onBeforeCompile=s=>{
  else if(nxId==4.){vec2 g=fract(q*vec2(8.,8.))-.5;float f=1.-smoothstep(.12,.18,length(g));nxM=mix(vec3(1.),vec3(1.9,1.7,1.8),f);}
  else if(nxId==5.){nxM=vec3(.95+.05*sin(q.x*140.)*sin(q.y*140.));}
  diffuseColor.rgb*=nxT.rgb*nxM;`)
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=nxM;');};}
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=nxM*vColor.rgb;');};}
 // 새 몸 비율에 맞춰 예전 좌표로 만든 물건을 옮김: 몸 위 덧옷·몸에 거는 액세서리는 좁고 길어진 몸통에, 팔에 든 것은 길어진 팔에. 머리 쪽(높이 1.05 위)은 줄어든 머리 그룹에 그대로 넣음.
-function nxBody(m){const p=m.position;p.set(p.x*.62,.6+(p.y-.38)*.9,p.z*.62);m.scale.x*=.62;m.scale.z*=.62;m.scale.y*=.9;m.userData.nxr=1;}
+function nxBody(m,kx=.62,kz=.5){const p=m.position,G=m.geometry,flat=G&&G.type==='TorusGeometry'&&Math.abs(m.rotation.x)>1;p.set(p.x*kx,.6+(p.y-.38)*.9,p.z*kz);m.scale.x*=kx;if(flat){m.scale.y*=kz;m.scale.z*=.75;}else{m.scale.z*=kz;m.scale.y*=.9;}m.userData.nxr=1;} // flat: 눕힌 고리(옷깃·튜브)는 앞뒤가 y축
+const nxHand=y=>Math.max(-.45,y*NX_ARMK); // 팔에 거는 것의 자리(손끝을 넘지 않게)
 function nxFit(av){const X=av.nx;if(!X)return;
- av.extra.forEach(m=>{if(m.userData.nxr||!m.userData.nk)return;if(m.parent===av.body)nxBody(m);else if(av.arms.includes(m.parent)){m.position.y*=NX_ARMK;m.userData.nxr=1;}});
+ av.extra.forEach(m=>{if(m.userData.nxr||!m.userData.nk)return;if(m.parent===av.body){const w=m.geometry.parameters&&(m.geometry.parameters.radiusTop>=.4||m.geometry.type==='TorusGeometry'&&m.geometry.parameters.radius>=.3);nxBody(m,w?.64:.56,w?.55:.41);}else if(av.arms.includes(m.parent)){m.position.y=nxHand(m.position.y);m.userData.nxr=1;}});
  av.accG.children.slice().forEach(m=>{if(m.position.y<1.05){X.accB.add(m);nxBody(m);}});
- av.accX.forEach(m=>{if(!m.userData.nxr&&av.arms.includes(m.parent)){m.position.y*=NX_ARMK;m.userData.nxr=1;}});
+ av.accX.forEach(m=>{if(!m.userData.nxr&&av.arms.includes(m.parent)){m.position.y=nxHand(m.position.y);if(m.geometry&&m.geometry.type==='TorusGeometry'){m.scale.set(.7,.7,1);}m.position.z*=.62;m.userData.nxr=1;}});
  if(av.nameS)av.nameS.position.y=1.82;}
 function nxUpgrade(av){if(av.nx||!NX.avGeo)return;const npc=NX.npc.has(av);if(npc&&!NX_OK[av.outfit])return;
  const old=av.body.children.filter(m=>m.isMesh&&m.material===av.skin);av.legs.concat(av.arms).forEach(p=>{if(p.children[0]&&p.children[0].isMesh)old.push(p.children[0]);});
- // 머리 뼈: 얼굴·머리카락·모자·액세서리를 목(높이 1.0) 기준으로 돌 수 있게 옮김
- const hb=new THREE.Group();hb.position.y=NX_NECK;hb.scale.setScalar(NX_HS);const hin=new THREE.Group();hin.position.y=-1.0;hin.userData.nx=1;hb.add(hin);av.body.add(hb);[av.headG,av.faceG,av.hairG,av.accG].forEach(g=>hin.add(g));
+ // 머리 뼈: 얼굴·머리카락·모자·액세서리를 목(NX_NECK) 기준으로 돌 수 있게 옮김
+ const hb=new THREE.Group();hb.position.y=NX_NECK;hb.scale.set(...NX_HS);const hin=new THREE.Group();hin.position.y=(NX_HC-NX_NECK)/NX_HS[1]-1.15;hin.userData.nx=1;hb.add(hin);av.body.add(hb);[av.headG,av.faceG,av.hairG,av.accG].forEach(g=>hin.add(g));
  av.arms.forEach((a,i)=>a.position.set((i?1:-1)*NX_SH[0],NX_SH[1],0));av.legs.forEach((l,i)=>l.position.set((i?1:-1)*NX_HIP[0],NX_HIP[1],0));
  const shins=av.legs.map(l=>{const k=new THREE.Group();k.position.y=-(NX_HIP[1]-NX_KNEE);l.add(k);return k;});
  const map={body:av.body,head:hb,armL:av.arms[0],armR:av.arms[1],legL:av.legs[0],legR:av.legs[1],shinL:shins[0],shinR:shins[1]};
  const bones=NX.avBones.map(n=>map[n]);
  const pal=new THREE.DataTexture(new Uint8Array(32),8,1,THREE.RGBAFormat);pal.magFilter=pal.minFilter=THREE.NearestFilter;
- const mat=new THREE.MeshLambertMaterial({map:pal,emissiveMap:pal,emissive:0x404040,skinning:true});nxPatShader(mat);
+ const mat=new THREE.MeshLambertMaterial({map:pal,emissiveMap:pal,emissive:0x404040,vertexColors:true,skinning:true});nxPatShader(mat);
  const mesh=new THREE.SkinnedMesh(NX.avGeo,mat);mesh.userData.dyn=1; // 화면 밖이면 안 그림(NX.avGeo의 넉넉한 경계 구)
  av.g.add(mesh);
  // 묶는 자세: 팔을 NX_BIND만큼 벌린 모양으로 만든 몸(avatar.py 의 A 와 같아야 함)
@@ -57,7 +59,9 @@ function nxUpgrade(av){if(av.nx||!NX.avGeo)return;const npc=NX.npc.has(av);if(np
  bones.forEach((b,i)=>{b.position.copy(keep[i][0]);b.rotation.copy(keep[i][1]);});
  av.nx={mesh,pal,old,hb,hin,shins,soak:0,joy:0,drop:0,accB:new THREE.Group()};av.body.add(av.nx.accB);nxPaint(av);
  if(NX.hat){applyLook(av,av.look);setHead(av,av.head);}nxFit(av);
- if(npc){mergeUnder(hin);if(av.legs[0].rotation.x<-1)shins.forEach(s=>s.rotation.x=1.25);}} // NPC 얼굴·머리는 재질별로 합침, 앉은 손님은 무릎을 굽힘
+ if(npc){nxMerge(av);if(av.legs[0].rotation.x<-1)shins.forEach(s=>s.rotation.x=1.25);}} // NPC 얼굴·머리는 재질별로 합침, 앉은 손님은 무릎을 굽힘
+// NPC 얼굴·머리: 재질별로 합침. 다시 입히기 전에는 합친 것을 지워야 겹쳐 그리지 않음
+function nxMerge(av){const h=av.nx.hin;h.children.filter(m=>m.isMesh).forEach(m=>h.remove(m));applyLook(av,av.look);setHead(av,av.head);mergeUnder(h);}
 {const _ba=buildAvatar,_al=applyLook,_so=setOutfit;
  buildAvatar=function(...a){const av=_ba(...a);NX.avs.push(av);nxUpgrade(av);return av;};
  applyLook=function(av,L){if(av.nx)av.nx.accB.clear();_al(av,L);nxPaint(av);nxFit(av);};
@@ -67,9 +71,9 @@ if(!NX.old)new THREE.GLTFLoader().load('assets/avatar.glb',gl=>{let sm=null;gl.s
  // NPC 표시. 이 파일보다 먼저 만들어진 손님은 avs에 없으므로 여기서 넣음
  guests.concat(walkers).forEach(o=>{NX.npc.add(o.a);if(!NX.avs.includes(o.a))NX.avs.push(o.a);});
  NX.avs.forEach(nxUpgrade);},undefined,e=>console.warn('NEXT 아바타 불러오기 실패',e));
-// 수건 모자·목수건(hats.glb, next/tools/hats.py). 불러온 뒤 이미 만든 사람의 머리·액세서리를 다시 입힘
-if(!NX.old)new THREE.GLTFLoader().load('assets/hats.glb',gl=>{NX.hat={};gl.scene.traverse(o=>{if(o.isMesh)NX.hat[o.name==='neck_towel'?'neck':o.name.replace(/^hat_/,'')]=o.geometry;});NX.loaded.push('hats.glb');
- NX.avs.forEach(av=>{if(av.nx){applyLook(av,av.look);setHead(av,av.head);if(NX.npc.has(av))mergeUnder(av.nx.hin);}});},undefined,e=>console.warn('NEXT 모자 불러오기 실패',e));
+// 머리카락·수건 모자·목수건(hats.glb, next/tools/hats.py). 불러온 뒤 이미 만든 사람의 머리·액세서리를 다시 입힘
+if(!NX.old)new THREE.GLTFLoader().load('assets/hats.glb',gl=>{NX.hat={};gl.scene.traverse(o=>{if(o.isMesh)NX.hat[o.name.replace(/^hat_|_towel$|_short$/g,'')]=o.geometry;});NX.loaded.push('hats.glb');
+ NX.avs.forEach(av=>{if(!av.nx)return;if(NX.npc.has(av))nxMerge(av);else{applyLook(av,av.look);setHead(av,av.head);}});},undefined,e=>console.warn('NEXT 모자 불러오기 실패',e));
 // 동작: 걷기(무릎·골반), 서 있기(살랑), 탕에 앉기(a.soak), 「좋다~!」 만세(a.joy 초)
 function nxAnim(a,moving,dt){const X=a.nx;if(!X||!X.mesh.visible)return;const k=Math.min(1,dt*6),up=a.body.rotation.x>-.5;
  X.soak+=((a.soak&&!moving?1:0)-X.soak)*k;const j=a.joy>0?(a.joy-=dt,Math.min(1,(1.4-a.joy)*7)*Math.min(1,a.joy*4)):0;

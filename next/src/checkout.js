@@ -7,7 +7,7 @@ EXIT.x=-8.6;EXIT.z=34.2; // 계산은 로비 프런트(정문은 잠겨 있음)
 function wristband(av){if(av.band)return;const g=new THREE.Group();
  const coil=new THREE.Mesh(new THREE.TorusGeometry(.052,.014,6,18),lam(0x8a4ad8,{emissive:0x1a0a2a}));coil.rotation.x=Math.PI/2;g.add(coil);
  const key=new THREE.Mesh(new THREE.BoxGeometry(.035,.05,.012),lam(0xd9b45a));key.position.set(0,-.045,.05);g.add(key);
- g.position.set(0,-.28*(av.nx?NX_ARMK:1),0);av.arms[0].add(g);av.band=g;}
+ g.position.set(0,-.28*(av.nx?NX_ARMK:1),0);if(av.nx)g.scale.set(.72,1,.72);av.arms[0].add(g);av.band=g;}
 // ---- 기록 ----
 function coFrame(dt){if(!started||CO.out)return;if(me&&me.arms)wristband(me);
  if(cur){CO.soak[cur.name]=(CO.soak[cur.name]||0)+dt;const t=cur.cold?-1:1;if(CO.lastTemp&&t!==CO.lastTemp)CO.swaps++;CO.lastTemp=t;}
