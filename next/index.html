@@ -1084,7 +1084,7 @@ boxes.push({x0:SX0-.3,x1:12,z0:BBZ0,z1:SZ1-.4,lv:-1});
 solid(11.7,12,Y1,-.3,BZ0,SZ1,inWood,1); // B1 wall east of stairs
 nbSign(6.6,34.6,[2,34.6],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#8a3b22');
 // ---- 1층 칸막이 ----
-wallX(-12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5);wallX(12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5);
+wallX(-12,BZ0+T,52,0,H1,plasterM,0,[[48.7,50.3]],2.5);wallX(12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5); // 2026-12-27 서쪽 문을 데스크(z33~46) 끝 너머로 옮김(데스크가 기존 문 z42~43.6을 막았음)
 wallZ(52,-12,12,0,H1,plasterM,0,[[-4.5,-2.5],[-.62,.62],[2.5,4.5]],2.5);
 wallZ(52,BX0+T,-12,0,H1,partM,0,[[-18.8,-17.2]],2.4);wallZ(52,12,BX1-T,0,H1,partM,0,[[17.2,18.8]],2.4); // 뒤쪽: 예전 대욕장 → 온돌 휴게실(서)·찻방(동), 2026-12-09
 wallX(-12,52,BZ1-T,0,H1,partM,0);wallX(12,52,BZ1-T,0,H1,partM,0);
@@ -1168,7 +1168,7 @@ solid(-8.95,-7.85,0,.74,31.55,32.65,lam(0x7a5a3a),1,0);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.56,.77),new THREE.MeshBasicMaterial({map:scrTex}));scr.position.z=.072;head.add(scr);
  bx(.24,.025,.04,gr,0,.84,.15);bx(.12,.08,.05,gr,.13,.74,.15);}
 // 남탕·여탕 입구 표지
-for(const [x,t,bg,ry] of [[-11.84,'← 탈의실 가는 길','#2f9e6e',Math.PI/2],[11.84,'휴게실 →','#2a2d31',-Math.PI/2]])plane(1.5,.45,signMat(t,bg,'#ffffff',512,154,80),x,2.95,42.8,ry);
+for(const [x,t,bg,ry] of [[-11.84,'← 탈의실 가는 길','#2f9e6e',Math.PI/2],[11.84,'휴게실 →','#2a2d31',-Math.PI/2]])plane(1.5,.45,signMat(t,bg,'#ffffff',512,154,80),x,2.95,x<0?49.5:42.8,ry);
 plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
 // 신발장 · 소파 · 화분
 const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.4,7.2,0,1.05,31.25,31.75,shoeM,1,0);
@@ -1179,7 +1179,7 @@ function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry
 sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
 const potM=lam(0xe8e2d6),plantM=lam(0x2f6a32,{flatShading:true});
 function potPlant(x,z,y0){const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.6,12),potM);p.position.set(x,(y0||0)+.3,z);scene.add(p);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),plantM);l.position.set(x+rnd(-.15,.15),(y0||0)+.95+k*.32,z+rnd(-.15,.15));scene.add(l);}circles.push({x,z,r:.35,lv:y0?1:0});}
-[[-11,50.8],[11,50.8],[-11,47.4],[11,44.9],[-3.2,28.9],[3.2,28.9]].forEach(([x,z])=>potPlant(x,z));
+[[-11,51.4],[11,50.8],[-11,47.4],[11,44.9],[-3.2,28.9],[3.2,28.9]].forEach(([x,z])=>potPlant(x,z));
 // ---- 남탕/여탕 탈의실 (회색 사물함을 가운데 세움) ----
 const LOCKERS=[];const islandM=lockerMat(2.4),wallLockM=lockerMat(5);
 for(const s of [-1,1]){const X=v=>s*v;const lo=(a,b)=>[Math.min(X(a),X(b)),Math.max(X(a),X(b))];
