@@ -402,20 +402,34 @@ function plane(w,h,mat,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(
 function signMat(txt,bg,fg,w,h,fs){return lam(0xffffff,{map:signTex(txt,bg,fg,w,h,fs)});}
 
 // ================= sky =================
-const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,.75,.5)},moonDir:{value:new THREE.Vector3(-.3,.6,-.7).normalize()},night:{value:0},t:shared.t};
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,.75,.5)},moonDir:{value:new THREE.Vector3(-.3,.6,-.7).normalize()},night:{value:0},t:shared.t,cl:{value:new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat)},clOn:{value:0}};
+// 구름: Blender로 구운 윗반구 그림(assets/sky_clouds.jpg, next/tools/sky.py). R=짙기 G=윗면 빛 B=결. 밉맵 없이(이음매 줄 방지) 한 번만 읽음
+skyU.cl.value.needsUpdate=true;
+new THREE.TextureLoader().load('next/assets/sky_clouds.jpg?v='+VERSION,t=>{t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;skyU.cl.value=t;skyU.clOn.value=1;});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,
 vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:`uniform vec3 top,hor,sunCol,sunDir,moonDir;uniform float night,t;varying vec3 vD;
+fragmentShader:`uniform vec3 top,hor,sunCol,sunDir,moonDir;uniform float night,t,clOn;uniform sampler2D cl;varying vec3 vD;
 float hash(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}
 void main(){vec3 d=normalize(vD);float h=d.y;
 vec3 c=mix(hor,top,pow(clamp(h,0.,1.),.5));
 if(h<0.)c=mix(hor,hor*.45,clamp(-h*5.,0.,1.));
 float s=max(dot(d,normalize(sunDir)),0.);
 c+=sunCol*(smoothstep(.9985,.9995,s)*2.+pow(s,10.)*.35)*(1.-night);
+// 구름: 낮엔 흰색·하늘빛, 노을엔 해 쪽이 금빛·아랫면 분홍(지평선색을 따라감), 밤엔 달빛 아래 어두운 청회색. 해 반대쪽 아랫면은 그늘.
+float ca=0.;
+if(clOn>.5&&h>0.){vec3 ct=texture2D(cl,vec2(fract(atan(d.z,d.x)*.159155+.5+t*.0006),asin(clamp(h,0.,1.))*.63662)).rgb;
+ ca=clamp(ct.r*(.8+.35*ct.b),0.,1.)*.8;
+ vec3 lit=mix(vec3(1.),hor*1.2+.18,.5)*mix(1.,.2,night);
+ vec3 shd=mix(hor*.8,top,.45)*mix(.85,.45,night);
+ vec3 cc=mix(shd,lit,ct.g);
+ cc+=sunCol*pow(s,4.)*.45*(1.-night)*(.4+.6*ct.g);
+ cc+=vec3(.5,.55,.75)*pow(max(dot(d,moonDir),0.),8.)*.18*night;
+ ca*=1.-.45*smoothstep(.0,.22,.22-h);
+ c=mix(c,mix(cc,hor,.35*(1.-smoothstep(.0,.3,h))),ca);}
 float m=max(dot(d,moonDir),0.);
 float disc=smoothstep(.99895,.9991,m);vec3 mq=floor(d*900.);float mar=.82+.18*hash(floor(d*160.));
-c=mix(c,vec3(1.,.98,.9)*mar*1.15,disc*night);c+=vec3(.75,.8,1.)*(pow(m,24.)*.22+pow(m,300.)*.35)*night;
-float hz=night*smoothstep(.02,.25,h)*(1.-disc);
+c=mix(c,vec3(1.,.98,.9)*mar*1.15,disc*night*(1.-ca*.85));c+=vec3(.75,.8,1.)*(pow(m,24.)*.22+pow(m,300.)*.35)*night*(1.-ca*.7);
+float hz=night*smoothstep(.02,.25,h)*(1.-disc)*(1.-ca);
 float mw=exp(-pow(dot(d,normalize(vec3(.55,.35,-.75)))*3.2,2.))*(.55+.45*hash(floor(d*60.)));c+=vec3(.22,.24,.32)*mw*hz*.55;
 vec3 q1=floor(d*300.);float h1=hash(q1);float st=step(.9935,h1)*(.35+.65*fract(h1*917.))*(.7+.3*sin(t*(2.+fract(h1*53.)*3.)+h1*40.));
 vec3 q2=floor(d*620.);float h2=hash(q2+7.);st+=step(.990-mw*.012,h2)*.32;
