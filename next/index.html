@@ -3478,14 +3478,14 @@ const CAMPUS={wings:null};
 {const gl=finMat('glass',0xcfe4e8,{transparent:true,depthWrite:false}),fr=lam(0x2a2d31),sl=lam(0xe9e6df);
  const link=(x0,x1,z0,z1)=>{solid(x0,x1,0,.15,z0,z1,sl);solid(x0,x1,3.4,3.7,z0,z1,sl);
   for(const z of [z0,z1]){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,3.25,.04),gl);m.position.set((x0+x1)/2,1.78,z);m.userData.dyn=1;scene.add(m);
-   for(let x=x0;x<=x1+.01;x+=(x1-x0)/6)solid(x-.05,x+.05,.15,3.4,z-.05,z+.05,fr);}};
+   for(let x=x0+(x1-x0)/3;x<x1-.01;x+=(x1-x0)/3)solid(x-.04,x+.04,.15,3.4,z-.04,z+.04,fr);}}; // 2026-12-27 양 끝 입구의 검은 창살 제거: 가운데 기둥 2개만 남기고 가늘게
  link(-35.2,BX0,28.3,33);}
 // ---- 한옥 날개채 모형 ----
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/wings.glb',gl=>{
  gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
   const fk={wood:'wood',wood_light:'wood',hanji:'hanji',plaster:'hanji'}[m.name],col=m.color.clone().convertLinearToSRGB();
   o.material=fk?finMat(fk,col,{side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide});o.userData.dyn=1;});
- gl.scene.updateMatrixWorld(true);bayOpen(gl.scene,WING[0],0,2);wingSplit(gl.scene);
+ gl.scene.updateMatrixWorld(true);bayOpen(gl.scene,WING[0],0,2);bayOpen(gl.scene,WING[0],0,1);wingSplit(gl.scene);
  scene.add(gl.scene);CAMPUS.wings=gl.scene;
 },undefined,e=>console.warn('날개채 모형 불러오기 실패',e));
 
@@ -3519,7 +3519,7 @@ function wingSplit(root){const a=new THREE.Vector3(),inv=new THREE.Matrix4();
 // 모양 수치는 next/tools/nogon_wings.py WINGS와 같아야 함(열린 칸 = 문).
 CAMPUS.FY=.25;CAMPUS.saltX=-15; // saltX: 사우나|소금방 경계(옮기면 relayout.js가 고침)
 const WING=[ // L 길이, D 깊이, 중심, rz(Blender), 열린 칸
- {k:'change',L:34,D:10,cx:-40,cz:17,rz:Math.PI/2,op:[0,2,9]}, // 0 = 북쪽 끝(유리 복도에서 들어옴), 2 = 지름길 게이트 → 마당 탕, 9 = 안쪽 게이트 → 실내탕 쪽
+ {k:'change',L:34,D:10,cx:-40,cz:17,rz:Math.PI/2,op:[0,1,2,9]}, // 0 = 북쪽 끝(유리 복도에서 들어옴), 2 = 지름길 게이트 → 마당 탕, 9 = 안쪽 게이트 → 실내탕 쪽
  {k:'bath',L:34,D:8.8,cx:-39.4,cz:-17,rz:Math.PI/2,op:[5]},
  {k:'sauna',L:40,D:8.8,cx:-15,cz:-39.4,rz:0,op:[3,8]},
  {k:'snack',L:34,D:8.8,cx:39.4,cz:15,rz:-Math.PI/2,op:[5]},
