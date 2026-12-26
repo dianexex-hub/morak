@@ -89,9 +89,9 @@ plane(3.2,1.15,lam(0xffffff,{map:norenTex,side:THREE.DoubleSide}),0,2.35,BZ0-.06
 // 노곤 간판: 인트로 시안 B(밤 노천탕) 글씨 그대로 — 큰 「노곤」(HS활공명조) + 띄어 쓴 NOGON + 「잠깐 담그고 가세요」 (2026-12-09 다이앤)
 function bLogo(g,w,h,sub){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0e1630');gr.addColorStop(1,'#1d2a4e');g.fillStyle=gr;g.fillRect(0,0,w,h);
  g.strokeStyle='rgba(201,176,138,.7)';g.lineWidth=Math.max(3,h*.02);g.strokeRect(h*.06,h*.06,w-h*.12,h-h*.12);
- g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f3e6cf';g.font=`700 ${h*.46|0}px HsGlidingSerif, serif`;g.fillText('노곤',w/2,h*.4);
- g.fillStyle='#c9b08a';g.font=`700 ${h*.11|0}px SUIT, sans-serif`;const L='NOGON',sp=h*.11*1.6;for(let i=0;i<5;i++)g.fillText(L[i],w/2+(i-2)*sp,h*.72);
- if(sub){g.fillStyle='rgba(243,230,207,.85)';g.font=`${h*.075|0}px HsGlidingSerif, serif`;g.fillText('잠깐 담그고 가세요',w/2,h*.86);}}
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f3e6cf';g.font=`700 ${h*.46|0}px HsGlidingSerif, serif`;g.fillText('노곤',w/2,h*(sub?.34:.4));
+ g.fillStyle='#c9b08a';g.font=`700 ${h*.11|0}px SUIT, sans-serif`;const L='NOGON',sp=h*.11*1.6;for(let i=0;i<5;i++)g.fillText(L[i],w/2+(i-2)*sp,h*(sub?.62:.72));
+ if(sub){g.fillStyle='rgba(243,230,207,.85)';g.font=`${h*.075|0}px HsGlidingSerif, serif`;g.fillText('잠깐 담그고 가세요',w/2,h*.76);}}
 function bLogoTex(w,h,sub){const t=canvasTex(w,h,g=>bLogo(g,w,h,sub));
  if(document.fonts)document.fonts.load('700 80px HsGlidingSerif').then(()=>{bLogo(t.image.getContext('2d'),w,h,sub);t.needsUpdate=true;}).catch(()=>{});return t;}
 const facadeSign=bLogoTex(1024,200,false);
@@ -112,7 +112,7 @@ const mirTex=canvasTex(256,128,(g)=>{const gr=g.createLinearGradient(0,0,256,128
 const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:40,mgr:{x:-10.7,z:36.5}};
 solid(-9.85,-9.25,0,1.02,33,40,oakM,1);solid(-9.95,-9.1,1.02,1.1,32.9,40.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
 {const backTex=bLogoTex(1024,320,true);
- plane(7,2.2,lam(0xffffff,{map:backTex}),-11.83,2.55,36.5,Math.PI/2);
+ plane(4.45,1.4,lam(0xffffff,{map:backTex}),-11.3,3.0,36.5,Math.PI/2); // 세로 나무 살(x -11.79±.045) 앞으로, 지배인 머리·이름표 위로 (2026-12-26)
  const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,39.7,shelf,1);
  const towelR=lam(0x9a2a30),towelG=lam(0x4a4e55);for(let k=0;k<6;k++)for(let r=0;r<2;r++)solid(-11.75,-11.42,.08+r*.66,.55+r*.66,33.5+k*1.03,34.3+k*1.03,(k+r)%2?towelR:towelG);
  solid(-9.75,-9.35,1.1,1.42,35.2,35.7,lam(0xf2f3f5));solid(-9.7,-9.4,1.1,1.45,37.8,38.2,lam(0x2a2d31));
@@ -135,7 +135,8 @@ plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),-3.5,
 // 신발장 · 소파 · 화분
 const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.4,7.2,0,1.05,31.25,31.75,shoeM,1,0);
 const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
-function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
+const OLDF={sofa:[],table:[],chair:[]}; // 예전 코드 가구: furniture.js가 Blender 모형(furniture.glb)을 불러오면 빼고 바꿔 끼움
+function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry,w,y0:y0||0});g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
  b(w,.42,.85,0,.3,0);b(w,.55,.22,0,.72,-.34);b(.2,.32,.85,-w/2+.1,.6,0);b(.2,.32,.85,w/2-.1,.6,0);circles.push({x,z,r:Math.max(.6,w/2),lv});return g;}
 sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
 const potM=lam(0xe8e2d6),plantM=lam(0x2f6a32,{flatShading:true});
@@ -174,8 +175,8 @@ const menuTex=canvasTex(900,1060,(g,w,h)=>{
 const MENUB=[{x:-21.4,z:51.83},{x:21.4,z:51.83}];MENUB.forEach(m=>plane(1.7,2.0,lam(0xffffff,{map:menuTex}),m.x,1.75,m.z,Math.PI));
 // ---- 1층 뒤쪽 양옆: 예전 대욕장(남탕·여탕) 자리 → 온돌 휴게실(서)·찻방(동). 탕은 한옥 실내탕으로 옮김(campus.js INP), 꾸밈도 campus.js ----
 // ---- 1층 가운데 뒤쪽: 노곤 우걱우걱 ----
-{const tb=lam(0x6a4426),st=lam(0xc8a46a);for(const x of [-7,0,7])for(const z of [57.5,64]){solid(x-.8,x+.8,.74,.8,z-.55,z+.55,tb);const lg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.74,8),tb);lg.position.set(x,.37,z);scene.add(lg);circles.push({x,z,r:.8,lv:0});
-  for(const [dx,dz] of [[-1.2,0],[1.2,0]]){const s2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,.46,10),st);s2.position.set(x+dx,.23,z+dz);scene.add(s2);}}
+{const tb=lam(0x6a4426),st=lam(0xc8a46a);for(const x of [-7,0,7])for(const z of [57.5,64]){const t1=solid(x-.8,x+.8,.74,.8,z-.55,z+.55,tb);const lg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.74,8),tb);lg.position.set(x,.37,z);scene.add(lg);circles.push({x,z,r:.8,lv:0});t1.userData.dyn=lg.userData.dyn=1;OLDF.table.push({x,z,old:[t1,lg]});
+  for(const [dx,dz] of [[-1.2,0],[1.2,0]]){const s2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.18,.46,10),st);s2.position.set(x+dx,.23,z+dz);scene.add(s2);s2.userData.dyn=1;OLDF.chair.push({x:x+dx,z:z+dz,ry:dx<0?Math.PI/2:-Math.PI/2,old:[s2]});}}
  solid(-6,6,0,1.05,72.4,73.2,lam(0x7a4a2a),1,0);solid(-6.1,6.1,1.05,1.12,72.3,73.3,blackTopM);
  // (예전 작은 메뉴판은 dine.js의 큰 사진 메뉴판으로 대체돼 지움, 2026-12-23)
  for(const x of [-8,0,8])ceilPanel(x,61,H1-.01,1.4);

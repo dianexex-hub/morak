@@ -43,6 +43,7 @@
 | `dine2.js` | 식당 2차: 쟁반·그릇 모형(손에 듦·테이블·김), 손님 NPC 3명(공유 시계), 벽 TV·호출번호 전광판·신문 꽂이, 주방 소리 |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
+| `furniture.js` | 본채 소파·식당 식탁·의자를 Blender 모형(`assets/furniture.glb`)으로 바꿔 끼움 |
 | `loop.js` | 메인 루프 `frame` |
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
 
