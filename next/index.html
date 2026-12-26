@@ -1712,6 +1712,7 @@ function setHead(av,h){av.head=h;av.headG.clear();const wm=lam(0xfbf9f3);
  if(h==='mine'){const L=av.look||defLook();buildHat(av.headG,L.ht,L.htc);}
  if(h==='towel'&&nxHatMesh(av.headG,'fold',0xfbf9f3)){}else if(h==='towel'){const t=new THREE.Mesh(new THREE.BoxGeometry(.34,.07,.24),wm);t.position.y=1.44;t.rotation.y=.25;av.headG.add(t);}
  if(h==='hat')buildHat(av.headG,4,0xe6c56a);
+ if(h==='straw'&&!nxStraw(av.headG))buildHat(av.headG,4,0xe6c56a); // 귤 농부 밀짚모자(horse.js), 모형이 없으면 예전 모자
  if(h==='yang'&&nxHatMesh(av.headG,'yang',0xfbf9f3)){}else if(h==='yang'){for(let k=-1;k<=1;k+=2){const r=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),wm);r.scale.set(1,1,1.25);r.position.set(k*.22,1.33,0);av.headG.add(r);}const b=new THREE.Mesh(new THREE.BoxGeometry(.44,.06,.26),wm);b.position.y=1.41;av.headG.add(b);}
 }
 function lieOn(a){a.body.rotation.x=-Math.PI/2;a.body.position.set(0,.36,.3);}
@@ -2251,7 +2252,9 @@ const hM=lam(0x7a4a2a),hD=lam(0x2e1d10);const hLegs=[];
  const tail=new THREE.Mesh(new THREE.CylinderGeometry(.05,.02,.75,6),hD);tail.position.set(0,1.0,-1.05);tail.rotation.x=-.5;horse.add(tail);
  for(const [x,z] of [[.18,.55],[-.18,.55],[.18,-.55],[-.18,-.55]]){const p=new THREE.Group();p.position.set(x,1.0,z);const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,1.0,8),hM);l.position.y=-.5;p.add(l);const hf=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.08,8),hD);hf.position.y=-.98;p.add(hf);horse.add(p);hLegs.push(p);}
  const sad=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.5),lam(0xa0302a));sad.position.y=1.5;horse.add(sad);}
-const rider=buildAvatar(0xffd6a5,'farmer','hat');scene.remove(rider.g);horse.add(rider.g);rider.g.position.set(0,1.2,-.05);rider.g.scale.setScalar(.95);
+const horseOld=horse.children.slice(); // 예전 도형 말(다리 그룹 포함). horse.js 가 Blender 모형을 불러오면 바꿔 끼움
+let HTAIL=null; // 꼬리(horse.js)
+const rider=buildAvatar(0xffd6a5,'farmer','straw');scene.remove(rider.g);horse.add(rider.g);rider.g.position.set(0,1.14,-.05);rider.g.scale.setScalar(.95);
 rider.legs.forEach((l,i)=>{l.rotation.x=-1.35;l.rotation.z=(i?1:-1)*.35;});rider.arms.forEach(a=>{a.rotation.x=-1.0;});
 
 const basket=new THREE.Group();basket.position.set(0,1.95,.48);horse.add(basket);
@@ -2307,7 +2310,7 @@ function roamFrame(dt){
  const d=ph/ROAM.win*R_PATH.L;const [x,z,yaw]=roamAt(d);ROAM.x=x;ROAM.z=z;
  if(!ROAM.vis){ROAM.vis=true;farmer.visible=true;basketFruit.visible=true;basket.rotation.x=0;horseRoot.rotation.x=0;farmer.rotation.y=yaw;if(d>R_PATH.inEnd&&d<R_PATH.L-R_PATH.inEnd)sparkleAt(x,1.5,z);}
  farmer.position.set(x,0,z);farmer.rotation.y=angLerp(farmer.rotation.y,yaw,Math.min(1,dt*4));
- hLegs.forEach((l,i)=>{l.rotation.x=Math.sin(ph*9+(i<2?0:Math.PI)+(i%2)*.6)*.5;});horse.position.y=Math.abs(Math.sin(ph*9))*.06;
+ hLegs.forEach((l,i)=>{l.rotation.x=Math.sin(ph*9+(i<2?0:Math.PI)+(i%2)*.6)*.5;});horse.position.y=Math.abs(Math.sin(ph*9))*.06;if(HTAIL)HTAIL.rotation.x=.12+Math.sin(ph*4.5)*.12;
  ROAM.clop-=dt;if(ROAM.clop<0){ROAM.clop=.2;ROAM.ch=!ROAM.ch;const [v]=hearFrom(x,z,30);if(v>0)clopSnd(ROAM.ch,v*.8);}
  const k=Math.floor(ph/24);if(k!==ROAM.sayK){const first=ROAM.sayK<0;ROAM.sayK=k;if(!first&&k>0&&ph<ROAM.win-14){const w=R_SAY[k%R_SAY.length];bubbleAt(x,3.1,z,w);if(w==='히이잉~'){const [v,pn]=hearFrom(x,z);if(v>0)neighSnd(.18*v,pn);}}}
 }
@@ -2325,7 +2328,7 @@ function farmFrame(dt,now){
  else if(magic)farmer.rotation.y=angLerp(farmer.rotation.y,Math.atan2(BIN.x-x,BIN.z-z),Math.min(1,dt*5));
  const moving=yaw!==null&&!rearing;
  hLegs.forEach((l,i)=>{l.rotation.x=moving?Math.sin(t*14+(i<2?0:Math.PI)+(i%2)*.6)*.7:l.rotation.x*.85;});
- horse.position.y=moving?Math.abs(Math.sin(t*14))*.08:0;
+ horse.position.y=moving?Math.abs(Math.sin(t*14))*.08:0;if(HTAIL)HTAIL.rotation.x=moving?.15+Math.sin(t*7)*.14:.05+Math.sin(t*2.4)*.06;
  const rk=rearing?Math.sin(Math.PI*(t-1.6)/1.3):0;horseRoot.rotation.x=-rk*.7;
  if(rearing){hLegs[0].rotation.x=-rk*1.3+Math.sin(t*22)*.35*rk;hLegs[1].rotation.x=-rk*1.3-Math.sin(t*22)*.35*rk;}
  if(rearing&&!F.neigh){F.neigh=1;bubbleAt(x,3.0,z,'히이잉~');const [v,pn]=hearFrom(x,z);neighSnd(.22*v,pn);}
@@ -2442,6 +2445,27 @@ function peelTick(dt){if(!PM)return;const M=PM;
  for(let i=M.floats.length-1;i>=0;i--){const f=M.floats[i];f.t+=dt;if(f.t>1.4)M.floats.splice(i,1);}
  drawPeel();}
 addEventListener('resize',()=>{if(peelOpen)sizePeel();});
+// ===== 🐴 귤 농부의 말·밀짚모자·귤 바구니: Blender 모형 (2026-12-26) =====
+// assets/horse.glb(next/tools/horse.py): 말 몸통·다리 2종·꼬리, 밀짚모자, 바구니, 바구니 속 귤. 그림 1장을 같이 써서 정점 색(털색·그늘)을 곱함.
+// gyul.js 가 만든 예전 도형 말(horseOld)은 모형이 불러와지면 빼고, 다리 그룹(hLegs)은 그대로 써서 걷기·앞발 들기 코드가 그대로 돈다. 실패하거나 ?v4면 예전 모습.
+NX.farm=null;
+function nxStraw(G){ // 머리 물건(hats.glb)과 같은 방식으로 머리 뼈에 끼움
+ if(!(NX.farm&&G.parent&&G.parent.userData.nx))return false;
+ const m=new THREE.Mesh(NX.farm.src.hat.geometry,NX.farm.mat);m.scale.set(1/NX_HS[0],1/NX_HS[1],1/NX_HS[2]);m.position.y=1.15-NX_HC/NX_HS[1];m.userData.dyn=1;G.add(m);return true;}
+if(!NX.old)new THREE.GLTFLoader().load('assets/horse.glb',gl=>{
+ const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name.replace(/\.\d+$/,'')]=o;});
+ for(const k of ['horse_body','leg_f','leg_h','tail','hat','basket','fruit'])if(!src[k]){console.warn('NEXT 말 모형에 없음',k);return;}
+ const map=src.horse_body.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
+ const mat=new THREE.MeshLambertMaterial({map,vertexColors:true});
+ const mk=(k,par,x,y,z)=>{const m=new THREE.Mesh(src[k].geometry,mat);m.position.set(x||0,y||0,z||0);m.userData.dyn=1;par.add(m);return m;};
+ horseOld.forEach(o=>{if(!hLegs.includes(o))horse.remove(o);});
+ mk('horse_body',horse);
+ hLegs.forEach((p,i)=>{p.clear();const m=mk(i<2?'leg_f':'leg_h',p);if(p.position.x<0)m.scale.x=-1;});
+ HTAIL=new THREE.Group();HTAIL.position.set(0,1.42,-.93);horse.add(HTAIL);mk('tail',HTAIL);
+ basket.children.slice().forEach(o=>{if(o!==basketFruit)basket.remove(o);});mk('basket',basket);
+ basketFruit.clear();mk('fruit',basketFruit);
+ NX.farm={mat,src};if(rider.nx)setHead(rider,'straw');NX.loaded.push('horse.glb');
+},undefined,e=>console.warn('NEXT 말 불러오기 실패',e));
 // ================= online (P2P, serverless) =================
 const NET={mode:'',room:null,st:null,say:null,chat:null,jz:null,jzIds:new Map(),n:1,peers:new Map(),lastSend:0,lastSent:'',lastSay:0,lastSnap:0,join:null};
 const APP_ID='morak-next.v1',MAX_USERS=12;

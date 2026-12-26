@@ -40,7 +40,9 @@ const hM=lam(0x7a4a2a),hD=lam(0x2e1d10);const hLegs=[];
  const tail=new THREE.Mesh(new THREE.CylinderGeometry(.05,.02,.75,6),hD);tail.position.set(0,1.0,-1.05);tail.rotation.x=-.5;horse.add(tail);
  for(const [x,z] of [[.18,.55],[-.18,.55],[.18,-.55],[-.18,-.55]]){const p=new THREE.Group();p.position.set(x,1.0,z);const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.06,1.0,8),hM);l.position.y=-.5;p.add(l);const hf=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.08,8),hD);hf.position.y=-.98;p.add(hf);horse.add(p);hLegs.push(p);}
  const sad=new THREE.Mesh(new THREE.BoxGeometry(.52,.06,.5),lam(0xa0302a));sad.position.y=1.5;horse.add(sad);}
-const rider=buildAvatar(0xffd6a5,'farmer','hat');scene.remove(rider.g);horse.add(rider.g);rider.g.position.set(0,1.2,-.05);rider.g.scale.setScalar(.95);
+const horseOld=horse.children.slice(); // 예전 도형 말(다리 그룹 포함). horse.js 가 Blender 모형을 불러오면 바꿔 끼움
+let HTAIL=null; // 꼬리(horse.js)
+const rider=buildAvatar(0xffd6a5,'farmer','straw');scene.remove(rider.g);horse.add(rider.g);rider.g.position.set(0,1.14,-.05);rider.g.scale.setScalar(.95);
 rider.legs.forEach((l,i)=>{l.rotation.x=-1.35;l.rotation.z=(i?1:-1)*.35;});rider.arms.forEach(a=>{a.rotation.x=-1.0;});
 
 const basket=new THREE.Group();basket.position.set(0,1.95,.48);horse.add(basket);
@@ -96,7 +98,7 @@ function roamFrame(dt){
  const d=ph/ROAM.win*R_PATH.L;const [x,z,yaw]=roamAt(d);ROAM.x=x;ROAM.z=z;
  if(!ROAM.vis){ROAM.vis=true;farmer.visible=true;basketFruit.visible=true;basket.rotation.x=0;horseRoot.rotation.x=0;farmer.rotation.y=yaw;if(d>R_PATH.inEnd&&d<R_PATH.L-R_PATH.inEnd)sparkleAt(x,1.5,z);}
  farmer.position.set(x,0,z);farmer.rotation.y=angLerp(farmer.rotation.y,yaw,Math.min(1,dt*4));
- hLegs.forEach((l,i)=>{l.rotation.x=Math.sin(ph*9+(i<2?0:Math.PI)+(i%2)*.6)*.5;});horse.position.y=Math.abs(Math.sin(ph*9))*.06;
+ hLegs.forEach((l,i)=>{l.rotation.x=Math.sin(ph*9+(i<2?0:Math.PI)+(i%2)*.6)*.5;});horse.position.y=Math.abs(Math.sin(ph*9))*.06;if(HTAIL)HTAIL.rotation.x=.12+Math.sin(ph*4.5)*.12;
  ROAM.clop-=dt;if(ROAM.clop<0){ROAM.clop=.2;ROAM.ch=!ROAM.ch;const [v]=hearFrom(x,z,30);if(v>0)clopSnd(ROAM.ch,v*.8);}
  const k=Math.floor(ph/24);if(k!==ROAM.sayK){const first=ROAM.sayK<0;ROAM.sayK=k;if(!first&&k>0&&ph<ROAM.win-14){const w=R_SAY[k%R_SAY.length];bubbleAt(x,3.1,z,w);if(w==='히이잉~'){const [v,pn]=hearFrom(x,z);if(v>0)neighSnd(.18*v,pn);}}}
 }
@@ -114,7 +116,7 @@ function farmFrame(dt,now){
  else if(magic)farmer.rotation.y=angLerp(farmer.rotation.y,Math.atan2(BIN.x-x,BIN.z-z),Math.min(1,dt*5));
  const moving=yaw!==null&&!rearing;
  hLegs.forEach((l,i)=>{l.rotation.x=moving?Math.sin(t*14+(i<2?0:Math.PI)+(i%2)*.6)*.7:l.rotation.x*.85;});
- horse.position.y=moving?Math.abs(Math.sin(t*14))*.08:0;
+ horse.position.y=moving?Math.abs(Math.sin(t*14))*.08:0;if(HTAIL)HTAIL.rotation.x=moving?.15+Math.sin(t*7)*.14:.05+Math.sin(t*2.4)*.06;
  const rk=rearing?Math.sin(Math.PI*(t-1.6)/1.3):0;horseRoot.rotation.x=-rk*.7;
  if(rearing){hLegs[0].rotation.x=-rk*1.3+Math.sin(t*22)*.35*rk;hLegs[1].rotation.x=-rk*1.3-Math.sin(t*22)*.35*rk;}
  if(rearing&&!F.neigh){F.neigh=1;bubbleAt(x,3.0,z,'히이잉~');const [v,pn]=hearFrom(x,z);neighSnd(.22*v,pn);}
