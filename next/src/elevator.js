@@ -30,7 +30,7 @@ drawElv();
 // 1·2층 칸은 로비 뒷벽(z 52) 가운데 벽 안으로 밀어 넣음(2026-12-09, 다이앤). 지하·옥상은 그대로 (0,44).
 // 층 정보: 문 가운데(x,z), 복도 쪽 방향 n, 바닥 높이 y. 칸 안은 문에서 -n 쪽으로 0.15~2.35m.
 const EFL=[
- {k:'B1',num:-1,lv:-1,y:Y1,x:0,z:44,n:[0,-1],wall:hallWall,SH:3.68,kr:true},
+ {k:'B1',num:-1,lv:-1,y:Y1,x:0,z:51.85,n:[0,-1],wall:hallWall,SH:3.68,kr:true}, // 2026-12-26 지하도 1층처럼 벽 안으로(찜질방 남쪽 벽 가운데)
  {k:'1',num:1,lv:0,y:0,x:0,z:51.85,n:[0,-1],wall:graniteM,SH:H1-.01,kr:true},
  {k:'2',num:2,lv:1,y:UH,x:0,z:51.85,n:[0,-1],wall:partM,SH:H2-UH-.01,kr:true}, // 2026-12-09 노곤: 1·2층 운행 재개
  {k:'R',num:23,lv:2,y:RY,x:0,z:44,n:[0,1],wall:lam(0xece4d4),SH:3.2,kr:false,off:1}, // 옥상: 노곤에서는 제외(off)
