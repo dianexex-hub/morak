@@ -52,8 +52,8 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
  [[0xc0392b,58.6],[0xe8b03a,59.6],[0xf2e27a,60.6],[0x9ac24a,61.6]].forEach(([c,z])=>{const bw=new THREE.Mesh(new THREE.CylinderGeometry(.32,.26,.16,16),lam(0xd8dadc));bw.position.set(-11.4,.98,z);scene.add(bw);
   const f=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.04,16),lam(c));f.position.set(-11.4,1.05,z);scene.add(f);});
  cBoxD(.5,1.3,.45,lam(0xeef2f4),-11.45,.65,63.6); // 정수기
- plane(2.6,.5,signMat('셀프 코너 · 김치·깍두기·단무지·콩나물 · 물','#3a6a3a','#ffffff',900,170,46),-11.98,1.75,60.5,Math.PI/2);
- plane(1.3,.3,signMat('…남기지 마세요','#fff4d8','#c0392b',400,92,48),-11.98,1.35,62.4,Math.PI/2);
+ plane(2.6,.5,signMat('셀프 코너 · 김치·깍두기·단무지·콩나물 · 물','#3a6a3a','#ffffff',900,170,46),-11.83,1.75,60.5,Math.PI/2);
+ plane(1.3,.3,signMat('…남기지 마세요','#fff4d8','#c0392b',400,92,48),-11.83,1.35,62.4,Math.PI/2);
  // 퇴식구 (동쪽 벽)
  solid(10.95,11.85,0,1,62,65,lam(0x8a8e92),1,0);
  const hole=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.7),new THREE.MeshBasicMaterial({color:0x14161a}));hole.position.set(11.86,1.45,63.5);hole.rotation.y=-Math.PI/2;scene.add(hole);
@@ -78,7 +78,7 @@ function cBoxD(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
 function dineIn(){return level===0&&Math.abs(pos.x)<12&&pos.z>52&&pos.z<76;}
 const dNear=(p,r)=>Math.hypot(pos.x-p.x,pos.z-p.z)<r;
 const dCounter=()=>level===0&&Math.abs(pos.x)<4.2&&pos.z>68.8&&pos.z<72.6; // 카운터 앞 넓게
-function dineSeat(){let best=null,bd=1.7;for(const s of DINE.seats){const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
+function dineSeat(){let best=null,bd=1.7;for(const s of DINE.seats){if(s.taken)continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
 function dineMenu(){let h='<h3>🍚 노곤 우걱우걱 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};
  DMENU.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}if(!dineSeasonOk(it.season))return;
@@ -89,6 +89,17 @@ function dineOrder(it){if(!it||busy)return;$('menu').classList.remove('show');
  if(it.booze){if(!eatOk('drink'))return;if(DINE.booze){showSub('(아주머니) 술은 한 분당 한 병이에요~',2600);awkwardSnd();return;}DINE.booze=1;DINE.drunkUntil=TT+600;setTimeout(()=>{BODY.h=Math.max(BODY.h,.55);},3800);}
  if(it.t==='drink'){if(!eatOk('drink'))return;busy=true;tagAnim();recordTab(it);setTimeout(()=>consume(it,()=>{busy=false;}),1300);return;}
  if(Date.now()<fullUntil){awkwardSnd();showNotice(FULL_MSG,4000,'full');return;}
+ dineVariant(it,v=>dineConfirm(Object.assign({},it,v)));}
+// 고를 거리가 있는 메뉴(2026-12-23): 콩국수 설탕/소금, 냉면 물/비빔 + 가위, 라면 계란·치즈 추가(+500원)
+function dineVariant(it,go){const no=['그만둘래요',null];
+ if(it.k==='kongguksu')return ask('(아주머니) 콩국수는 설탕파? 소금파?',[['🍬 설탕',()=>go({msg:'설탕 반 스푼. 단짠의 경계에서 흔들린다'}),1],['🧂 소금',()=>go({msg:'소금 톡톡. 정통의 맛'})],['…둘 다',()=>go({msg:'둘 다 넣었다. 아무도 나를 말리지 못한다'})],no]);
+ if(it.k==='naengmyeon')return ask('(아주머니) 물냉면? 비빔냉면?',[['🧊 물냉면',()=>cut('mul'),1],['🌶 비빔냉면',()=>cut('bibim')],no]);
+ if(it.k==='ramyeon')return ask('(아주머니) 라면에 뭐 추가할래요? (+500원)',[['그냥 주세요',()=>go({}),1],['🥚 계란 +500',()=>go({opt:'egg',p:'5,500',n:'🍜 끓인 라면 (계란)',msg:'노른자를 톡 터뜨려 면에 슥슥'})],['🧀 치즈 +500',()=>go({opt:'cheese',p:'5,500',n:'🍜 끓인 라면 (치즈)',msg:'치즈가 쭈욱~ 늘어난다'})],['🥚🧀 둘 다 +1,000',()=>go({opt:'both',p:'6,000',n:'🍜 끓인 라면 (계란·치즈)',msg:'다 넣었다. 냄비 뚜껑에 덜어 먹기'})],no]);
+ go({});
+ function cut(kind){const nm=kind==='mul'?'🧊 물냉면':'🌶 비빔냉면';
+  ask('(아주머니) 가위 드릴까요?',[['✂ 네, 주세요',()=>go({opt:kind,n:nm,msg:kind==='mul'?'가위로 싹둑싹둑. 살얼음 육수 원샷':'가위로 싹둑, 슥슥 비볐다. 맵다!'}),1],['아니요, 길게 갈게요',()=>go({opt:kind,n:nm,msg:'면은 길게 가야 제맛. 목에 걸릴 뻔'})],no]);}}
+function dineConfirm(it){
+ DINE.side=0;DINE.left=false;
  tagAnim();recordTab(it);DINE.menu=it;DINE.st='wait';DINE.bell=1+(Math.random()*30|0);DINE.t=rnd(30,60);
  setTimeout(()=>{showSub(`(아주머니) ${DINE.bell}번 진동벨이요~ 울리면 가지러 오세요`,3000);popText(`📳 진동벨 ${DINE.bell}번`);},1100);}
 function dineAct(){const s=DINE.st;
@@ -96,12 +107,16 @@ function dineAct(){const s=DINE.st;
  if(s==='ready'&&dCounter()){DINE.st='tray';traySnd();popText(`🍱 ${DINE.menu.n.replace(/^\S+\s/,'')} 쟁반 받았다 · 빈자리에 앉아요`);return;}
  if(s==='tray'){const seat=dineSeat();if(!seat)return;DINE.st='eat';DINE.seat=seat;DINE.t=rnd(15,25);pos.x=seat.x;pos.z=seat.z;faceYaw=seat.ry;
   if(DINE.menu.sz)sizzleSnd();popText(`${DINE.menu.e} 잘 먹겠습니다!`);DINE.chew=0;return;}
- if(s==='done'&&dNear(DINE.ret,2.6)){DINE.st='';DINE.nag=0;traySnd();showSub('(퇴식구) 잘 먹었습니다~',2200);popText('🧺 쟁반 반납 완료');}}
+ if(s==='done'&&dNear(DINE.ret,2.6)){DINE.st='';DINE.nag=0;traySnd();popText('🧺 쟁반 반납 완료');dineAuntAfter(DINE.left);DINE.left=false;}}
+// 반납한 뒤 아주머니 한마디: 남겼으면 잔소리, 깨끗이 비웠으면 식혜 서비스 한 잔
+function dineAuntAfter(left){if(left){showSub('(아주머니) …남기지 말랬잖아요~ 팻말 못 봤어요?',3400);bubbleAt(DINE.aunt.x,2.1,DINE.aunt.z,'남기지 마세요~');awkwardSnd();return;}
+ showSub('(퇴식구) 잘 먹었습니다~',2200);if(Math.random()<.3||Date.now()<fullUntil)return;
+ setTimeout(()=>ask('(아주머니) 다 드셨네~ 식혜 한 잔 서비스예요',[['🍚 감사히 마실게요',()=>{if(busy||!eatOk('drink'))return;busy=true;consume({k:'sikhye',n:'식혜',p:'0',t:'drink'},()=>{busy=false;});},1],['괜찮아요',null]]),1400);}
 function dineFrame(dt){boozeFrame();const inR=dineIn(),s=DINE.st,el=$('dineT');
  if(s==='wait'){DINE.t-=dt;if(DINE.t<=0){DINE.st='ready';buzzSnd();setTimeout(buzzSnd,1100);showNotice(`📳 드르륵! 드르륵!\n「주문하신 ${DINE.bell}번 나왔습니다~」`,3600);voice([['u',.12],['i',.1],['a',.12],['i',.1],['a',.3]],300,.12,0,false);}}
  if(s==='eat'){DINE.t-=dt;pos.x=DINE.seat.x;pos.z=DINE.seat.z;me.soak=true;faceYaw=DINE.seat.ry;me.arms[1].rotation.x=-1.6+Math.sin(TT*5)*.25;
   DINE.chew-=dt;if(DINE.chew<=0){DINE.chew=4;if(/🍜|🥣|🍲/.test(DINE.menu.e))slurpSnd();else crunch();}
-  if(DINE.t<=0){DINE.st='done';eatAdd('meal');popText(DINE.menu.msg);setTimeout(()=>popText('빈 쟁반은 퇴식구(동쪽 벽)로'),2600);}}
+  if(DINE.t<=0){DINE.st='done';DINE.left=DINE.side>=7||(DINE.side>=5&&Math.random()<.6);eatAdd('meal');popText(DINE.menu.msg);if(DINE.left)setTimeout(()=>popText('…조금 남겼다'),1800);setTimeout(()=>popText('빈 쟁반은 퇴식구(동쪽 벽)로'),2600);}}
  if(s==='done'&&!inR&&!DINE.nag){DINE.nag=1;const a=DINE.aunt;bubbleAt(a.x,2.1,a.z,'쟁반은 저기 반납이요~');showSub('(아주머니) 쟁반은 저기 반납이요~',2600);}
  if(s==='done'&&inR&&DINE.nag===1)DINE.nag=2;
  // 버튼
