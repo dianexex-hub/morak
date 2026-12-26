@@ -1,0 +1,15 @@
+// ===== 🛋 본채 가구: Blender 모형 (2026-12-26) =====
+// 소파·식당 식탁·식당 의자를 assets/furniture.glb(next/tools/furniture.py)로 바꿔 끼움. 예전 코드 상자 가구는 building.js의 OLDF에 모아 두었다가 모형이 불러와지면 뺀다(실패하면 그대로 둠, ?v4도 예전 모습).
+// 한 장짜리 그림을 같이 써서 전부 한 메시로 합침(그리기 1번). 의자는 앉는 자리(DINE.seats)와 같은 방향.
+if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/furniture.glb',gl=>{
+ const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});
+ if(!src.sofa||!src.table||!src.chair)return;
+ const map=src.sofa.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
+ const mat=new THREE.MeshLambertMaterial({map,color:0xffffff});
+ const put=(k,x,y,z,ry,sx)=>{const m=new THREE.Mesh(src[k].geometry,mat);m.position.set(x,y,z);m.rotation.y=ry||0;if(sx)m.scale.x=sx;scene.add(m);return m;};
+ const list=[];
+ OLDF.sofa.forEach(f=>{scene.remove(f.g);list.push(put('sofa',f.x,f.y0,f.z,f.ry,f.w/2.4));});
+ OLDF.table.forEach(f=>{f.old.forEach(o=>scene.remove(o));list.push(put('table',f.x,0,f.z,0));});
+ OLDF.chair.forEach(f=>{f.old.forEach(o=>scene.remove(o));list.push(put('chair',f.x,0,f.z,f.ry));});
+ scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('furniture.glb');
+},undefined,e=>console.warn('NEXT 가구 불러오기 실패',e));
