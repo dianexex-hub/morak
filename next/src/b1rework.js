@@ -79,3 +79,14 @@ function b1Frame(dt){B1X.t+=dt;const inB=level===-1,room=inB?curRoom:null;
  // 홀에서 누우면 불빛이 낮아지고 화면이 어두워짐(낮잠 모드)
  const sleep=inB&&!room&&!!lying;B1X.dim+=((sleep?1:0)-B1X.dim)*Math.min(1,dt*1.5);
  $('b1Dim').style.opacity=String(B1X.dim*.8);hallLights.forEach(l=>{l.intensity=1.1*(1-.65*B1X.dim);});}
+
+// ---- Blender 질감 그림(next/tools/b1_tex.py → assets/b1_*.jpg)을 방 벽·바닥에 덮음. 못 불러오면 위의 캔버스 무늬가 그대로 남음 ----
+{const TL=new THREE.TextureLoader();
+ const img=(f,rx,ry,cb)=>{TL.load('assets/'+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;cb(t);},undefined,()=>{});};
+ const WALL={kiln:'b1_clay.jpg',salt:'b1_salt.jpg',hinoki:'b1_hinoki.jpg',jade:'b1_jade.jpg',wet:'b1_tile.jpg'};
+ const FLOOR={kiln:['b1_clay.jpg',.55],salt:['b1_salt.jpg',1],hinoki:['b1_hinoki.jpg',1],jade:['b1_jade.jpg',.55],wet:['b1_tile.jpg',1]};
+ for(const r of rooms){const wf=WALL[r.key];if(wf){const glow=r.wm.emissiveMap;
+   img(wf,(r.x1-r.x0)/4,1,t=>{r.wm.map=t;if(glow)r.wm.emissiveMap=t;r.wm.needsUpdate=true;});
+   img(wf,Math.abs(r.z1-r.z0)/4,1,t=>{r.wmz.map=t;if(glow)r.wmz.emissiveMap=t;r.wmz.needsUpdate=true;});}
+  const ff=FLOOR[r.key];if(ff&&r.fl)img(ff[0],Math.max(1,(r.x1-r.x0)/3),Math.max(1,Math.abs(r.z1-r.z0)/3),t=>{r.fl.material.map=t;r.fl.material.color.setScalar(ff[1]);r.fl.material.needsUpdate=true;});}
+ img('b1_floor.jpg',24,12,t=>{b1floor.material.map=t;b1floor.material.needsUpdate=true;});}

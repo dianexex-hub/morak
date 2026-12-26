@@ -1371,7 +1371,7 @@ function makeRoom(o){ // o:{key,name,x0,x1,z0,z1,door:'n'|'s',kind,floorCol,temp
  const out=-inward;exitSign(cx,Y1+2.55,fz+out*(t/2+.02),out>0?0:Math.PI);exitSign(cx,Y1+2.55,fz-out*(t/2+.02),out>0?Math.PI:0);
  plane(2.0,.5,signMat(o.name,'#3a2a20','#ffd9a0',640,160,o.name.length>9?50:60),cx+1.75,Y1+1.85,fz+out*(t/2+.02),out>0?0:Math.PI);
  if(o.light){const l=new THREE.PointLight(o.light,1.6,9,2);l.position.set(cx,Y1+2.4,(z0+z1)/2);scene.add(l);o.pl=l;}
- o.cx=cx;o.cz=(z0+z1)/2;rooms.push(o);return o;}
+ o.wm=wm;o.wmz=wmz;o.cx=cx;o.cz=(z0+z1)/2;rooms.push(o);return o;}
 const rA=makeRoom({key:'kiln',name:'불가마 · 75℃',x0:BBX0+T,x1:-16.2,z0:BBZ0+T,z1:34.6,door:'n',kind:'clay',floorCol:0x7a4a2a,temp:'75℃',light:0xff7a30,doorCol:0x6a3a1e,sub:'황토가 뜨끈뜨끈… 오래 있진 마세요'});
 const rB=makeRoom({key:'love',name:'사랑방',x0:-16.2,x1:-8.6,z0:BBZ0+T,z1:34.6,door:'n',kind:'love',floorCol:0xd86a7a,light:0xff4060,doorCol:0xa02040,sub:'사랑의 온도 ∞℃ · 숨이 턱 막혀요'});
 const rC=makeRoom({key:'salt',name:'Alaska Pink Salt 방',x0:-8.6,x1:-1.0,z0:BBZ0+T,z1:34.6,door:'n',kind:'salt',floorCol:0xf0c8c0,doorCol:0xc07a6a,sub:'분홍 소금벽이 은은하게 빛나요 · 52℃'});
@@ -5162,6 +5162,17 @@ function b1Frame(dt){B1X.t+=dt;const inB=level===-1,room=inB?curRoom:null;
  // 홀에서 누우면 불빛이 낮아지고 화면이 어두워짐(낮잠 모드)
  const sleep=inB&&!room&&!!lying;B1X.dim+=((sleep?1:0)-B1X.dim)*Math.min(1,dt*1.5);
  $('b1Dim').style.opacity=String(B1X.dim*.8);hallLights.forEach(l=>{l.intensity=1.1*(1-.65*B1X.dim);});}
+
+// ---- Blender 질감 그림(next/tools/b1_tex.py → assets/b1_*.jpg)을 방 벽·바닥에 덮음. 못 불러오면 위의 캔버스 무늬가 그대로 남음 ----
+{const TL=new THREE.TextureLoader();
+ const img=(f,rx,ry,cb)=>{TL.load('next/assets/'+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;cb(t);},undefined,()=>{});};
+ const WALL={kiln:'b1_clay.jpg',salt:'b1_salt.jpg',hinoki:'b1_hinoki.jpg',jade:'b1_jade.jpg',wet:'b1_tile.jpg'};
+ const FLOOR={kiln:['b1_clay.jpg',.55],salt:['b1_salt.jpg',1],hinoki:['b1_hinoki.jpg',1],jade:['b1_jade.jpg',.55],wet:['b1_tile.jpg',1]};
+ for(const r of rooms){const wf=WALL[r.key];if(wf){const glow=r.wm.emissiveMap;
+   img(wf,(r.x1-r.x0)/4,1,t=>{r.wm.map=t;if(glow)r.wm.emissiveMap=t;r.wm.needsUpdate=true;});
+   img(wf,Math.abs(r.z1-r.z0)/4,1,t=>{r.wmz.map=t;if(glow)r.wmz.emissiveMap=t;r.wmz.needsUpdate=true;});}
+  const ff=FLOOR[r.key];if(ff&&r.fl)img(ff[0],Math.max(1,(r.x1-r.x0)/3),Math.max(1,Math.abs(r.z1-r.z0)/3),t=>{r.fl.material.map=t;r.fl.material.color.setScalar(ff[1]);r.fl.material.needsUpdate=true;});}
+ img('b1_floor.jpg',24,12,t=>{b1floor.material.map=t;b1floor.material.needsUpdate=true;});}
 // ================= loop =================
 const ray=new THREE.Raycaster();const tgt=new THREE.Vector3(),dirV=new THREE.Vector3();
 let last=performance.now(),TT=0,bloopT=0,hudT=0,tvT=0,crT=0,chimeT=5,warnedClothes=false,curRoom=null,heatT=0;

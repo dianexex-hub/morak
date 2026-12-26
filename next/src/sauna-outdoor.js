@@ -47,7 +47,7 @@ function makeRoom(o){ // o:{key,name,x0,x1,z0,z1,door:'n'|'s',kind,floorCol,temp
  const out=-inward;exitSign(cx,Y1+2.55,fz+out*(t/2+.02),out>0?0:Math.PI);exitSign(cx,Y1+2.55,fz-out*(t/2+.02),out>0?Math.PI:0);
  plane(2.0,.5,signMat(o.name,'#3a2a20','#ffd9a0',640,160,o.name.length>9?50:60),cx+1.75,Y1+1.85,fz+out*(t/2+.02),out>0?0:Math.PI);
  if(o.light){const l=new THREE.PointLight(o.light,1.6,9,2);l.position.set(cx,Y1+2.4,(z0+z1)/2);scene.add(l);o.pl=l;}
- o.cx=cx;o.cz=(z0+z1)/2;rooms.push(o);return o;}
+ o.wm=wm;o.wmz=wmz;o.cx=cx;o.cz=(z0+z1)/2;rooms.push(o);return o;}
 const rA=makeRoom({key:'kiln',name:'불가마 · 75℃',x0:BBX0+T,x1:-16.2,z0:BBZ0+T,z1:34.6,door:'n',kind:'clay',floorCol:0x7a4a2a,temp:'75℃',light:0xff7a30,doorCol:0x6a3a1e,sub:'황토가 뜨끈뜨끈… 오래 있진 마세요'});
 const rB=makeRoom({key:'love',name:'사랑방',x0:-16.2,x1:-8.6,z0:BBZ0+T,z1:34.6,door:'n',kind:'love',floorCol:0xd86a7a,light:0xff4060,doorCol:0xa02040,sub:'사랑의 온도 ∞℃ · 숨이 턱 막혀요'});
 const rC=makeRoom({key:'salt',name:'Alaska Pink Salt 방',x0:-8.6,x1:-1.0,z0:BBZ0+T,z1:34.6,door:'n',kind:'salt',floorCol:0xf0c8c0,doorCol:0xc07a6a,sub:'분홍 소금벽이 은은하게 빛나요 · 52℃'});
