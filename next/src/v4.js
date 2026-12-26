@@ -32,7 +32,7 @@ if(0){const facT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#e9ecef';g.fillRect(0,
 // 탁구채
 function paddle(av,on){if(av.paddle){av.paddle.parent&&av.paddle.parent.remove(av.paddle);av.paddle=null;}if(!on)return;
  const g=new THREE.Group();const blade=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.015,16),lam(0xd8302a));blade.rotation.x=Math.PI/2;blade.position.y=-.1;g.add(blade);
- const handle=new THREE.Mesh(new THREE.BoxGeometry(.03,.1,.02),lam(0x8a6a3a));handle.position.y=.0;g.add(handle);g.position.set(0,-.36,.04);av.arms[1].add(g);av.paddle=g;}
+ const handle=new THREE.Mesh(new THREE.BoxGeometry(.03,.1,.02),lam(0x8a6a3a));handle.position.y=.0;g.add(handle);g.position.set(0,-.36*(av.nx?NX_ARMK:1),.04);av.arms[1].add(g);av.paddle=g;}
 // 찜질방 TV 앞 소파
 sofa(0,49.2,0,3,-1,Y1);
 // 안마의자 (2층 라운지)
