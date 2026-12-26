@@ -29,6 +29,10 @@ def sd_cap(p, a, b, ra, rb):    # 굵기가 변하는 캡슐
     a = np.array([a.x, a.y, a.z]); b = np.array([b.x, b.y, b.z])
     pa, ba = p - a, b - a; h = np.clip((pa @ ba) / (ba @ ba), 0, 1)
     return np.linalg.norm(pa - ba * h[..., None], axis=-1) - (ra + (rb - ra) * h)
+def sd_ell_ax(p, c, axis, ra, rp):   # 축 방향 길이 ra, 가로 반지름 rp 인 타원체(손용)
+    c = np.array([c.x, c.y, c.z]); ax = np.array([axis.x, axis.y, axis.z]); d = p - c
+    a = d @ ax; perp = np.linalg.norm(d - a[..., None]*ax, axis=-1)
+    return (np.sqrt((a/ra)**2 + (perp/rp)**2) - 1) * min(ra, rp)
 def smin(a, b, k):
     h = np.clip(.5 + .5*(b-a)/k, 0, 1); return b + (a-b)*h - k*h*(1-h)
 
@@ -38,6 +42,7 @@ def parts(p):
     d['neck'] = sd_cap(p, Vector((0, 0, 1.08)), Vector((0, 0, 1.22)), .07, .066)
     d['chest'] = sd_ell(p, Vector((0, 0, .92)), (.225, .145, .20))
     d['waist'] = sd_ell(p, Vector((0, 0, .76)), (.19, .13, .15))
+    d['trap'] = sd_ell(p, Vector((0, 0, 1.06)), (.19, .1, .075))                     # 목에서 어깨로 내려가는 비탈
     d['hipb'] = sd_ell(p, Vector((0, .005, .63)), (.2, .14, .12))
     for s in (-1, 1):
         k = 'L' if s < 0 else 'R'
@@ -45,17 +50,18 @@ def parts(p):
         d['shn'+k] = sd_cap(p, Vector((s*.085, 0, KNEE_Z)), Vector((s*.085, 0, .085)), .068, .05)
         d['foot'+k] = sd_ell(p, Vector((s*.09, -.05, .045)), (.072, .125, .055))
         a0 = SH[s] - ADIR[s]*.03
-        d['arm'+k] = sd_cap(p, a0, SH[s] + ADIR[s]*ARM_LEN*.92, .064, .047)
-        d['hand'+k] = sd_ell(p, SH[s] + ADIR[s]*(ARM_LEN+.045), (.058, .05, .062))
+        d['arm'+k] = sd_cap(p, a0, SH[s] + ADIR[s]*ARM_LEN*.92, .068, .05)
+        d['hand'+k] = sd_ell_ax(p, SH[s] + ADIR[s]*(ARM_LEN+.035), ADIR[s], .085, .056)
+        d['dlt'+k] = sd_ell(p, SH[s] + Vector((-s*.01, 0, .0)), (.085, .08, .085))   # 어깨 둥글게
     return d
 def field(p):
     d = parts(p)
     body = smin(smin(d['chest'], d['waist'], .09), d['hipb'], .09)
-    body = smin(body, d['neck'], .05); body = smin(body, d['head'], .04)
+    body = smin(body, d['trap'], .07); body = smin(body, d['neck'], .05); body = smin(body, d['head'], .04)
     for k in 'LR':
         leg = smin(smin(d['leg'+k], d['shn'+k], .05), d['foot'+k], .035)
-        arm = smin(d['arm'+k], d['hand'+k], .025)
-        body = smin(body, leg, .05); body = smin(body, arm, .02)
+        arm = smin(smin(d['arm'+k], d['hand'+k], .035), d['dlt'+k], .05)
+        body = smin(body, leg, .05); body = smin(body, arm, .05)
     return body
 
 # 격자에서 거리장을 표본 → 마칭 큐브 → Blender 에서 정리
@@ -74,7 +80,7 @@ ob = bpy.data.objects.new('morak_body', me); col.objects.link(ob)
 bpy.context.view_layer.objects.active = ob; ob.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=.0005)
 bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
-dec = ob.modifiers.new('d', 'DECIMATE'); dec.ratio = 2300 / len(me.polygons)
+dec = ob.modifiers.new('d', 'DECIMATE'); dec.ratio = 2700 / len(me.polygons)
 bpy.ops.object.modifier_apply(modifier='d')
 bm = bmesh.new(); bm.from_mesh(me)
 def cut(co, no):
@@ -116,7 +122,7 @@ for v in me.vertices:
     else: wa = 0
     if wa > 0: w['arm'+k] = wa
     ARMW[v.index] = wa
-    if p.z < .70:
+    if p.z < .70 and abs(p.x) < .2 and not near.startswith(('arm', 'hand')):   # 팔이 벌어진 묶는 자세에서 손이 다리 무게를 받지 않게
         wl = sst(.68, .56, p.z) * sst(.0, .04, abs(p.x))
         if wl > 0:
             ws = sst(KNEE_Z+.05, KNEE_Z-.05, p.z)
