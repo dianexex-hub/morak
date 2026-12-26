@@ -1615,7 +1615,7 @@ function buildHair(G,i,c){if(!i)return;const m=lam(c,{side:THREE.DoubleSide});
 const tagTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#fffdf5';g.fillRect(0,0,w,h);g.fillStyle='#2f9e6e';g.fillRect(0,0,w,16);g.fillStyle='#2b2b33';g.font='bold 30px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('♨ 노곤',w/2,40);});
 // 새 몸의 머리에 얹는 Blender 물건(hats.glb, 새 몸 좌표): 줄어든 머리 그룹 안에서 원래 크기가 되도록 되돌려 넣음. 예전 몸이면 false
 function nxHeadMesh(G,k,mat){if(!(NX.hat&&NX.hat[k]&&G.parent&&G.parent.userData.nx))return false;
- const m=new THREE.Mesh(NX.hat[k],mat);m.scale.set(1/NX_HS[0],1/NX_HS[1],1/NX_HS[2]);m.position.y=1.15-NX_HC/NX_HS[1];m.userData.dyn=1;G.add(m);return true;}
+ const m=new THREE.Mesh(NX.hat[k],mat);m.scale.set(1/NX_HS[0],1/NX_HS[1],1/NX_HS[2]);m.position.y=1.15-NX_HC0/NX_HS[1];m.userData.dyn=1;G.add(m);return true;}
 // 수건 올(타월)·펠트 결: 이어붙는 그림을 한 번 만들어 색(map)과 올록볼록(bumpMap)에 같이 씀
 function nxCloth(kind){const n=128,h=new Float32Array(n*n),R=(()=>{let s=kind==='felt'?7:3;return()=>(s=(s*16807)%2147483647)/2147483647;})();
  const blob=(x,y,rx,ry,a,v)=>{const c=Math.cos(a),s=Math.sin(a),r=Math.ceil(Math.max(rx,ry));for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const u=(i*c+j*s)/rx,w=(j*c-i*s)/ry,d=1-u*u-w*w;if(d>0){const q=((y+j+n)%n|0)*n+((x+i+n)%n|0);h[q]=Math.max(h[q],v*Math.sqrt(d));}}};
@@ -1658,7 +1658,7 @@ function buildAcc(av,i,c){if(!i)return;const G=av.accG,n0=G.children.length;
  switch(i){
  case 1:for(const k of [-1,1]){add(new THREE.TorusGeometry(.055,.009,6,16),c,k*.09,1.17,.275);add(new THREE.CircleGeometry(.05,14),0xffffff,k*.09,1.17,.279,null,{transparent:true,opacity:.75});}add(new THREE.BoxGeometry(.06,.01,.01),c,0,1.18,.28);break; // 김 서린 안경
  case 2:for(const k of [-1,1]){const s=add(cyl(.055,.055,.02,14),c,k*.09,1.17,.27);s.rotation.x=Math.PI/2;add(new THREE.CircleGeometry(.042,14),0xd8f0b8,k*.09,1.17,.281);}break; // 눈에 올린 오이
- case 3:if(av.nx&&NX.hat){const m=new THREE.Mesh(NX.hat.neck,nxTowelMat(c,'neck'));m.userData.nxr=m.userData.dyn=1;av.nx.accB.add(m);break;}{add(new THREE.TorusGeometry(.2,.06,8,20),c,0,.97,-.02).rotation.x=Math.PI/2;for(const k of [-1,1]){const t=add(new THREE.BoxGeometry(.1,.34,.04),c,k*.13,.8,.33);t.rotation.z=k*.06;add(new THREE.BoxGeometry(.102,.03,.042),0x5fb8e6,k*.13,.66,.331).rotation.z=k*.06;}break;} // 목에 두른 수건
+ case 3:if(av.nx&&NX.hat){const m=new THREE.Mesh(NX.hat.neck,nxTowelMat(c,'neck'));m.userData.nxr=m.userData.dyn=1;m.position.y=-NX_CUT;av.nx.accB.add(m);break;}{add(new THREE.TorusGeometry(.2,.06,8,20),c,0,.97,-.02).rotation.x=Math.PI/2;for(const k of [-1,1]){const t=add(new THREE.BoxGeometry(.1,.34,.04),c,k*.13,.8,.33);t.rotation.z=k*.06;add(new THREE.BoxGeometry(.102,.03,.042),0x5fb8e6,k*.13,.66,.331).rotation.z=k*.06;}break;} // 목에 두른 수건
  case 4:{const arm=av.arms[1];add(new THREE.TorusGeometry(.075,.012,6,16),c,0,-.3,0,arm).rotation.x=Math.PI/2;add(new THREE.TorusGeometry(.075,.012,6,16),c,0,-.27,0,arm).rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.05,.07,.01),0x5fb8e6,.0,-.3,.09,arm);break;} // 사물함 열쇠 팔찌
  case 5:{const o={transparent:true,opacity:.92};o.emissive=new THREE.Color(c).multiplyScalar(.35);const P=(f0,fl,t0,tl)=>add(new THREE.SphereGeometry(.276,28,16,Math.PI/2+f0,fl,t0,tl),c,0,1.15,0,null,o);P(-.95,1.9,.4,.9);P(-.95,.45,1.3,.3);P(-.15,.3,1.3,.3);P(.5,.45,1.3,.3);P(-.95,1.9,1.6,.15);P(-.95,.75,1.75,.2);P(.2,.75,1.75,.2);P(-.95,1.9,1.95,.55);break;} // 마스크팩(눈·입은 비움)
  case 6:{const b=add(new THREE.SphereGeometry(.12,12,10),c,0,1.39,.13);b.scale.set(1.2,.45,1);b.rotation.x=.5;add(cyl(.03,.035,.05,8),lighter(c,.5),0,1.45,.2).rotation.x=.5;break;} // 이마 얼음주머니
@@ -1747,7 +1747,7 @@ try{const sv=JSON.parse(localStorage.getItem('morak-next-look')||localStorage.ge
 NX.avs=[];NX.npc=new Set();NX.avGeo=null;NX.avBones=null;const NX_BIND=.8,NX_REST=.27;
 // 4.5등신(2026-12-26 시안에 맞춰 다시 잼): 뼈 자리·머리 크기는 next/tools/body_shape.py 와 같아야 함(A=NX_BIND, SH_X·SH_Z, HIP, KNEE_Z, NECK_Z, HEAD_C).
 // 얼굴·예전 머리카락·모자는 예전 좌표(중심 높이 1.15, 반지름 .27) 그대로 두고 머리 뼈 그룹을 NX_HS 배로 줄여 달걀형 새 머리에 맞춤
-const NX_SH=[.165,1.03],NX_HIP=[.085,.60],NX_KNEE=.31,NX_NECK=1.15,NX_HC=1.295,NX_HS=[.150/.27,.160/.27,.145/.27],NX_ARMK=1.33,NX_HD=NX_HIP[1]-.38; // NX_ARMK: 팔 길이 배(손에 드는 것·팔찌 자리), NX_HD: 앉을 때 내릴 높이
+const NX_CUT=.07,NX_SH=[.165,1.03-NX_CUT],NX_HIP=[.085,.60-NX_CUT],NX_KNEE=.08+.23*(.52-NX_CUT)/.52,NX_NECK=1.15-NX_CUT,NX_HC0=1.295,NX_HC=NX_HC0-NX_CUT,NX_HS=[.150/.27,.160/.27,.145/.27],NX_ARMK=1.2,NX_HD=NX_HIP[1]-.38; // NX_CUT: 다리 줄인 만큼(body_shape LEG_CUT), NX_HC0: 줄이기 전 머리 중심(hats.glb 좌표), NX_ARMK: 팔 길이 배(손에 드는 것·팔찌 자리), NX_HD: 앉을 때 내릴 높이
 // 소매·하의 길이·무늬 표는 avatar.js 의 W_SLEEVE·W_BZ·W_TPAT·W_BPAT(찜질방 꾸미기). 무늬는 팔레트 알파에 담아 셰이더가 그림.
 const NX_OK={clothes:1,towel:1,jjim:1,kid:1,farmer:1};
 function nxZones(av){const sk=av.skin.color.getHex(),L=av.look||defLook(),o=av.outfit;
@@ -1774,13 +1774,13 @@ function nxPatShader(mat){mat.onBeforeCompile=s=>{
  diffuseColor.rgb*=nxT.rgb*nxM;`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=nxM*vColor.rgb;');};}
 // 새 몸 비율에 맞춰 예전 좌표로 만든 물건을 옮김: 몸 위 덧옷·몸에 거는 액세서리는 좁고 길어진 몸통에, 팔에 든 것은 길어진 팔에. 머리 쪽(높이 1.05 위)은 줄어든 머리 그룹에 그대로 넣음.
-function nxBody(m,kx=.62,kz=.5){const p=m.position,G=m.geometry,flat=G&&G.type==='TorusGeometry'&&Math.abs(m.rotation.x)>1;p.set(p.x*kx,.6+(p.y-.38)*.9,p.z*kz);m.scale.x*=kx;if(flat){m.scale.y*=kz;m.scale.z*=.75;}else{m.scale.z*=kz;m.scale.y*=.9;}m.userData.nxr=1;} // flat: 눕힌 고리(옷깃·튜브)는 앞뒤가 y축
-const nxHand=y=>Math.max(-.45,y*NX_ARMK); // 팔에 거는 것의 자리(손끝을 넘지 않게)
+function nxBody(m,kx=.62,kz=.5){const p=m.position,G=m.geometry,flat=G&&G.type==='TorusGeometry'&&Math.abs(m.rotation.x)>1;p.set(p.x*kx,.6-NX_CUT+(p.y-.38)*.9,p.z*kz);m.scale.x*=kx;if(flat){m.scale.y*=kz;m.scale.z*=.75;}else{m.scale.z*=kz;m.scale.y*=.9;}m.userData.nxr=1;} // flat: 눕힌 고리(옷깃·튜브)는 앞뒤가 y축
+const nxHand=y=>Math.max(-.405,y*NX_ARMK); // 팔에 거는 것의 자리(손끝을 넘지 않게)
 function nxFit(av){const X=av.nx;if(!X)return;
  av.extra.forEach(m=>{if(m.userData.nxr||!m.userData.nk)return;if(m.parent===av.body){const w=m.geometry.parameters&&(m.geometry.parameters.radiusTop>=.4||m.geometry.type==='TorusGeometry'&&m.geometry.parameters.radius>=.3);nxBody(m,w?.64:.56,w?.55:.41);}else if(av.arms.includes(m.parent)){m.position.y=nxHand(m.position.y);m.userData.nxr=1;}});
  av.accG.children.slice().forEach(m=>{if(m.position.y<1.05){X.accB.add(m);nxBody(m);}});
  av.accX.forEach(m=>{if(!m.userData.nxr&&av.arms.includes(m.parent)){m.position.y=nxHand(m.position.y);if(m.geometry&&m.geometry.type==='TorusGeometry'){m.scale.set(.7,.7,1);}m.position.z*=.62;m.userData.nxr=1;}});
- if(av.nameS)av.nameS.position.y=1.82;}
+ if(av.nameS)av.nameS.position.y=1.82-NX_CUT;}
 function nxUpgrade(av){if(av.nx||!NX.avGeo)return;const npc=NX.npc.has(av);if(npc&&!NX_OK[av.outfit])return;
  const old=av.body.children.filter(m=>m.isMesh&&m.material===av.skin);av.legs.concat(av.arms).forEach(p=>{if(p.children[0]&&p.children[0].isMesh)old.push(p.children[0]);});
  // 머리 뼈: 얼굴·머리카락·모자·액세서리를 목(NX_NECK) 기준으로 돌 수 있게 옮김
