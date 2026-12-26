@@ -23,7 +23,7 @@ const flat=(w,d,m,x,z,y)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m
 const ceilPanel=(x,z,y,s)=>{plane(s||1.2,s||1.2,glowM,x,y,z).rotation.x=Math.PI/2;};
 // ---- 바깥벽(화강암) · 지붕 ----
 const glassWallM=finMat('glass',0xcfe4e8,{transparent:true,depthWrite:false}); // 본채 = 모던 통유리(2026-12-09). 멀리언·층 띠는 campus.js
-wallZ(BZ0+T/2,BX0,BX1,0,H2,glassWallM,L01,[[-1.6,1.6]],2.9); // 2026-12-09 예전 남탕·여탕 앞문(±18)은 막음: 탕은 한옥 탈의실·수건 게이트로만
+wallZ(BZ0+T/2,BX0,BX1,0,H2,glassWallM,L01); // 2026-12-27 가운데 정문도 없애고 통벽(다이앤): 탕은 한옥 탈의실·수건 게이트로만
 wallZ(BZ1-T/2,BX0,BX1,0,H2,glassWallM,L01);wallX(BX0+T/2,BZ0,BZ1,0,H2,glassWallM,0,[[28.7,32.9]],3.2);solid(BX0,BX0+T,0,H2,BZ0,BZ1,glassWallM,0,1).visible=false; // 서쪽 벽: 유리 복도(→ 한옥 탈의실) 입구
 wallX(BX1-T/2,BZ0,BZ1,0,H2,glassWallM,L01);
 solid(BX0-.4,BX1+.4,H2,H2+.35,BZ0-.4,BZ1+.4,lam(0x3a3d42),1);
@@ -85,7 +85,6 @@ for(let i=0;i<GS.n;i++){const a=GS.z0+i*.5,top=(i+1)*UH/GS.n;solid(GS.x0,GS.x1,0
   for(const dy of [0,-1.1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.05,20),capM);c.position.set(x,y+dy,z);scene.add(c);}});}
 // ---- 정면 (바깥) ----
 const norenTex=canvasTexF(512,220,(g,w,h)=>{g.fillStyle='#1d2a58';g.fillRect(0,0,w,h);g.fillStyle='#0c1230';g.fillRect(w/3-3,30,6,h);g.fillRect(w*2/3-3,30,6,h);g.fillStyle='#f3efe6';g.font='80px "SgSongmyung","HsGlidingSerif",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('노곤',w/2,h*.55);},['SgSongmyung']);
-plane(3.2,1.15,lam(0xffffff,{map:norenTex,side:THREE.DoubleSide}),0,2.35,BZ0-.06,Math.PI);
 // 노곤 간판: 인트로 시안 B(밤 노천탕) 글씨 그대로 — 큰 「노곤」(HS활공명조) + 띄어 쓴 NOGON + 「잠깐 담그고 가세요」 (2026-12-09 다이앤)
 function bLogo(g,w,h,sub){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0e1630');gr.addColorStop(1,'#1d2a4e');g.fillStyle=gr;g.fillRect(0,0,w,h);
  g.strokeStyle='rgba(201,176,138,.7)';g.lineWidth=Math.max(3,h*.02);g.strokeRect(h*.06,h*.06,w-h*.12,h-h*.12);
@@ -98,7 +97,6 @@ const facadeSign=bLogoTex(1024,200,false);
 plane(9,1.75,lam(0xffffff,{map:facadeSign,emissive:0x221a08}),0,5.6,BZ0-.04,Math.PI);
 solid(-4.4,4.4,3.25,3.42,25.6,BZ0,lam(0x2a2d31),1);for(const x of [-4.2,4.2])solid(x-.06,x+.06,0,3.25,25.7,25.82,lam(0x2a2d31));circles.push({x:-4.2,z:25.76,r:.15,lv:0},{x:4.2,z:25.76,r:.15,lv:0});
 for(const [x,t,bg] of [[-18,'신발장','#b98a5a'],[18,'휴게실','#a87a4c']]){const nt=canvasTexF(320,200,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#6a4426';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fdf3dc';g.font='64px "GowunBatang",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2);},['GowunBatang']);plane(1.7,1.05,lam(0xffffff,{map:nt,side:THREE.DoubleSide}),x,2.4,BZ0-.06,Math.PI);}
-exitSign(0,3.0,BZ0+T+.02,0);
 plane(.75,.94,slipMat,-10,1.6,BZ0-.04,Math.PI);plane(.75,.94,slipMat,10,1.6,BZ0-.04,Math.PI);
 // 풍경 (wind chimes) under the entrance canopy
 const chimes=[];const bronze=lam(0x4d4535);
@@ -109,13 +107,15 @@ for(const x of [-3.2,3.2]){const g=new THREE.Group();g.position.set(x,3.22,26.2)
 const lockerTex=canvasTex(512,256,(g)=>{g.fillStyle='#c9cdd2';g.fillRect(0,0,512,256);for(let r=0;r<4;r++)for(let c=0;c<8;c++){const x=c*64,y=r*64;g.fillStyle='#b4bac1';g.fillRect(x+3,y+3,58,58);g.strokeStyle='#8d939a';g.lineWidth=2;g.strokeRect(x+3,y+3,58,58);g.fillStyle='#4a4f55';g.font='bold 14px sans-serif';g.fillText(String(r*8+c+1),x+9,y+20);g.fillStyle='#6f757c';g.fillRect(x+48,y+26,5,14);}});
 function lockerMat(rep){const t=lockerTex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(rep,1);return lam(0xffffff,{map:t});}
 const mirTex=canvasTex(256,128,(g)=>{const gr=g.createLinearGradient(0,0,256,128);gr.addColorStop(0,'#cfdbe4');gr.addColorStop(.5,'#eef4f8');gr.addColorStop(1,'#aebdca');g.fillStyle=gr;g.fillRect(0,0,256,128);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=6;g.beginPath();g.moveTo(40,120);g.lineTo(90,10);g.moveTo(70,120);g.lineTo(110,30);g.stroke();});
-const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:40,mgr:{x:-10.7,z:36.5}};
-solid(-9.85,-9.25,0,1.02,33,40,oakM,1);solid(-9.95,-9.1,1.02,1.1,32.9,40.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
+const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:46,mgr:{x:-10.7,z:36.5},st2:{x:-10.7,z:42.6}}; // 2026-12-27 데스크 7→13m, 직원 한 명 더(staff2.js)
+solid(-9.85,-9.25,0,1.02,33,46,oakM,1);solid(-9.95,-9.1,1.02,1.1,32.9,46.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
 {const backTex=bLogoTex(1024,320,true);
- plane(4.45,1.4,lam(0xffffff,{map:backTex}),-11.3,3.0,36.5,Math.PI/2); // 세로 나무 살(x -11.79±.045) 앞으로, 지배인 머리·이름표 위로 (2026-12-26)
- const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,39.7,shelf,1);
- const towelR=lam(0x9a2a30),towelG=lam(0x4a4e55);for(let k=0;k<6;k++)for(let r=0;r<2;r++)solid(-11.75,-11.42,.08+r*.66,.55+r*.66,33.5+k*1.03,34.3+k*1.03,(k+r)%2?towelR:towelG);
+ plane(6.4,2.0,lam(0xffffff,{map:backTex}),-11.3,3.0,39.5,Math.PI/2); // 세로 나무 살(x -11.79±.045) 앞으로, 지배인 머리·이름표 위로 (2026-12-26)
+ const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,45.7,shelf,1);
+ const towelR=lam(0x9a2a30),towelG=lam(0x4a4e55);for(let k=0;k<12;k++)for(let r=0;r<2;r++)solid(-11.75,-11.42,.08+r*.66,.55+r*.66,33.5+k*1.03,34.3+k*1.03,(k+r)%2?towelR:towelG);
  solid(-9.75,-9.35,1.1,1.42,35.2,35.7,lam(0xf2f3f5));solid(-9.7,-9.4,1.1,1.45,37.8,38.2,lam(0x2a2d31));
+ solid(-9.75,-9.35,1.1,1.42,41.4,41.9,lam(0xf2f3f5));solid(-9.7,-9.4,1.1,1.45,43.8,44.2,lam(0x2a2d31)); // 두 번째 자리: 단말기·결제기
+ const bell2=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8,0,Math.PI*2,0,Math.PI/2),lam(0xd9b45a));bell2.position.set(-9.5,1.1,45.4);scene.add(bell2);
  const bell=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8,0,Math.PI*2,0,Math.PI/2),lam(0xd9b45a));bell.position.set(-9.5,1.1,39.4);scene.add(bell);}
 // 무인 키오스크: 지배인의 왼쪽 앞 데스크 위
 const KIO={x:-8.4,z:32.1,ry:Math.PI/2};let kMode='kiosk';
@@ -141,7 +141,7 @@ function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry
 sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
 const potM=lam(0xe8e2d6),plantM=lam(0x2f6a32,{flatShading:true});
 function potPlant(x,z,y0){const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.6,12),potM);p.position.set(x,(y0||0)+.3,z);scene.add(p);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),plantM);l.position.set(x+rnd(-.15,.15),(y0||0)+.95+k*.32,z+rnd(-.15,.15));scene.add(l);}circles.push({x,z,r:.35,lv:y0?1:0});}
-[[-11,50.8],[11,50.8],[-11,41],[11,44.9],[-3.2,28.9],[3.2,28.9]].forEach(([x,z])=>potPlant(x,z));
+[[-11,50.8],[11,50.8],[-11,47.4],[11,44.9],[-3.2,28.9],[3.2,28.9]].forEach(([x,z])=>potPlant(x,z));
 // ---- 남탕/여탕 탈의실 (회색 사물함을 가운데 세움) ----
 const LOCKERS=[];const islandM=lockerMat(2.4),wallLockM=lockerMat(5);
 for(const s of [-1,1]){const X=v=>s*v;const lo=(a,b)=>[Math.min(X(a),X(b)),Math.max(X(a),X(b))];
@@ -213,10 +213,9 @@ function lockerNearFn(){if(level!==0||!inBldg(pos.x,pos.z))return false;return L
 function f1Hud(){const x=pos.x,z=pos.z;
  if(Math.abs(x)<12&&z<52){const pl='1층 · 로비';
   if(Math.hypot(x-KIO.x,z-KIO.z)<2)return [pl,'셀프 체크인 키오스크 · 모습을 다시 꾸밀 수 있어요'];
-  if(x<-6&&z>32.5&&z<40.5)return [pl,'프런트 · '+(CAMPUS.towels?'수건 받으셨죠? 탈의실은 서쪽 유리 복도예요':'지배인 심에게 수건 두 장을 받아야 들어가요')];
+  if(x<-6&&z>32.5&&z<46.5)return [pl,'프런트 · '+(CAMPUS.towels?'수건 받으셨죠? 탈의실은 서쪽 유리 복도예요':'지배인 심에게 수건 두 장을 받아야 들어가요')];
   if(Math.hypot(x,z-50.4)<2.2)return [pl,'엘리베이터 · 지하 1층 · 1층 · 2층'];
   if(x>6.5&&z>31&&z<42)return [pl,'계단으로 내려가면 찜질방이에요'];
-  if(Math.abs(x)<3&&z<30)return [pl,'정문 · 탕은 서쪽 한옥 탈의실을 거쳐 가요'];
   return [pl,'NOGON · 가운데 대계단으로 2층, 안쪽은 엘리베이터'];}
  if(z<52){const nm=x<0?'신발장':'휴게실';if(lockerNearFn())return [`1층 · ${nm}`,`신발장 · 지금은 ${OUT_LABEL[me.outfit]} 차림`];
   if(MENUB.some(m=>Math.hypot(x-m.x,z-m.z)<3))return [`1층 · ${nm}`,'세신 맛사지 가격표 · 세신대는 야외 오른쪽 구석'];
@@ -256,24 +255,13 @@ function makeDoor(o){ // o:{hx,hz,dx,dz,w,h,y,lv,swingX,swingZ,mat,locked}
  scene.add(piv);const perp=[-Math.sin(base),-Math.cos(base)];const sgn=Math.sign(perp[0]*o.swingX+perp[1]*o.swingZ)||1;
  const d={piv,base,sgn,open:0,cx:o.hx+o.dx*o.w/2,cz:o.hz+o.dz*o.w/2,lv:o.lv,locked:!!o.locked};doors.push(d);return d;}
 const glassDoorM=lam(0xc9b48e);
-// 정문: 유리 자동문 (양쪽으로 미끄러져 열림, 사람이 가까이 오면). 움직임은 메인 루프의 doors 갱신에서 sdoors도 같이
+// (정문 유리 자동문은 2026-12-27에 없앰 — 통벽. sdoors는 유리 복도 입구(campus.js)가 씀)
 const sdoors=[];
-{const gl=new THREE.MeshLambertMaterial({color:0xbfe3ee,transparent:true,opacity:.32,depthWrite:false}),fr=lam(0x9aa3ab),zz=BZ0+T+.06;
- [-1,1].forEach(k=>{const g=new THREE.Group();g.userData.dyn=1;
-  const pane=new THREE.Mesh(new THREE.BoxGeometry(1.56,2.84,.03),gl);pane.position.y=1.45;g.add(pane);
-  for(const x of [-.79,.79]){const v=new THREE.Mesh(new THREE.BoxGeometry(.05,2.9,.06),fr);v.position.set(x,1.45,0);g.add(v);}
-  for(const y of [.03,2.88]){const h=new THREE.Mesh(new THREE.BoxGeometry(1.62,.06,.06),fr);h.position.set(0,y,0);g.add(h);}
-  const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.5,.05),fr);hd.position.set(-k*.66,1.1,.05);g.add(hd);
-  g.position.set(k*.8,0,zz);scene.add(g);sdoors.push({g,k,open:0,cx:0,cz:zz,lv:0});});
- const head=new THREE.Mesh(new THREE.BoxGeometry(3.4,.22,.18),fr);head.position.set(0,3.0,zz);scene.add(head);
- const eye=new THREE.Mesh(new THREE.BoxGeometry(.3,.05,.05),new THREE.MeshBasicMaterial({color:0x5dff8a}));eye.position.set(0,2.88,zz+.1);scene.add(eye);
- const lab=new THREE.Mesh(new THREE.PlaneGeometry(.9,.18),lam(0xffffff,{map:canvasTex(256,52,(g,w,h)=>{g.fillStyle='#1c1c1e';g.fillRect(0,0,w,h);g.fillStyle='#ffd9a0';g.font='bold 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('자동문 AUTO',w/2,h/2+1);})}));
- lab.position.set(0,1.55,zz-.03);lab.rotation.y=Math.PI;scene.add(lab);}
 
 // ===== 로비 꾸밈 (2026-12-09 리디자인: 모던 한옥 스파) =====
 // 옆벽(x ±12) 안쪽에 오크 살 패널, 뒷벽(z 52) 엘리베이터 양옆 살 가림막, 가운데 물확(돌 물그릇+대나무 물대), 낮은 이끼 화단
 {const n=[],slat=new THREE.BoxGeometry(.06,H1-.2,.09);
- for(const sx of [-1,1])for(let z=32.2;z<41.6;z+=.28)n.push([sx*(12-T/2-.06),z,Math.PI/2]);
+ for(const sx of [-1,1])for(let z=32.2;z<(sx<0?47.2:41.6);z+=.28)n.push([sx*(12-T/2-.06),z,Math.PI/2]);
  for(const [a,b] of [[-11.6,-5],[5,11.6]])for(let x=a;x<b;x+=.28)n.push([x,52-T/2-.06,0]);
  const im=new THREE.InstancedMesh(slat,oakM,n.length);im.userData.dyn=1;n.forEach(([x,z,r],i)=>{dm.position.set(x,(H1-.2)/2+.1,z);dm.rotation.set(0,r,0);dm.scale.set(1,1,1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});scene.add(im);
  // 물확
