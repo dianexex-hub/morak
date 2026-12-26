@@ -53,7 +53,7 @@ def thick(M, th, w_ax, cuts=None):
     top = M + N*t[..., None]; bot = M - N*t[..., None]
     return np.concatenate([top, bot[:, 1:-1][:, ::-1]], 1), N
 
-def build(name, g, occ=(), dist=.07, strength=1.25, shade=(.52, .45, .40), smooth=True, only=None):
+def build(name, g, occ=(), dist=.07, strength=1.25, shade=(.58, .52, .47), smooth=True, only=None):
     V = np.concatenate(g.V); me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in V], [], g.F); me.update()
     for p in me.polygons: p.use_smooth = smooth
@@ -88,14 +88,14 @@ skin = ell_tree(HEAD_C, HEAD_R)
 # ---------- 짧은 머리: 정수리에서 내려오는 결, 이마 위 물결 앞머리, 볼까지 옆머리, 목덜미까지 뒷머리 ----------
 def hem_z(az, side=1.236, back=1.188):
     a = abs(math.degrees(az)); s = math.degrees(az)
-    fringe = 1.392 - .017*abs(math.sin(math.radians(s*2.6+38)))**1.4        # 이마 물결(넓은 물결 몇 개)
+    fringe = 1.383 - .017*abs(math.sin(math.radians(s*2.6+38)))**1.4        # 이마 물결(넓은 물결 몇 개)
     side = side + .003*math.cos(math.radians(a*9))
     back = back + .010*abs(math.sin(math.radians(s*3.0+15)))
     z = fringe + (side-fringe)*sst(44, 60, a)
     return z + (back-z)*sst(92, 122, a)
 def hair(name='hair_short', side=1.236, back=1.188, puff=0):
-    g = Geo(); na, G = 100, 20; rows = []
-    ts = [.02, .11, .22, .34, .46, .58, .70, .82, .93, .98, 1.0, .985]; offs = [1, 1, 1, 1, 1, 1, 1, 1, .92, .62, .25, -.25]
+    g = Geo(); na, G = 80, 20; rows = []
+    ts = [.02, .12, .23, .35, .48, .62, .78, .93, .98, 1.0, .985]; offs = [1, 1, 1, 1, 1, 1, 1, .92, .62, .25, -.25]
     for t, o in zip(ts, offs):
         row = []
         for i in range(na):
@@ -107,7 +107,7 @@ def hair(name='hair_short', side=1.236, back=1.188, puff=0):
                 h = (z-HEAD_C[2])/HEAD_R[2]; k_ = math.sqrt(max(1-h*h, 0)) if h > 0 else 1 - .10*sst(.35, 1.1, -h)
                 g_ = 1 + (.10*o + .025*(abs(math.cos(G*az/2 + .35*math.sin(3*az)))**.8 - 1)*sst(.05, .5, t)*max(o, 0))*(.35 + .65*sst(30, 70, a_))
                 row.append((math.sin(az)*HEAD_R[0]*k_*g_, -math.cos(az)*HEAD_R[1]*k_*g_, z + (.0135*o if h > .6 else 0))); continue
-            row.append(head_pt(az, el, .0135*o + .0034*groove*sst(.05, .5, t)*max(o, 0)))
+            row.append(head_pt(az, el, .0135*o + .0020*groove*sst(.05, .5, t)*max(o, 0)))
         rows.append(row)
     top = [[head_pt(0, math.pi/2, .0135)]*na]
     g.add(np.array(top + rows), color=None)
@@ -115,12 +115,12 @@ def hair(name='hair_short', side=1.236, back=1.188, puff=0):
     k = 0
     for i in range(len(rows)):
         for j in range(na):
-            az = -math.pi + 2*math.pi*(j+.5)/na; c = 1 - .16*(1-abs(math.cos(G*az/2 + .35*math.sin(3*az)))**.8)*sst(1, 5, i); g.C[k] = (c, c, c); k += 1
+            az = -math.pi + 2*math.pi*(j+.5)/na; c = 1 - .22*(1-abs(math.cos(G*az/2 + .35*math.sin(3*az)))**.8)*sst(1, 5, i); g.C[k] = (c, c, c); k += 1
     return build(name, g, [skin], .05, 1.0, (.62, .55, .52))
 
 # ---------- 양머리: 이마 바로 위까지 푹 덮는 두툼한 수건 + 양옆에 앞뒤로 긴 돌돌 말이(앞에서 소용돌이가 보임) ----------
 def yang():
-    g = Geo(); na = 56; rows = []
+    g = Geo(); na = 44; rows = []
     prof = [(1.0, .0), (.985, .36), (.93, .58), (.82, .765), (.66, .885), (.45, .96), (.22, .992), (.001, 1.0)][::-1]      # (가로 배율, 높이 비율) 정수리 → 테두리
     R = np.array([.178, .172]); z0, z1 = 1.334, 1.494
     def pt(rr, h, az, o=0):
@@ -133,7 +133,7 @@ def yang():
     g.add(rows)
     ws = [-1, -.95, -.84, 0, .84, .95, 1]
     for s in (-1, 1):
-        M = []; n = 52; turns = 2.55
+        M = []; n = 40; turns = 2.55
         for i in range(n):
             t = i/(n-1); th = t*turns*2*math.pi; r = .010 + .058*t
             a = math.pi*.30 + turns*2*math.pi - th                                  # 바깥 끝이 머리 위쪽 수건으로 이어지게
@@ -143,7 +143,7 @@ def yang():
 
 # ---------- 사우나 모자: 옆이 통통한 종 모양 펠트, 끝이 살짝 기울고, 얇은 챙에 빨간 바늘땀·♨ 자수·고리 ----------
 def sauna():
-    g = Geo(); seg = 48; zb, H = 1.316, .262
+    g = Geo(); seg = 40; zb, H = 1.316, .262
     prof = [(.0005, 1.0), (.018, .994), (.034, .972), (.053, .92), (.078, .83), (.103, .70), (.126, .54), (.144, .37), (.157, .21), (.165, .09), (.169, .035), (.180, .016), (.193, .011), (.1985, .004), (.1985, -.006), (.192, -.012), (.176, -.008), (.160, .03)]
     lean = lambda h: .042*max(0, h)**2.2
     def pt(r, h, a): return (math.sin(a)*r + lean(h), -math.cos(a)*r, zb + H*h + (.004*math.sin(a*2+.6)*sst(.15, .2, r)))
@@ -153,11 +153,11 @@ def sauna():
     hs = np.array([p[1] for p in prof[:11]])[::-1]; rs = np.array([p[0] for p in prof[:11]])[::-1]
     def surf(u, z):                                                             # 앞면 위의 점(u = 옆으로 간 거리)
         h = (z-zb)/H; r = np.interp(h, hs, rs) + .0012; return pt(r, h, u/r)
-    cx, cz = 0, 1.405
+    cx, cz, k = .010, 1.400, 1.18
     bowl = [(math.cos(t)*.034, -math.sin(t)*.023) for t in np.linspace(0, math.pi, 13)] + [(-math.cos(t)*.034, -math.sin(t)*.007) for t in np.linspace(0, math.pi, 11)[1:-1]]
-    g.tube([surf(cx+x, cz+z) for x, z in bowl], .0021, RED, 5, closed=True)
+    g.tube([surf(cx+k*x, cz+k*z) for x, z in bowl], .0021, RED, 5, closed=True)
     for x0, z0, L in ((-.017, .006, .026), (0, .006, .034), (.017, .006, .026)):
-        g.tube([surf(cx + x0 + .0045*math.sin(t*2*math.pi), cz + z0 + L*t) for t in np.linspace(0, 1, 9)], .0021, RED, 5)
+        g.tube([surf(cx + k*(x0 + .0045*math.sin(t*2*math.pi)), cz + k*(z0 + L*t)) for t in np.linspace(0, 1, 9)], .0021, RED, 5)
     tx = lean(1); g.tube([(tx + math.sin(a)*.0095, 0, zb + H + .010 + math.cos(a)*.0135) for a in np.linspace(0, 2*math.pi, 14, endpoint=False)], .0026, RED, 5, closed=True)
     return build('hat_sauna', g, [skin], .05, 1.1)
 
@@ -173,10 +173,10 @@ def fold():
     path = np.array(path); t = np.gradient(path, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); n = np.stack([-t[:, 1], t[:, 0]], 1)
     ring = np.concatenate([path + n*th, (path[-1:] + t[-1:]*th*.9), (path - n*th)[::-1], (path[:1] - t[:1]*th*.9)])
     W = .120; stripes = [(.072, .085), (.092, .097)]
-    xs = sorted(set([-W, -W*.985, -.09, -.055, -.02, .02, .05] + [v for s in stripes for v in s] + [.108, W*.985, W]))
+    xs = sorted(set([-W, -W*.985, -.10, -.075, -.05, -.025, 0, .025, .05] + [v for s in stripes for v in s] + [.108, W*.985, W]))
     def pt(x, y, z, sc=1):
         bend = .042*(x/W)**2; rr = 1 + .03*(x/W)**2
-        return (x*(1 - .02*z/.06) + .003*math.sin(z*90), y*rr*sc + .006 + .003*math.sin(z*70+x*12), 1.464 + z*(1+.10*abs(x/W)) - bend - .10*y**2/.08 + .0012*math.sin(x*60))
+        return (x*(1 - .02*z/.06) + .003*math.sin(z*90), y*rr*sc + .006 + .003*math.sin(z*70+x*12), 1.464 + z*(1+.10*(x/W)**2) - bend - .10*y**2/.08)
     P = []
     for x in xs:
         shr = .55 if abs(x) >= W else 1

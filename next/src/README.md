@@ -16,7 +16,7 @@
 | `building.js` | 건물(벽·바닥·계단·로비·프런트·키오스크·탈의실·실내탕·식당·2층 방), 문 |
 | `sauna-outdoor.js` | 지하 찜질방, 바깥 매점, 동상, 세신 코너 |
 | `avatar.js` | 아바타: 꾸미기 목록·`applyLook`·`build*`·`setOutfit`, 가상 손님·NPC |
-| `nx-avatar.js` | 한 덩어리 4.5등신 아바타(`nxUpgrade`, `nxAnim`, `nxFit`), 수건 모자·목수건 `hats.glb` 불러오기 |
+| `nx-avatar.js` | 한 덩어리 4.5등신 아바타(`nxUpgrade`, `nxAnim`, `nxFit`), 머리카락·수건 모자·목수건 `hats.glb` 불러오기. 치수는 `next/tools/body_shape.py`와 같아야 함 |
 | `me-bubble.js` | 내 아바타 `me`, 말풍선 |
 | `audio.js` | 효과음·배경음(전부 Web Audio 합성) |
 | `player.js` | 시간·하늘 갱신, 플레이어 조작, 계단, 충돌 |

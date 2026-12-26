@@ -20,7 +20,7 @@ except ImportError:
 step = .0085
 xs = np.arange(-.72, .72+step, step); ys = np.arange(-.30, .30+step, step); zs = np.arange(-.02, 1.50+step, step)
 G = np.stack(np.meshgrid(xs, ys, zs, indexing='ij'), -1)
-vol = field(G).astype(np.float32)
+vol = body_field(G).astype(np.float32)
 verts, faces, _, _ = marching_cubes(vol, 0.0, spacing=(step, step, step))
 verts = verts + np.array([xs[0], ys[0], zs[0]])
 me = bpy.data.meshes.new('morak_body'); me.from_pydata(verts.tolist(), [], faces[:, ::-1].tolist()); me.update()
@@ -28,7 +28,7 @@ ob = bpy.data.objects.new('morak_body', me); col.objects.link(ob)
 bpy.context.view_layer.objects.active = ob; ob.select_set(True)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=.0005)
 bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
-dec = ob.modifiers.new('d', 'DECIMATE'); dec.ratio = 3300 / len(me.polygons)
+dec = ob.modifiers.new('d', 'DECIMATE'); dec.ratio = 2100 / len(me.polygons)
 bpy.ops.object.modifier_apply(modifier='d')
 bm = bmesh.new(); bm.from_mesh(me)
 def cut(co, no):
@@ -38,6 +38,12 @@ for z in (Z_HEM, KNEE_Z, Z_ANK, Z_NECK, Z_CRO): cut((0, 0, z), (0, 0, 1))      #
 for s_ in (-1, 1):
     cut((s_*X_SHD, 0, 0), (1, 0, 0))
     for t in (C_SLV, C_WRIST): cut(Vector(sh(s_) + adir(s_)*t), Vector(adir(s_)))   # 반팔·손목
+NBODY = len(bm.verts)
+# 머리는 따로 매끈한 달걀형 공으로 만들어 목 위에 얹음(몸과 녹여 붙이면 턱선이 뭉개짐). 이 뒤 정점은 전부 머리
+sp = bmesh.new(); bmesh.ops.create_uvsphere(sp, u_segments=36, v_segments=22, radius=1.0)
+vs = [bm.verts.new(Vector(HEAD_C + HEAD_R*np.array(v.co))) for v in sp.verts]
+for f in sp.faces: bm.faces.new([vs[v.index] for v in f.verts])
+sp.free(); bm.verts.index_update()
 bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
 for p in me.polygons: p.use_smooth = True
 print('tris', sum(len(p.vertices)-2 for p in me.polygons), 'verts', len(me.vertices))
@@ -55,16 +61,18 @@ def zone_of(p, near, s):
     if p.z < Z_ANK: return 0
     if p.z < Z_CRO: return 5 if p.z > KNEE_Z else 6
     return 1 if p.z > Z_HEM else 4                      # 0 피부 1 윗몸 2 위팔 3 아래팔 4 골반 5 허벅지 6 정강이
+def near_of(d, is_head):
+    return 'head' if is_head else min((k for k in d if k != 'head'), key=lambda k: float(d[k]))
 ZONE = {}
 weights = []
 ARMW = {}
 for v in me.vertices:
-    p = v.co; d = parts(pa(p)); near = min(d, key=lambda k: float(d[k]))
+    p = v.co; d = parts(pa(p)); near = near_of(d, v.index >= NBODY)
     s = -1 if p.x < 0 else 1; k = 'L' if s < 0 else 'R'
     ZONE[v.index] = zone_of(p, near, s)
     w = {'body': 1.0}
     # 머리는 통째로 돌고, 목은 턱 밑에서만 조금 따라감
-    wh = 1.0 if near == 'head' else sst(NECK_Z-.025, NECK_Z+.02, p.z)
+    wh = 1.0 if near == 'head' else sst(NECK_Z-.01, NECK_Z+.04, p.z)
     if wh > 0: w['head'] = wh
     t_ = arm_t(p, s); wa = 0
     if wh == 0:
@@ -85,7 +93,7 @@ for v in me.vertices:
 
 uv = me.uv_layers.new(name='UVMap')
 for poly in me.polygons:
-    c = Vector(poly.center); d = parts(pa(c)); near = min(d, key=lambda k: float(d[k])); s = -1 if c.x < 0 else 1
+    c = Vector(poly.center); d = parts(pa(c)); near = near_of(d, poly.vertices[0] >= NBODY); s = -1 if c.x < 0 else 1
     wa_ = sum(ARMW[vi] for vi in poly.vertices)/len(poly.vertices)
     z = zone_of(c, near, s)
     for li in poly.loop_indices: uv.data[li].uv = ((z+.5)/8, .5)
@@ -93,7 +101,7 @@ for poly in me.polygons:
 # ---------- 그늘 정점 색: 턱 밑·겨드랑이·가랑이를 따뜻하게 ----------
 from mathutils.bvhtree import BVHTree
 tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
-AOC = ao_colors([v.co for v in me.vertices], [v.normal for v in me.vertices], [tree], .16, 1.15)
+AOC = ao_colors([v.co for v in me.vertices], [v.normal for v in me.vertices], [tree], .13, 1.1)
 ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
 for i, c in enumerate(AOC): ca.data[i].color = (*c, 1)
 me.color_attributes.active_color = ca
