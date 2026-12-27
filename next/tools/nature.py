@@ -44,6 +44,7 @@ M_BARK  = mat_noise('bark', (0.22, 0.15, 0.10), 14, .35)
 M_PBARK = mat_noise('pine_bark', (0.26, 0.17, 0.12), 10, .3)
 M_MAPLE = mat_noise('maple_leaf', (0.92, 0.22, 0.06), 9, .22, c2=(1.0, 0.56, 0.08), mix_scale=1.2)
 M_PINE  = mat_noise('pine_leaf', (0.09, 0.20, 0.12), 11, .35, c2=(0.13, 0.25, 0.11), mix_scale=1.0)
+M_POT = bpy.data.materials.new('plant_pot'); M_SOIL = bpy.data.materials.new('plant_soil'); M_PLEAF = bpy.data.materials.new('plant_leaf')
 M_STONE = mat_noise('lantern_stone', (0.76, 0.73, 0.67), 7, .18, c2=(0.52, 0.56, 0.40), mix_scale=2.2)
 M_GLOW  = bpy.data.materials.new('glow')
 
@@ -194,8 +195,9 @@ def build_pine(name='pine', tiers=7, spikes=11, trunk_vis=1.0):
     rnd = random.Random(3 if name == 'pine' else 8)
     def add(n0, m): fm.extend([m]*(len(bm.faces)-n0))
     n0 = len(bm.faces)
-    tp = bez((0, 0, 0), (.05, .03, PINE_H*.5), (0, 0, PINE_H*.97), 9)
-    sweep_to(bm, tp, [.30 - .26*(i/8)**.7 if i else .34 for i in range(9)], 7); add(n0, M_PBARK)
+    NP = 5 if name == 'pine' else 9   # 먼 뒷산 소나무는 줄기도 가볍게
+    tp = bez((0, 0, 0), (.05, .03, PINE_H*.5), (0, 0, PINE_H*.97), NP)
+    sweep_to(bm, tp, [.30 - .26*(i/(NP-1))**.7 if i else .34 for i in range(NP)], 5 if name == 'pine' else 7); add(n0, M_PBARK)
     for t in range(tiers):
         f = t/(tiers-1)
         z0 = PINE_H*(.14 + .70*f); r = 2.35*(1-.78*f) + .12; h = PINE_H*(.27 - .10*f)
@@ -263,6 +265,47 @@ def build_bamboo():
                         w = [bm.verts.new(v.co + Vector((0, 0, .002))) for v in (v0, v1, v2, v3)]
                         n0 = len(bm.faces); bm.faces.new((v0, v1, v2, v3)); bm.faces.new((w[3], w[2], w[1], w[0])); add(n0, M_BAMB)
     o = new_obj('bamboo', bm); assign(o, fm)
+    for p in o.data.polygons: p.use_smooth = False
+    return o
+
+# ---------- 낮은 덤불 (마당 화단용, 가로 약 1.4m · 높이 약 1.1m) ----------
+M_BUSH = mat_leaf('bush_leaf', (0.07, 0.22, 0.09), (0.16, 0.34, 0.12), (0.30, 0.45, 0.14), 7, 34)
+def build_bush():
+    bm = bmesh.new(); rnd = random.Random(31)
+    cl = [((0, 0, .46), .62, .78), ((-.42, .08, .40), .46, .8), ((.44, -.06, .42), .48, .8), ((.1, .3, .42), .4, .8), ((-.1, -.3, .40), .4, .8), ((0, 0, .85), .42, .8), ((-.3, -.1, .7), .34, .8), ((.3, .1, .72), .34, .8)]
+    for i, (c, r, sq) in enumerate(cl):
+        g = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1)['verts']; off = Vector((i*2.3, i*1.7, i*3.1))
+        for v in g:
+            d = v.co.normalized(); n = noise.noise(d*1.6 + off)
+            v.co = Vector((d.x*r, d.y*r*.9, d.z*r*sq))*(1 + .2*n) + Vector(c)
+        spiky(bm, g, .86, 1.2)
+    o = new_obj('bush', bm); o.data.materials.append(M_BUSH)
+    for p in o.data.polygons: p.use_smooth = True
+    return o
+
+# ---------- 화분 식물 (로비·엘리베이터 앞: 흰 화분 + 휘어진 큰 잎, 높이 약 1.5m) ----------
+def build_plant():
+    bm = bmesh.new(); fm = []; rnd = random.Random(41)
+    def add(n0, m): fm.extend([m]*(len(bm.faces)-n0))
+    n0 = len(bm.faces)   # 화분: 둥근 몸통 + 도톰한 입술 + 흙
+    sweep_to(bm, [(0, 0, 0), (0, 0, .03), (0, 0, .5), (0, 0, .58), (0, 0, .6)], [.20, .26, .34, .37, .30], 12); add(n0, M_POT)
+    n0 = len(bm.faces); sweep_to(bm, [(0, 0, .55), (0, 0, .57)], [.31, .31], 10); add(n0, M_SOIL)
+    for k in range(9):
+        a = k*2.4 + rnd.uniform(-.2, .2); up = rnd.uniform(.85, 1.15) if k < 4 else rnd.uniform(.45, .75)
+        ln = rnd.uniform(.7, 1.0) if k < 4 else rnd.uniform(.55, .8); W = rnd.uniform(.17, .22)
+        base = Vector((math.cos(a)*.06, math.sin(a)*.06, .57)); out = Vector((math.cos(a), math.sin(a), 0))
+        pts = [base + out*ln*(.55*t + .35*t*t) + Vector((0, 0, up*(1.25*t - .55*t*t)*ln*.9)) for t in [i/5 for i in range(6)]]
+        side = Vector((-out.y, out.x, 0))
+        L = []; R = []; L2 = []; R2 = []
+        for i, p in enumerate(pts):
+            t = i/5; w = W*(math.sin(math.pi*(.12 + .88*t))**.8)*(1.0 if i else .15)
+            L.append(bm.verts.new(p + side*w)); R.append(bm.verts.new(p - side*w))
+            L2.append(bm.verts.new(p + side*w + Vector((0, 0, .003)))); R2.append(bm.verts.new(p - side*w + Vector((0, 0, .003))))
+        n0 = len(bm.faces)
+        for i in range(5):
+            bm.faces.new((L[i], R[i], R[i+1], L[i+1])); bm.faces.new((L2[i+1], R2[i+1], R2[i], L2[i]))
+        add(n0, M_PLEAF)
+    o = new_obj('plant', bm); assign(o, fm)
     for p in o.data.polygons: p.use_smooth = False
     return o
 
@@ -364,11 +407,11 @@ def build_lantern():
     gl = new_obj('lantern_glow', bm); gl.data.materials.append(M_GLOW)
     return o, gl
 
-maple = build_maple(); pine = build_pine('pine', 6, 6); pinehi = build_pine('pine_hi', 9, 14); bamboo = build_bamboo(); lant, glow = build_lantern()
+maple = build_maple(); pine = build_pine('pine', 5, 6); pinehi = build_pine('pine_hi', 9, 14); bamboo = build_bamboo(); bush = build_bush(); plant = build_plant(); lant, glow = build_lantern()
 # 굽기 동안 서로 그늘이 안 지게 떨어뜨려 놓음
-maple.location = (0, 0, 0); pine.location = (14, 0, 0); pinehi.location = (28, 0, 0); bamboo.location = (-14, 0, 0); lant.location = (-8, 0, 0); glow.location = (-8, 0, 0)
-ALL = (maple, pine, pinehi, bamboo, lant)
-BAKED = (maple, pine, pinehi, lant)   # 대나무는 굽지 않고 색 칸(팔레트)만 씀 — 잎 하나하나가 작은 조각이라 굽기엔 낭비
+maple.location = (0, 0, 0); pine.location = (14, 0, 0); pinehi.location = (28, 0, 0); bamboo.location = (-14, 0, 0); bush.location = (-22, 0, 0); plant.location = (-30, 0, 0); lant.location = (-8, 0, 0); glow.location = (-8, 0, 0)
+ALL = (maple, pine, pinehi, bamboo, bush, plant, lant)
+BAKED = (maple, pine, pinehi, bush, lant)   # 대나무는 굽지 않고 색 칸(팔레트)만 씀 — 잎 하나하나가 작은 조각이라 굽기엔 낭비
 for o in ALL:
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     for m in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
@@ -382,7 +425,7 @@ bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(55), island_margin=.004)
 bpy.ops.object.mode_set(mode='OBJECT')
 # 텍스처 자리 나누기: 멀리서 보는 소나무는 작게, 가까이 보는 석등은 크게
-for o, k in ((pine, .5), (pinehi, .9), (lant, 1.8), (maple, 1.2)):
+for o, k in ((pine, .5), (pinehi, .9), (lant, 1.8), (maple, 1.2), (bush, .8)):
     for d in o.data.uv_layers.active.data: d.uv *= k
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
 bpy.ops.uv.pack_islands(rotate=True, margin=.004)
@@ -397,6 +440,13 @@ for pl in bamboo.data.polygons:
     k = _r.randrange(4) if isleaf else 0
     uv = (.955 + .012*k, .995) if isleaf else (.955, .975)
     for li in pl.loop_indices: bamboo.data.uv_layers.active.data[li].uv = uv
+plant.data.uv_layers.new(name='UVMap')
+for pl in plant.data.polygons:
+    nm = plant.data.materials[pl.material_index].name
+    uv = {'plant_pot': (.955, .945), 'plant_soil': (.955 + .012*0, .945 - .0)}.get(nm)
+    if nm == 'plant_soil': uv = (.975, .945)
+    if nm == 'plant_leaf': uv = (.955 + .012*(pl.index % 2), .995)
+    for li in pl.loop_indices: plant.data.uv_layers.active.data[li].uv = uv
 img = bpy.data.images.new('nature_bake', TEX, TEX, alpha=False)
 for o in BAKED:
     for m in o.data.materials:
@@ -414,7 +464,7 @@ import numpy as np
 buf = np.zeros(TEX*TEX*4, dtype=np.float32); img.pixels.foreach_get(buf); buf = buf.reshape(TEX, TEX, 4)
 def paint(u, v, c, r=10): # 한 칸(상하 뒤집힘 없음: Blender 이미지 y=0이 아래)
     x = int(u*TEX); y = int(v*TEX); buf[y-r:y+r+1, x-r:x+r+1, :3] = np.array(c)**(1/2.2) ; buf[y-r:y+r+1, x-r:x+r+1, 3] = 1
-paint(.955, .975, PAL_CULM)
+paint(.955, .975, PAL_CULM); paint(.955, .945, (.93, .90, .84)); paint(.975, .945, (.20, .13, .09))
 for k, c in enumerate(PAL_LEAF): paint(.955 + .012*k, .995, c)
 img.pixels.foreach_set(buf.reshape(-1)); img.update()
 img.filepath_raw = OUT + '/nature_bake.png'; img.file_format = 'PNG'; img.save()

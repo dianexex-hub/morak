@@ -171,6 +171,15 @@ if(!NX.old){
    inst(geo('bamboo'),sway,cl,([x,z],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*4.7+z*1.9)%6.28,0);dm.scale.setScalar(.85+((i*37)%10)/40);});
    NXFOREST.bamOld.forEach(m=>m.visible=false);
   }
+  // 화분 식물(로비·엘리베이터 앞)과 한옥 마당 덤불: 예전 상자·공 모양은 숨기고 Blender 모형으로
+  if(typeof NXPLANTS!=='undefined'&&NXPLANTS.length){
+   inst(geo('plant'),sway,NXPLANTS,([x,z,y],i)=>{dm.position.set(x,y,z);dm.rotation.set(0,(x*6.1+z*2.7)%6.28,0);dm.scale.setScalar(1.05);});
+   NXPLANTS.forEach(a=>a[3].forEach(m=>m.visible=false));
+  }
+  if(typeof NXBUSH!=='undefined'&&NXBUSH.length){
+   inst(geo('bush'),mat,NXBUSH,([x,y,z],i)=>{dm.position.set(x,y,z);dm.rotation.set(0,Math.PI/2+i*.5,0);dm.scale.set(1.0,1.0,1.0);});
+   NXBUSH.forEach(a=>a[3].visible=false);
+  }
   NX.loaded.push('nature.glb');
  },undefined,e=>{console.warn('NEXT 나무·석등 불러오기 실패',e);back();});
 }
