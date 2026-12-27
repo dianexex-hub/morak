@@ -9,8 +9,8 @@
   const per=p.type==='circle'?2*Math.PI*p.r:2*(p.w+p.d);
   if(rk.filter(o=>Math.abs(edge(o.position.x,o.position.z))<.9).length>=per*.6)return; // 이미 돌로 둘러싼 탕
   const pts=[];
-  if(p.type==='circle'){const n=Math.max(10,Math.round(p.r*5.5));for(let k=0;k<n;k++){const a=k/n*Math.PI*2+rnd(-.05,.05),rr=p.r+rnd(.2,.45);pts.push([p.x+Math.cos(a)*rr,p.z+Math.sin(a)*rr]);}}
-  else{const hw=p.w/2+.35,hd=p.d/2+.35,per=2*(hw+hd)*2,n=Math.max(12,Math.round(per/.75));for(let k=0;k<n;k++){let u=k/n*per,x,z;
+  if(p.type==='circle'){const n=Math.max(10,Math.round(p.r*7.5));for(let k=0;k<n;k++){const a=k/n*Math.PI*2+rnd(-.05,.05),rr=p.r+rnd(.2,.45);pts.push([p.x+Math.cos(a)*rr,p.z+Math.sin(a)*rr]);}}
+  else{const hw=p.w/2+.35,hd=p.d/2+.35,per=2*(hw+hd)*2,n=Math.max(12,Math.round(per/.55));for(let k=0;k<n;k++){let u=k/n*per,x,z;
    if(u<2*hw){x=-hw+u;z=-hd;}else if((u-=2*hw)<2*hd){x=hw;z=-hd+u;}else if((u-=2*hd)<2*hw){x=hw-u;z=hd;}else{u-=2*hw;x=-hw;z=hd-u;}pts.push([p.x+x+rnd(-.08,.08),p.z+z+rnd(-.08,.08)]);}}
   pts.forEach(([x,z])=>{const s=rnd(.4,.7);rock(x,s*.22,z,s*1.05,s*.5,s*.9);});});}
 {const list=scene.children.filter(o=>o.isMesh&&o.geometry===rockGeo);

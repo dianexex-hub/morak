@@ -115,7 +115,7 @@ while a < 2*math.pi:
         boulder(pol(a, r, sz[2]*.3), sz, -a+random.uniform(-.4,.4), M_ROCK2 if i % 3 == 0 else M_ROCK, i)
         if random.random() < .45:                 # 바깥쪽 둘째 줄 작은 돌
             s2 = s*.55; boulder(pol(a+.05, r+s*1.05, s2*.2), (s2*1.2, s2, s2*.6), random.uniform(0,6), M_ROCK, i+100)
-    a += s*1.7/R + .02; i += 1
+    a += s*1.1/R + .01; i += 1   # 2026-12-27 더 촘촘히(예전 1.7/+.02)
 # 뒤쪽 큰 경관석 3개
 for j, (aa, rr, sz) in enumerate([(-1.55, 8.4, (1.5,1.2,1.5)), (-1.2, 8.5, (1.1,1.0,1.05)), (-1.95, 8.3, (1.0,.9,.8))]):
     boulder(pol(aa, rr, sz[2]*.35), sz, aa, M_ROCK2, 300+j)

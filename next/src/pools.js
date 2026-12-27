@@ -54,7 +54,7 @@ pools.forEach(p=>{
  for(let k=0;k<2;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.09,1.1),wfMat);s.position.set(.78,.62,0);s.rotation.y=k*Math.PI/2;g.add(s);}
  scene.add(g);circles.push({x:E.x,z:E.z,r:.25,lv:0});spouts.push({x:E.x+(-u[0])*.78,z:E.z+(-u[1])*.78});
 });
-nxLoad('rotenburo.glb',()=>{const p=pools[0],n=Math.round(p.r*5.5);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,rr=p.r+rnd(.15,.45),s=rnd(.45,.85);rock(p.x+Math.cos(a)*rr,s*.25,p.z+Math.sin(a)*rr,s*1.1,s*.6,s);}},g=>{const M=ZMOVE.main;g.scale.set(M.k,1.12,M.k);g.position.set(M.to[0]-M.at[0]*M.k,0,M.to[1]-M.at[1]*M.k);}); // 숲속으로 옮기며 키움(zonedef.js)
+nxLoad('rotenburo.glb',()=>{const p=pools[0],n=Math.round(p.r*7.5);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,rr=p.r+rnd(.15,.45),s=rnd(.45,.85);rock(p.x+Math.cos(a)*rr,s*.25,p.z+Math.sin(a)*rr,s*1.1,s*.6,s);}},g=>{const M=ZMOVE.main;g.scale.set(M.k,1.12,M.k);g.position.set(M.to[0]-M.at[0]*M.k,0,M.to[1]-M.at[1]*M.k);}); // 숲속으로 옮기며 키움(zonedef.js)
 // floating mandarins in 귤탕
 const juiceP=pools[4];const mandarins=[];
 const mandM=lam(0xff8a1c,{emissive:0x3a1400}),leafM=lam(0x3f8a2e);
