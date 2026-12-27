@@ -21,7 +21,7 @@
 | `audio.js` | 효과음·배경음(전부 Web Audio 합성) |
 | `player.js` | 시간·하늘 갱신, 플레이어 조작, 계단, 충돌 |
 | `intro.js` | 첫 화면 인트로 B(밤 노천탕)/C(동네 목욕탕 카운터) 접속마다 무작위(`?intro=b`·`c`로 고정) |
-| `ui.js` | 공지·질문·자막, 매점·태그·배부름, 호출벨, 626호, 버전 알림, 들어가기 |
+| `ui.js` | 공지·질문·자막, 매점·태그·배부름(음식 사진 `NXI`: snack_items.webp), 호출벨, 626호, 버전 알림, 들어가기 |
 | `kiosk.js` | 셀프 체크인 키오스크 UI |
 | `gyul.js` | 귤탕: 껍질 통, 농부+말, 순찰, 배달, 귤 까기 미니게임 |
 | `online.js` | 온라인(P2P) 탕방, 상태 주고받기 |
@@ -42,6 +42,9 @@
 | `front.js` | 지배인 심 동작, 수건 받아야 입장 |
 | `dine2.js` | 식당 2차: 쟁반·그릇 모형(손에 듦·테이블·김), 손님 NPC 3명(공유 시계), 벽 TV·호출번호 전광판·신문 꽂이, 주방 소리 |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`, 색은 Blender에서 구움, 34m 밖은 가벼운 모형)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
+| `food.js` | 식당 음식 모형: 쟁반 모형을 Blender `assets/food.glb`(`tools/food.py`)로 바꿔 끼움(메뉴 22종+옵션, 공용 부품 합치기·캐시), 메뉴판 사진 `assets/dine_menu.jpg` 불러오기(dine.js `DINE.mtDraw`로 다시 그림) |
+| `showcase.js` | 식당 입구 양옆 유리 음식 견본 진열장 둘(틀 `assets/showcase.glb`, 안 음식은 food.js 모형 재사용, 가격표·유리·충돌) |
+| `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `b1rework.js` | 지하 찜질방 정리(2026-12-26): 엘리베이터 벽 안, 계단 수건 게이트, 방 앉는 자리, 열기·소금 불빛·낮잠 연출, 바닥 질감, 천장 한지 등 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
 | `furniture.js` | 본채 소파·식당 식탁·의자를 Blender 모형(`assets/furniture.glb`)으로 바꿔 끼움 |

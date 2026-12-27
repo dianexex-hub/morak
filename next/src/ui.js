@@ -21,6 +21,14 @@ function nearMat(){if(level===2)return nearLounger();if(level===1)return nearSle
 // ---- shop: items, wristband tag, fullness ----
 // 💃 울랄라! 스낵바 (SNACK, 2026-12-09) — 메뉴는 claude/울랄라스낵바_메뉴구성안.md. 계절 메뉴는 KST 날짜로 자동(겨울 12~2월 w / 여름 6~8월 s)
 // t: drink(음료 1점) · tea(차 .5) · snack/egg/ice(간식 2) · ramen(컵라면 2, 3분) · set · item(목욕용품). o: 야외점에도 있음
+// ===== 🍽 음식 사진(Blender, 2026-12-27): assets/snack_items.webp (24칸 6열, 192px, 투명) =====
+// 마시기·먹기 그림과 매점·식당 메뉴 아이콘으로 씀. 순서는 next/tools/food.py ITEM_ORDER와 같아야 함. 사진이 안 오면(?v4·실패) 예전 SVG·이모지 그대로.
+const NXI={im:null,url:{},ord:['sikhye','banana','coffee','berry','ion','misu','greentea','ssang','daechu','yuja','sujeong','soda','beer','makgeolli','potato','goguma','hotbar','ttbk','squid','egg','monaka','jjujju','bingsu','ramen']};
+if(!NX.old){const im=new Image();im.onload=()=>{NXI.im=im;};im.src='assets/snack_items.webp';}
+function nxiUrl(k){const i=NXI.ord.indexOf(k);if(!NXI.im||i<0)return null;if(!NXI.url[k]){const c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(NXI.im,(i%6)*192,((i/6)|0)*192,192,192,0,0,192,192);NXI.url[k]=c.toDataURL('image/png');}return NXI.url[k];}
+function nxiSet(el,k){const u=nxiUrl(k);if(!u){el.classList.remove('img');el.setAttribute('viewBox','0 0 110 240');return false;}el.classList.add('img');el.setAttribute('viewBox','0 0 192 192');el.innerHTML=`<image href="${u}" width="192" height="192"/>`;return true;}
+function nxiIcon(k){const i=NXI.ord.indexOf(k);return NX.old||i<0?'':`<i class="ic" style="background-position:-${(i%6)*36}px -${((i/6)|0)*36}px"></i>`;}
+const nxiName=n=>n.replace(/^\S+\s/,'');
 const ITEMS=[
  {sec:'🎁 세트'},{k:'setA',n:'🍚🥚 국룰 세트',p:'4,500',t:'set',of:['sikhye','egg'],msg:'식혜에 계란, 이게 국룰이지'},{k:'setB',n:'💃 울랄라 세트',p:'7,000',t:'set',of:['ramen','egg','sikhye'],msg:'울랄라~! 💃'},
  {sec:'🧊 시원한 음료'},{k:'sikhye',n:'🍚 살얼음 식혜',p:'3,000',t:'drink',o:1},{k:'banana',n:'🍌 바나나우유',p:'1,800',t:'drink',o:1},{k:'coffee',n:'☕ 커피우유',p:'1,800',t:'drink',o:1},
@@ -40,7 +48,7 @@ function buildMenu(kind){shopKind=kind;const out=kind==='out',ss=kstSeason();
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};let buf='';
  ITEMS.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}
   if(it.season&&it.season!==ss)return;if(out&&!it.o)return;
-  buf+=`<button data-k="${it.k}">${it.n}${it.season?`<em style="font-size:9px;color:#c0392b;font-style:normal"> ${it.season==='w'?'겨울':'여름'} 한정</em>`:''}<small>${it.p}원</small></button>`;cnt++;});flush();
+  buf+=`<button data-k="${it.k}">${nxiIcon(it.k)?nxiIcon(it.k)+nxiName(it.n):it.n}${it.season?`<em style="font-size:9px;color:#c0392b;font-style:normal"> ${it.season==='w'?'겨울':'여름'} 한정</em>`:''}<small>${it.p}원</small></button>`;cnt++;});flush();
  $('menu').innerHTML=h;$('menuX').onclick=()=>$('menu').classList.remove('show');
  document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>buyItem(ITEMS.find(i=>i.k===b.dataset.k)));}
 $('shopBtn').onclick=()=>{const m=$('menu');if(m.classList.contains('show')){m.classList.remove('show');return;}
@@ -79,12 +87,12 @@ const RAMEN={on:false,t:0};
 function ramenStart(){RAMEN.on=true;RAMEN.t=180;pourSnd();popText('정수기에서 뜨거운 물 쪼르륵… 뚜껑 덮고 3분');$('ramenT').style.display='block';$('ramenBtn').classList.add('show');}
 function ramenFrame(dt){if(!RAMEN.on)return;const was=RAMEN.t;RAMEN.t=Math.max(0,RAMEN.t-dt);$('ramenT').textContent=RAMEN.t>0?`🍜 컵라면 ${Math.floor(RAMEN.t/60)}:${String(Math.floor(RAMEN.t%60)).padStart(2,'0')}`:'🍜 다 됐다!';
  if(was>0&&RAMEN.t<=0){chimeSnd&&chimeSnd();popText('🍜 다 됐다!');}$('ramenBtn').classList.add('show');}
-function eatEmoji(e){const el=$('drink');el.classList.remove('go','eat');void el.getBoundingClientRect();el.innerHTML=`<text x="55" y="150" font-size="90" text-anchor="middle">${e}</text>`;el.classList.add('eat');crunch();}
+function eatEmoji(e,k){const el=$('drink');el.classList.remove('go','eat');void el.getBoundingClientRect();if(!(k&&nxiSet(el,k))){el.classList.remove('img');el.setAttribute('viewBox','0 0 110 240');el.innerHTML=`<text x="55" y="150" font-size="90" text-anchor="middle">${e}</text>`;}el.classList.add('eat');crunch();}
 function consume(it,done){const el=$('drink');
  if(it.t==='ramen'){ramenStart();eatAdd('ramen');done();return;}
- if(it.t==='egg'){el.classList.remove('go','eat');void el.getBoundingClientRect();el.innerHTML=eggSVG;el.classList.add('eat');crunch();eatAdd('egg');setTimeout(()=>{popText('톡톡 까서 소금 콕! 노른자가 갈색이다');done();},2300);return;}
- if(it.e){eatEmoji(it.e);eatAdd(it.t);if(it.k==='squid')setTimeout(()=>showSub('(옆 손님) 어디서 오징어 냄새…?',2400),2600);setTimeout(()=>{popText(it.msg);done();},2300);return;}
- el.classList.remove('go','eat');void el.getBoundingClientRect();el.innerHTML=drinkSVG(it.k);el.classList.add('go');gulp();eatAdd(it.t);
+ if(it.t==='egg'){el.classList.remove('go','eat');void el.getBoundingClientRect();if(!nxiSet(el,'egg'))el.innerHTML=eggSVG;el.classList.add('eat');crunch();eatAdd('egg');setTimeout(()=>{popText('톡톡 까서 소금 콕! 노른자가 갈색이다');done();},2300);return;}
+ if(it.e){eatEmoji(it.e,it.k);eatAdd(it.t);if(it.k==='squid')setTimeout(()=>showSub('(옆 손님) 어디서 오징어 냄새…?',2400),2600);setTimeout(()=>{popText(it.msg);done();},2300);return;}
+ el.classList.remove('go','eat');void el.getBoundingClientRect();if(!nxiSet(el,it.k))el.innerHTML=drinkSVG(it.k);el.classList.add('go');gulp();eatAdd(it.t);
  let msg=DR[it.k].msg;if(it.k==='banana'&&nearBananaBath())msg='…자기 자신을 마시는 기분';
  setTimeout(()=>{popText(msg);if(it.k==='sikhye')setTimeout(()=>popText('(컵을 털어 본다) …밥알 세 톨 남았다'),1800);done();},2400);}
 function buyItem(it){if(!it||busy)return;$('menu').classList.remove('show');

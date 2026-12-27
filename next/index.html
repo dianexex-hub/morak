@@ -74,6 +74,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:va
 #menu .sec{font-size:12px;font-weight:700;opacity:.65;margin:10px 2px 5px}
 #menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #menu button{border:0;border-radius:12px;padding:10px 8px;font:500 14px 'Noto Sans KR';cursor:pointer;color:#3a2a20;background:#efe6d6}
+#menu .ic{display:block;width:36px;height:36px;margin:0 auto 2px;background:url(assets/snack_items.webp) 0 0/216px 144px no-repeat}
+#menu .ic.dd{background-image:url(assets/dine_menu.jpg);background-size:288px 108px;border-radius:8px}
+#drink.img{width:180px;margin-left:-90px;transform-origin:50% 50%}
 #menu button small{display:block;font-size:11px;opacity:.6;margin-top:2px}
 #help{position:fixed;right:12px;top:150px;width:min(300px,80vw);background:rgba(18,20,38,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.65;display:none;max-height:60vh;overflow-y:auto;z-index:6}
 #help.show{display:block}
@@ -2053,6 +2056,14 @@ function nearMat(){if(level===2)return nearLounger();if(level===1)return nearSle
 // ---- shop: items, wristband tag, fullness ----
 // 💃 울랄라! 스낵바 (SNACK, 2026-12-09) — 메뉴는 claude/울랄라스낵바_메뉴구성안.md. 계절 메뉴는 KST 날짜로 자동(겨울 12~2월 w / 여름 6~8월 s)
 // t: drink(음료 1점) · tea(차 .5) · snack/egg/ice(간식 2) · ramen(컵라면 2, 3분) · set · item(목욕용품). o: 야외점에도 있음
+// ===== 🍽 음식 사진(Blender, 2026-12-27): assets/snack_items.webp (24칸 6열, 192px, 투명) =====
+// 마시기·먹기 그림과 매점·식당 메뉴 아이콘으로 씀. 순서는 next/tools/food.py ITEM_ORDER와 같아야 함. 사진이 안 오면(?v4·실패) 예전 SVG·이모지 그대로.
+const NXI={im:null,url:{},ord:['sikhye','banana','coffee','berry','ion','misu','greentea','ssang','daechu','yuja','sujeong','soda','beer','makgeolli','potato','goguma','hotbar','ttbk','squid','egg','monaka','jjujju','bingsu','ramen']};
+if(!NX.old){const im=new Image();im.onload=()=>{NXI.im=im;};im.src='assets/snack_items.webp';}
+function nxiUrl(k){const i=NXI.ord.indexOf(k);if(!NXI.im||i<0)return null;if(!NXI.url[k]){const c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(NXI.im,(i%6)*192,((i/6)|0)*192,192,192,0,0,192,192);NXI.url[k]=c.toDataURL('image/png');}return NXI.url[k];}
+function nxiSet(el,k){const u=nxiUrl(k);if(!u){el.classList.remove('img');el.setAttribute('viewBox','0 0 110 240');return false;}el.classList.add('img');el.setAttribute('viewBox','0 0 192 192');el.innerHTML=`<image href="${u}" width="192" height="192"/>`;return true;}
+function nxiIcon(k){const i=NXI.ord.indexOf(k);return NX.old||i<0?'':`<i class="ic" style="background-position:-${(i%6)*36}px -${((i/6)|0)*36}px"></i>`;}
+const nxiName=n=>n.replace(/^\S+\s/,'');
 const ITEMS=[
  {sec:'🎁 세트'},{k:'setA',n:'🍚🥚 국룰 세트',p:'4,500',t:'set',of:['sikhye','egg'],msg:'식혜에 계란, 이게 국룰이지'},{k:'setB',n:'💃 울랄라 세트',p:'7,000',t:'set',of:['ramen','egg','sikhye'],msg:'울랄라~! 💃'},
  {sec:'🧊 시원한 음료'},{k:'sikhye',n:'🍚 살얼음 식혜',p:'3,000',t:'drink',o:1},{k:'banana',n:'🍌 바나나우유',p:'1,800',t:'drink',o:1},{k:'coffee',n:'☕ 커피우유',p:'1,800',t:'drink',o:1},
@@ -2072,7 +2083,7 @@ function buildMenu(kind){shopKind=kind;const out=kind==='out',ss=kstSeason();
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};let buf='';
  ITEMS.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}
   if(it.season&&it.season!==ss)return;if(out&&!it.o)return;
-  buf+=`<button data-k="${it.k}">${it.n}${it.season?`<em style="font-size:9px;color:#c0392b;font-style:normal"> ${it.season==='w'?'겨울':'여름'} 한정</em>`:''}<small>${it.p}원</small></button>`;cnt++;});flush();
+  buf+=`<button data-k="${it.k}">${nxiIcon(it.k)?nxiIcon(it.k)+nxiName(it.n):it.n}${it.season?`<em style="font-size:9px;color:#c0392b;font-style:normal"> ${it.season==='w'?'겨울':'여름'} 한정</em>`:''}<small>${it.p}원</small></button>`;cnt++;});flush();
  $('menu').innerHTML=h;$('menuX').onclick=()=>$('menu').classList.remove('show');
  document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>buyItem(ITEMS.find(i=>i.k===b.dataset.k)));}
 $('shopBtn').onclick=()=>{const m=$('menu');if(m.classList.contains('show')){m.classList.remove('show');return;}
@@ -2111,12 +2122,12 @@ const RAMEN={on:false,t:0};
 function ramenStart(){RAMEN.on=true;RAMEN.t=180;pourSnd();popText('정수기에서 뜨거운 물 쪼르륵… 뚜껑 덮고 3분');$('ramenT').style.display='block';$('ramenBtn').classList.add('show');}
 function ramenFrame(dt){if(!RAMEN.on)return;const was=RAMEN.t;RAMEN.t=Math.max(0,RAMEN.t-dt);$('ramenT').textContent=RAMEN.t>0?`🍜 컵라면 ${Math.floor(RAMEN.t/60)}:${String(Math.floor(RAMEN.t%60)).padStart(2,'0')}`:'🍜 다 됐다!';
  if(was>0&&RAMEN.t<=0){chimeSnd&&chimeSnd();popText('🍜 다 됐다!');}$('ramenBtn').classList.add('show');}
-function eatEmoji(e){const el=$('drink');el.classList.remove('go','eat');void el.getBoundingClientRect();el.innerHTML=`<text x="55" y="150" font-size="90" text-anchor="middle">${e}</text>`;el.classList.add('eat');crunch();}
+function eatEmoji(e,k){const el=$('drink');el.classList.remove('go','eat');void el.getBoundingClientRect();if(!(k&&nxiSet(el,k))){el.classList.remove('img');el.setAttribute('viewBox','0 0 110 240');el.innerHTML=`<text x="55" y="150" font-size="90" text-anchor="middle">${e}</text>`;}el.classList.add('eat');crunch();}
 function consume(it,done){const el=$('drink');
  if(it.t==='ramen'){ramenStart();eatAdd('ramen');done();return;}
- if(it.t==='egg'){el.classList.remove('go','eat');void el.getBoundingClientRect();el.innerHTML=eggSVG;el.classList.add('eat');crunch();eatAdd('egg');setTimeout(()=>{popText('톡톡 까서 소금 콕! 노른자가 갈색이다');done();},2300);return;}
- if(it.e){eatEmoji(it.e);eatAdd(it.t);if(it.k==='squid')setTimeout(()=>showSub('(옆 손님) 어디서 오징어 냄새…?',2400),2600);setTimeout(()=>{popText(it.msg);done();},2300);return;}
- el.classList.remove('go','eat');void el.getBoundingClientRect();el.innerHTML=drinkSVG(it.k);el.classList.add('go');gulp();eatAdd(it.t);
+ if(it.t==='egg'){el.classList.remove('go','eat');void el.getBoundingClientRect();if(!nxiSet(el,'egg'))el.innerHTML=eggSVG;el.classList.add('eat');crunch();eatAdd('egg');setTimeout(()=>{popText('톡톡 까서 소금 콕! 노른자가 갈색이다');done();},2300);return;}
+ if(it.e){eatEmoji(it.e,it.k);eatAdd(it.t);if(it.k==='squid')setTimeout(()=>showSub('(옆 손님) 어디서 오징어 냄새…?',2400),2600);setTimeout(()=>{popText(it.msg);done();},2300);return;}
+ el.classList.remove('go','eat');void el.getBoundingClientRect();if(!nxiSet(el,it.k))el.innerHTML=drinkSVG(it.k);el.classList.add('go');gulp();eatAdd(it.t);
  let msg=DR[it.k].msg;if(it.k==='banana'&&nearBananaBath())msg='…자기 자신을 마시는 기분';
  setTimeout(()=>{popText(msg);if(it.k==='sikhye')setTimeout(()=>popText('(컵을 털어 본다) …밥알 세 톨 남았다'),1800);done();},2400);}
 function buyItem(it){if(!it||busy)return;$('menu').classList.remove('show');
@@ -3928,12 +3939,13 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
 
 // ---- 꾸밈: 큰 사진 메뉴판 · 진동벨 꽂이 · 셀프 코너 · 퇴식구 · 평상 2 · 아주머니 ----
 {const W=1800,H=760;
- const mt=canvasTexF(W,H,(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
+ const mdraw=(g,w,h)=>{g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.strokeStyle='#e9cf8a';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);
   g.fillStyle='#ffd9a0';g.textAlign='center';g.font='70px "SgJua",HsSaemaul,sans-serif';g.fillText('노곤 우걱우걱',w/2,92);g.font='28px "SgYeonsung",sans-serif';g.fillStyle='#e9cf8a';g.fillText('주문은 카운터에서 · 진동벨이 울리면 가지러 오세요 · 반찬은 셀프',w/2,136);
-  const items=DMENU.filter(i=>!i.sec&&!i.t);const cols=8,cw=(w-60)/cols,ch=148;
+  const items=DMENU.filter(i=>!i.sec&&!i.t);const cols=8,cw=(w-60)/cols,ch=190;
   items.forEach((it,i)=>{const c=i%cols,r=(i/cols)|0,x=30+c*cw,y=160+r*ch;g.fillStyle=it.season?'#4a2a1a':'#3a2a1c';g.fillRect(x+6,y+6,cw-12,ch-12);
-   g.font='58px sans-serif';g.fillText(it.e,x+cw/2,y+68);g.fillStyle='#fff';g.font='24px "SgYeonsung",sans-serif';g.fillText(it.n.replace(/^\S+\s/,''),x+cw/2,y+104);
-   g.fillStyle=it.season?'#ff9a7a':'#ffd9a0';g.font='bold 22px sans-serif';g.fillText((it.season?'한정 · ':'')+it.p,x+cw/2,y+130);});},['SgJua','SgYeonsung']);
+   if(NX.dishImg){g.drawImage(NX.dishImg,(i%8)*160,((i/8)|0)*160,160,160,x+cw/2-52,y+8,104,104);}else{g.font='58px sans-serif';g.fillText(it.e,x+cw/2,y+68);}g.fillStyle='#fff';g.font='24px "SgYeonsung",sans-serif';g.fillText(it.n.replace(/^\S+\s/,''),x+cw/2,y+142);
+   g.fillStyle=it.season?'#ff9a7a':'#ffd9a0';g.font='bold 22px sans-serif';g.fillText((it.season?'한정 · ':'')+it.p,x+cw/2,y+176);});};
+ const mt=canvasTexF(W,H,mdraw,['SgJua','SgYeonsung']);DINE.mtDraw=()=>{mdraw(mt.image.getContext('2d'),W,H);mt.needsUpdate=true;};   // 음식 사진(food.js)이 늦게 오면 다시 그림
  plane(8.2,8.2*H/W,lam(0xffffff,{map:mt,emissive:0x302010}),0,2.45,BZ1-T-.02,Math.PI);
  // 진동벨 꽂이 (카운터 위 오른쪽)
  const bm=lam(0x2a2a30),bl=new THREE.MeshBasicMaterial({color:0xff5a3a});
@@ -3972,10 +3984,11 @@ function dineIn(){return level===0&&Math.abs(pos.x)<12&&pos.z>52&&pos.z<76;}
 const dNear=(p,r)=>Math.hypot(pos.x-p.x,pos.z-p.z)<r;
 const dCounter=()=>level===0&&Math.abs(pos.x)<4.2&&pos.z>68.8&&pos.z<72.6; // 카운터 앞 넓게
 function dineSeat(){let best=null,bd=1.7;for(const s of DINE.seats){if(s.taken)continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
+function dineIcon(it){if(NX.old)return '';let ic=it.t?nxiIcon(it.k):'';if(ic)return ic;const L=DMENU.filter(i=>!i.sec&&!i.t),i=L.indexOf(it);if(i<0)return '';return `<i class="ic dd" style="background-position:-${(i%8)*36}px -${((i/8)|0)*36}px"></i>`;}
 function dineMenu(){let h='<h3>🍚 노곤 우걱우걱 <span id="menuX">✕</span></h3><div class="note">고르고 팔찌로 「삑」 → 진동벨을 드려요 · 울리면 카운터로</div>',buf='',secH='',cnt=0;
  const flush=()=>{if(cnt)h+=secH+'<div class="grid">'+buf+'</div>';};
  DMENU.forEach(it=>{if(it.sec){flush();secH=`<div class="sec">${it.sec}</div>`;buf='';cnt=0;return;}if(!dineSeasonOk(it.season))return;
-  buf+=`<button data-k="${it.k}">${it.n}${it.season?'<em style="font-size:9px;color:#c0392b;font-style:normal"> 한정</em>':''}<small>${it.p}원</small></button>`;cnt++;});flush();
+  buf+=`<button data-k="${it.k}">${dineIcon(it)}${it.n}${it.season?'<em style="font-size:9px;color:#c0392b;font-style:normal"> 한정</em>':''}<small>${it.p}원</small></button>`;cnt++;});flush();
  $('menu').innerHTML=h;$('menuX').onclick=()=>$('menu').classList.remove('show');
  document.querySelectorAll('#menu button[data-k]').forEach(b=>b.onclick=()=>dineOrder(DMENU.find(i=>i.k===b.dataset.k)));$('menu').dataset.own='dine';$('menu').classList.add('show');}
 function dineOrder(it){if(!it||busy)return;$('menu').classList.remove('show');
@@ -4182,6 +4195,112 @@ function dine2Frame(dt){const s=DINE.st,inR=dineIn(),near=level===0&&pos.z>40&&M
   const key=D2.called+'|'+D2.cooking.join(',');if(key!==D2.boardKey){D2.boardKey=key;D2.boardDraw(D2.boardTex.image.getContext('2d'),420,230);D2.boardTex.needsUpdate=true;}}
  D2.paperBtn.classList.toggle('show',inR&&!cur&&Math.hypot(pos.x-D2.paperAt.x,pos.z-D2.paperAt.z)<1.7);
  if(inR)dineKitchenSnd(dt);}
+// ===== 🍱 음식 모형: Blender food.glb (2026-12-27) =====
+// 식당 쟁반(dine2.js의 dineTrayModel)을 그릇·건더기·반찬까지 만든 모형으로 바꿔 끼움 (next/tools/food.py → assets/food.glb).
+// 메뉴마다 「d_메뉴키」 덩어리 + 공용 부품(그릇·반찬)을 한 덩어리로 합쳐 두고(처음 쓸 때 한 번) 쟁반마다 메쉬 1개 + 쟁반 1개.
+// 옵션 모형: ramyeon_egg/cheese/both, naengmyeon_bibim. 모형이 안 오면(?v4·불러오기 실패) 예전 원통 모형 그대로.
+// 메뉴판 사진: assets/dine_menu.jpg (8칸×3줄, 160px, DMENU 순서) → dine.js의 mdraw가 그림.
+if(!NX.old&&THREE.GLTFLoader){
+ const FOOD={ok:false,node:{},geo:{},mat:new THREE.MeshLambertMaterial({vertexColors:true}),tray:null};
+ const _oldTray=dineTrayModel;
+ const merge=list=>{                                // [{g,x,z}] → 한 BufferGeometry (위치 이동만)
+  let nv=0,ni=0;list.forEach(o=>{nv+=o.g.attributes.position.count;ni+=o.g.index.count;});
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),Cc=new Float32Array(nv*3),I=new Uint32Array(ni);let v0=0,i0=0;
+  list.forEach(o=>{const g=o.g,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,cd=c.array instanceof Uint16Array?65535:c.array instanceof Uint8Array?255:1;   // 정점 색은 정수로 올 수 있어 0~1로
+   for(let i=0;i<p.count;i++){P[(v0+i)*3]=p.getX(i)+o.x;P[(v0+i)*3+1]=p.getY(i);P[(v0+i)*3+2]=p.getZ(i)+o.z;
+    N[(v0+i)*3]=n.getX(i);N[(v0+i)*3+1]=n.getY(i);N[(v0+i)*3+2]=n.getZ(i);Cc[(v0+i)*3]=c.getX(i)/cd;Cc[(v0+i)*3+1]=c.getY(i)/cd;Cc[(v0+i)*3+2]=c.getZ(i)/cd;}
+   for(let i=0;i<g.index.count;i++)I[i0+i]=g.index.getX(i)+v0;v0+=p.count;i0+=g.index.count;});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));
+  G.setAttribute('color',new THREE.BufferAttribute(Cc,3));G.setIndex(new THREE.BufferAttribute(I,1));return G;};
+ const dishGeo=key=>{if(FOOD.geo[key])return FOOD.geo[key];const n=FOOD.node[key];if(!n)return null;
+  const list=[{g:n.geometry,x:0,z:0}];
+  String(n.userData.parts||'').split(' ').filter(Boolean).forEach(s=>{const [nm,x,z]=s.split(',');const pn=FOOD.node[nm];if(pn)list.push({g:pn.geometry,x:+x,z:+z});});
+  return FOOD.geo[key]=merge(list);};
+ dineTrayModel=function(it){
+  if(!FOOD.ok)return _oldTray(it);
+  const key=(it.opt&&FOOD.node['d_'+it.k+'_'+it.opt])?it.k+'_'+it.opt:it.k,dn=FOOD.node['d_'+key];
+  const geo=dn&&dishGeo('d_'+key);if(!geo)return _oldTray(it);
+  const G=new THREE.Group(),food=new THREE.Group(),steam=new THREE.Group();G.add(food,steam);
+  G.add(new THREE.Mesh(FOOD.tray,FOOD.mat));food.add(new THREE.Mesh(geo,FOOD.mat));
+  if(!dn.userData.cold)for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
+   m.userData.sx=dn.userData.sx||0;m.userData.sz=dn.userData.sz||0;steam.add(m);}
+  G.userData.food=food;G.userData.steam=steam;return dyn(G);};
+ NX.dishGeo=dishGeo;NX.foodNode=FOOD.node;   // showcase.js가 씀
+ new THREE.GLTFLoader().load('assets/food.glb',gl=>{
+  gl.scene.traverse(o=>{if(o.isMesh)FOOD.node[o.name]=o;});
+  if(!FOOD.node.tray||!FOOD.node.cutlery)return;
+  FOOD.tray=merge([{g:FOOD.node.tray.geometry,x:0,z:0},{g:FOOD.node.cutlery.geometry,x:0,z:0}]);
+  FOOD.ok=true;NX.loaded.push('food.glb');if(NX.onFood)NX.onFood();
+  // 지금 손에 든 쟁반이 있으면 새 모형으로
+  if(D2.tray&&DINE.menu){const was=D2.tray.parent===me.g?'carry':'table';dineTrayDrop();D2.tray=dineTrayModel(DINE.menu);dineTrayPlace(was);}
+ },undefined,e=>console.warn('NEXT 음식 모형 불러오기 실패',e));
+ {const im=new Image();im.onload=()=>{NX.dishImg=im;if(DINE.mtDraw)DINE.mtDraw();};im.onerror=()=>console.warn('NEXT 메뉴판 사진 불러오기 실패');im.src='assets/dine_menu.jpg';}
+}
+// ===== 🍱 식당 앞 음식 견본 진열장 (2026-12-27) =====
+// 식당 입구(로비 뒷벽 z 52) 양쪽 벽에 유리 진열장 둘. 틀은 Blender(assets/showcase.glb ← tools/food.py --showcase),
+// 안의 음식 견본은 food.js의 쟁반 음식 모형을 .85배로(제철 메뉴만), 앞에 가격표. 유리·가격표·간판은 여기서 얹음.
+// 일본·한국 식당 입구의 「식품 샘플 진열장」을 본뜸. 모형이 안 오면(?v4·실패) 안 만듦.
+if(!NX.old&&THREE.GLTFLoader){
+ const CW=2.4,CD=.5,SH=[.6325,1.0925,1.5525],SC=.95,RS=.05;let frame=null,built=false;
+ const build=()=>{if(built||!frame||!NX.dishGeo||!NX.foodNode.d_miyeok)return;built=true;
+  const items=DMENU.filter(i=>!i.sec&&!i.t&&dineSeasonOk(i.season));
+  const dm=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x2e2616}),fm=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x241c10});
+  const glassM=new THREE.MeshBasicMaterial({color:0xd6eef5,transparent:true,opacity:.13,depthWrite:false});
+  const RG=new THREE.BoxGeometry(.54,RS,.4),rm=new THREE.MeshLambertMaterial({color:0x7a5230,emissive:0x1c1208});
+  const half=Math.ceil(items.length/2);
+  [[-7.2,items.slice(0,half)],[7.2,items.slice(half)]].forEach(([cx,list])=>{
+   const G=new THREE.Group();G.position.set(cx,0,51.58);G.rotation.y=Math.PI;scene.add(G);G.userData.dyn=0;
+   G.add(new THREE.Mesh(frame,fm));
+   // 가격표 한 장(그림 하나에 12칸)
+   const tc=canvasTexF(1024,384,(g,w,h)=>{g.clearRect(0,0,w,h);list.forEach((it,i)=>{const c=i%4,r=(i/4)|0,x=c*256,y=r*128;g.fillStyle='#fff6dc';g.fillRect(x+4,y+4,248,120);g.strokeStyle='#8a5a2a';g.lineWidth=4;g.strokeRect(x+4,y+4,248,120);
+     g.textAlign='center';g.fillStyle='#3a2410';g.font='bold 34px "SgJua","Noto Sans KR",sans-serif';let t=it.n.replace(/^\S+\s/,'').replace(/ ?\(.*\)/,''),f=34;while(g.measureText(t).width>230&&f>16){f-=2;g.font=`bold ${f}px "SgJua","Noto Sans KR",sans-serif`;}
+     g.fillText(t,x+128,y+54);g.fillStyle='#b02a14';g.font='bold 30px "SgYeonsung","Noto Sans KR",sans-serif';g.fillText(it.p+'원',x+128,y+100);});},['SgJua','SgYeonsung']);
+   const tm=new THREE.MeshLambertMaterial({map:tc,transparent:true,emissive:0x302818});
+   list.forEach((it,i)=>{const c=i%4,r=(i/4)|0,key=it.k,geo=NX.dishGeo('d_'+key);if(!geo||r>2)return;
+    const x=-.9+c*.6,y=SH[r];
+    const rs=new THREE.Mesh(RG,rm);rs.position.set(x,y+RS/2,-.01);rs.userData.dyn=1;G.add(rs);
+    const m=new THREE.Mesh(geo,dm);m.scale.setScalar(SC);m.position.set(x,y+RS-.025*SC,-.03);m.rotation.y=Math.PI;m.userData.dyn=1;G.add(m);   // 앞(+z)에서 보면 반찬이 뒤에 오게
+    const pg=new THREE.PlaneGeometry(.22,.11),uv=pg.attributes.uv;for(let k=0;k<uv.count;k++){uv.setXY(k,(c+uv.getX(k))/4,1-(r+1-uv.getY(k))/3);}
+    const tg=new THREE.Mesh(pg,tm);tg.position.set(x,y+.03,.222);tg.rotation.x=-.9;G.add(tg);});
+   // 유리: 앞면 + 양옆
+   const gl=(w,h,x,z,ry)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glassM);p.position.set(x,1.275,z);p.rotation.y=ry;G.add(p);};
+   gl(CW-.06,1.35,0,CD/2-.002,0);gl(CD-.04,1.35,-(CW/2-.03),0,-Math.PI/2);gl(CD-.04,1.35,CW/2-.03,0,Math.PI/2);
+   // 간판(처마 앞)
+   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.085),lam(0xffffff,{map:signTex('오늘의 메뉴 · 음식 견본','#3a2410','#ffe2a8',720,96,46),emissive:0x2a2418}));sg.position.set(0,1.93,CD/2+.0265);G.add(sg);
+   boxes.push({x0:cx-CW/2-.02,x1:cx+CW/2+.02,z0:51.3,z1:51.86,lv:0});circles.push({x:cx-CW/2,z:51.55,r:.2,lv:0},{x:cx+CW/2,z:51.55,r:.2,lv:0});
+  });NX.loaded.push('showcase.glb');};
+ NX.onFood=(p=>()=>{if(p)p();build();})(NX.onFood);
+ if(NX.dishGeo&&NX.foodNode&&NX.foodNode.d_miyeok)setTimeout(build,0);
+ new THREE.GLTFLoader().load('assets/showcase.glb',gl=>{gl.scene.traverse(o=>{if(o.isMesh&&o.name==='case'){const g=o.geometry.clone(),c=g.attributes.color,n=c.count,A=new Float32Array(n*3),d=c.array instanceof Uint16Array?65535:c.array instanceof Uint8Array?255:1;
+   for(let i=0;i<n;i++){A[i*3]=c.getX(i)/d;A[i*3+1]=c.getY(i)/d;A[i*3+2]=c.getZ(i)/d;}g.setAttribute('color',new THREE.BufferAttribute(A,3));frame=g;}});build();},undefined,e=>console.warn('NEXT 진열장 불러오기 실패',e));
+}
+
+// ===== 🪧 「우리식당 정상영업합니다」 현수막 (2026-12-27 다이앤 요청 · 사진 속 파란 현수막을 본뜸) =====
+// 식당 입구 양옆, 진열장 위에 하나씩. 바탕 진한 파랑, 「우리식당」「합니다」 흰색 · 「정상영업」 노랑, 글꼴은 배민 주아(비슷한 무료 글꼴).
+// 끈으로 양 끝을 묶어 가운데가 살짝 처지고 구겨진 천 느낌(굴곡 + 세로 주름 그림자). 뒤의 무너진 건물은 따라 하지 않음.
+{const W=3.3,H=.46,WI={im:null},draw=(g,w,h)=>{
+  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#2b3aa6');bg.addColorStop(.5,'#3040b4');bg.addColorStop(1,'#26349a');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=6){const a=.10*Math.sin(x*.021+1.3)+.07*Math.sin(x*.053)+.05*Math.sin(x*.011+3);g.fillStyle=a>0?`rgba(255,255,255,${a*.7})`:`rgba(0,0,30,${-a*.9})`;g.fillRect(x,0,6,h);}   // 세로 주름
+  g.strokeStyle='rgba(200,210,255,.45)';g.lineWidth=3;g.setLineDash([10,7]);g.strokeRect(10,10,w-20,h-20);g.setLineDash([]);   // 박음질
+  const F='"SgJua","Jua","Noto Sans KR",sans-serif',base=148;g.textBaseline='alphabetic';
+  const word=(t,x,size,col,rot,thin)=>{g.save();g.font=`${size}px ${F}`;g.translate(x,base);g.rotate(rot);g.fillStyle=col;g.fillText(t,0,0);if(thin){g.lineWidth=thin;g.strokeStyle='#2f3fb0';g.lineJoin='round';g.strokeText(t,0,0);}g.restore();};
+  if(WI.im)g.drawImage(WI.im,46,30,560,150);else{let x=50;[...'우리식당'].forEach((c,i)=>word(c,x+i*120,124,'#f4f6ff',0,0));}   // 「우리식당」: 조선궁서체를 그림으로 구운 것(assets/banner_woori.png)
+  const yx=650;[...'정상영업'].forEach((c,i)=>word(c,yx+i*138,148,'#f1e43a',(i%2?-.02:.02),0));
+  [...'합니다'].forEach((c,i)=>word(c,1225+i*84,84,'#ffffff',0,1.5));
+  g.globalAlpha=.9;},tex=canvasTexF(1536,216,draw,['SgJua']);
+ {const im=new Image();im.onload=()=>{WI.im=im;draw(tex.image.getContext('2d'),1536,216);tex.needsUpdate=true;};im.src='assets/banner_woori.png';}
+ const mat=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,emissive:0x0b0f30});
+ const rope=new THREE.MeshLambertMaterial({color:0xc9b88a});
+ [-7.2,7.2].forEach(cx=>{
+  const geo=new THREE.PlaneGeometry(W,H,48,6),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),u=x/(W/2);
+   p.setZ(i,.045*Math.sin(x*6.2+cx)+.02*Math.sin(x*15+y*9)+.03*(1-u*u)*Math.sin(y*7));     // 앞뒤로 구겨짐
+   p.setY(i,y-.07*(1-u*u)+.012*Math.sin(x*11));}                                            // 가운데 처짐
+  geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,mat);m.position.set(cx,2.5,51.42);m.rotation.y=Math.PI;m.userData.dyn=1;scene.add(m);
+  for(const s of [-1,1]){const rp=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.34,5),rope);rp.position.set(cx+s*(W/2+.07),2.5+.17+.08,51.46);rp.rotation.z=s*.35;rp.userData.dyn=1;scene.add(rp);
+   const kn=new THREE.Mesh(new THREE.SphereGeometry(.02,6,5),rope);kn.position.set(cx+s*(W/2+.02),2.5+.1,51.42);kn.userData.dyn=1;scene.add(kn);}
+ });}
 // ================= 🛏 휴식존 「거창하게 쉬고 싶지만 인생을 쉬어간다는 것은 아니므로」 (REST, 2026-12-09) =================
 // 구성: claude/노곤_휴식존_구성안.md. 위치는 기본안으로 본채 2층(UH):
 //  서쪽 x -24~-15: z<40 수면실(예전 그대로) · z 40~52 조용히 구역(예전 626호 자리: 매트 + 정수기 + 아무도 안 보는 바둑 TV)
