@@ -4202,8 +4202,9 @@ const REST={dim:0,noise:null,lieT:0,bellDone:0,arc:null};
  ];
  C.forEach(c=>{const x=21.6,g=new THREE.Group();g.position.set(x,UH,c.z);g.rotation.y=-Math.PI/2;scene.add(g);c.g=g;
   const cm=lam(c.col),tm=lam(c.trim,c.k==='body'?{emissive:0x2a2208}:{});
-  const b=(sx,sy,sz,px,py,pz,rx,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||cm);o.position.set(px,py,pz);o.rotation.x=rx||0;g.add(o);return o;};
-  b(1.7,.12,2.1,0,.06,.1,0,ped);const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.5),glowM);gl.rotation.x=-Math.PI/2;gl.position.set(0,.13,.1);g.add(gl);
+  const old=[];c.old=old;c.cm=cm;c.tm=tm; // old: 예전 상자 몸(furniture.js가 massage.glb로 바꿔 끼움)
+  const b=(sx,sy,sz,px,py,pz,rx,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||cm);o.position.set(px,py,pz);o.rotation.x=rx||0;g.add(o);old.push(o);return o;};
+  b(1.7,.12,2.1,0,.06,.1,0,ped);old.length=0;const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.5),glowM);gl.rotation.x=-Math.PI/2;gl.position.set(0,.13,.1);g.add(gl);
   if(c.k==='cera'){b(.8,.42,2,0,.33,.15);b(.06,.06,2,-.38,.57,.15,0,tm);b(.06,.06,2,.38,.57,.15,0,tm);
    c.strip=new THREE.Mesh(new THREE.PlaneGeometry(.18,.4),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0}));c.strip.rotation.x=-Math.PI/2;c.strip.position.set(0,.55,0);g.add(c.strip);}
   else if(c.k==='zero'){b(.75,.45,.9,0,.35,0);b(.75,.9,.25,0,.8,-.45,-.6);b(.65,.3,.6,0,.3,.7,.3);
@@ -4996,6 +4997,16 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('next/assets/furniture.
  OLDF.chair.forEach(f=>{f.old.forEach(o=>scene.remove(o));list.push(put('chair',f.x,0,f.z,f.ry));});
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('furniture.glb');
 },undefined,e=>console.warn('NEXT 가구 불러오기 실패',e));
+// ---- 2층 안마의자 5종 (2026-12-27): assets/massage.glb(next/tools/massage.py). 색은 예전 재질 색(c.cm·c.tm)을 그대로 입힘. 사라진 몸은 rest.js c.old ----
+if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('next/assets/massage.glb',gl=>{
+ const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});
+ MCH.forEach(c=>{const b=src[c.k+'_body'],t=src[c.k+'_trim'];if(!b||!t||!c.old)return;
+  const map=b.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
+  c.old.forEach(o=>c.g.remove(o));
+  const mk=(s,col,extra)=>{const m=new THREE.Mesh(s.geometry,new THREE.MeshLambertMaterial(Object.assign({map,color:col},extra||{})));c.g.add(m);return m;};
+  mk(b,c.cm.color.getHex());mk(t,c.tm.color.getHex(),c.k==='body'?{emissive:0x2a2208}:{});});
+ NX.loaded.push('massage.glb');
+},undefined,e=>console.warn('NEXT 안마의자 불러오기 실패',e));
 // ===== 🛝🍊 슬라이드: Blender 모형 (2026-12-26) =====
 // 워터 슬라이드·귤 슬라이드의 겉모습(미끄럼 관·기둥·탑·지붕·사다리)을 assets/slides.glb(next/tools/slides.py)로 바꿔 끼운다. 한 장짜리 그림을 같이 써서 슬라이드마다 그리기 1번.
 // 타는 길(곡선)·충돌(circles/boxes/blockers)·물 리본(wfMat)은 newbaths.js 그대로. 예전 코드 모양은 SLOLD에 모아 두었다가 모형이 불러와지면 숨긴다(실패하면 그대로, ?v4도 예전 모습).

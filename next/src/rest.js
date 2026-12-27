@@ -36,8 +36,9 @@ const REST={dim:0,noise:null,lieT:0,bellDone:0,arc:null};
  ];
  C.forEach(c=>{const x=21.6,g=new THREE.Group();g.position.set(x,UH,c.z);g.rotation.y=-Math.PI/2;scene.add(g);c.g=g;
   const cm=lam(c.col),tm=lam(c.trim,c.k==='body'?{emissive:0x2a2208}:{});
-  const b=(sx,sy,sz,px,py,pz,rx,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||cm);o.position.set(px,py,pz);o.rotation.x=rx||0;g.add(o);return o;};
-  b(1.7,.12,2.1,0,.06,.1,0,ped);const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.5),glowM);gl.rotation.x=-Math.PI/2;gl.position.set(0,.13,.1);g.add(gl);
+  const old=[];c.old=old;c.cm=cm;c.tm=tm; // old: 예전 상자 몸(furniture.js가 massage.glb로 바꿔 끼움)
+  const b=(sx,sy,sz,px,py,pz,rx,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||cm);o.position.set(px,py,pz);o.rotation.x=rx||0;g.add(o);old.push(o);return o;};
+  b(1.7,.12,2.1,0,.06,.1,0,ped);old.length=0;const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.5),glowM);gl.rotation.x=-Math.PI/2;gl.position.set(0,.13,.1);g.add(gl);
   if(c.k==='cera'){b(.8,.42,2,0,.33,.15);b(.06,.06,2,-.38,.57,.15,0,tm);b(.06,.06,2,.38,.57,.15,0,tm);
    c.strip=new THREE.Mesh(new THREE.PlaneGeometry(.18,.4),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0}));c.strip.rotation.x=-Math.PI/2;c.strip.position.set(0,.55,0);g.add(c.strip);}
   else if(c.k==='zero'){b(.75,.45,.9,0,.35,0);b(.75,.9,.25,0,.8,-.45,-.6);b(.65,.3,.6,0,.3,.7,.3);

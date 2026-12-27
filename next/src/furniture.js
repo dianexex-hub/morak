@@ -13,3 +13,13 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/furniture.glb',
  OLDF.chair.forEach(f=>{f.old.forEach(o=>scene.remove(o));list.push(put('chair',f.x,0,f.z,f.ry));});
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('furniture.glb');
 },undefined,e=>console.warn('NEXT 가구 불러오기 실패',e));
+// ---- 2층 안마의자 5종 (2026-12-27): assets/massage.glb(next/tools/massage.py). 색은 예전 재질 색(c.cm·c.tm)을 그대로 입힘. 사라진 몸은 rest.js c.old ----
+if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/massage.glb',gl=>{
+ const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});
+ MCH.forEach(c=>{const b=src[c.k+'_body'],t=src[c.k+'_trim'];if(!b||!t||!c.old)return;
+  const map=b.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
+  c.old.forEach(o=>c.g.remove(o));
+  const mk=(s,col,extra)=>{const m=new THREE.Mesh(s.geometry,new THREE.MeshLambertMaterial(Object.assign({map,color:col},extra||{})));c.g.add(m);return m;};
+  mk(b,c.cm.color.getHex());mk(t,c.tm.color.getHex(),c.k==='body'?{emissive:0x2a2208}:{});});
+ NX.loaded.push('massage.glb');
+},undefined,e=>console.warn('NEXT 안마의자 불러오기 실패',e));
