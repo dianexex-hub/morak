@@ -163,6 +163,14 @@ if(!NX.old){
   inst(geo('lantern_glow'),lampMat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
   // 뒷산 소나무: 예전 원뿔(가운데가 원점, 높이 8)을 그대로 두고 모양·재질만 바꿈 → 바닥을 -4로
   const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=sway;
+  // 숲 큰 소나무(17그루): 구역 안 소나무는 디테일 높은 pine_hi로, 대나무는 포기(한 덩이)로 — 예전 원뿔·막대는 숨김
+  if(typeof NXFOREST!=='undefined'&&NXFOREST.T){
+   inst(geo('pine_hi'),sway,NXFOREST.T,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*5.3+z*2.1)%6.28,0);dm.scale.setScalar(s*1.05);});
+   NXFOREST.treeOld.forEach(m=>m.visible=false);
+   const cl=NXFOREST.bam.filter((_,i)=>i%7===0);
+   inst(geo('bamboo'),sway,cl,([x,z],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*4.7+z*1.9)%6.28,0);dm.scale.setScalar(.85+((i*37)%10)/40);});
+   NXFOREST.bamOld.forEach(m=>m.visible=false);
+  }
   NX.loaded.push('nature.glb');
  },undefined,e=>{console.warn('NEXT 나무·석등 불러오기 실패',e);back();});
 }
