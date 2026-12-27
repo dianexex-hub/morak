@@ -71,7 +71,7 @@ HALL.in.visible=false;scene.add(HALL.in);
  for(let r=0;r<HL.rn;r++){const fy=HL.fy[r],Rs=HL.cz-HL.rz-r-.62;
   for(const [bs,n] of HL.blocks){
    for(let i=0;i<n;i++){const [x,z,ry]=spos(Rs,bs+i*P+P/2);seats.push([x,fy,z,ry]);SEATS.push({x,z,ry,y:fy,hall:1});
-    const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),bx=x-Math.sin(ry)*.30,bz=z-Math.cos(ry)*.30,hx=.26*c+.08*sn,hz=.26*sn+.08*c;
+    const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),bx=x-Math.sin(ry)*.30,bz=z-Math.cos(ry)*.30,hx=.13,hz=.13; // 돌린 의자의 바깥 상자가 커져 줄 사이 길이 막혀 옆 덩어리 안쪽 86석에 못 갔음(2026-12-27): 작은 정사각 상자로
     boxes.push({x0:bx-hx,x1:bx+hx,z0:bz-hz,z1:bz+hz,lv:0});}   // 등받이 하나씩(앞뒤 줄 사이로는 지나다닐 수 있음)
    for(let i=0;i<=n;i++){const [x,z,ry]=spos(Rs,bs+i*P);arms.push([x,fy,z,ry]);}}}
  HALL.nSeats=seats.length;
