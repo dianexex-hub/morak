@@ -64,6 +64,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:va
 #menu .sec{font-size:12px;font-weight:700;opacity:.65;margin:10px 2px 5px}
 #menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #menu button{border:0;border-radius:12px;padding:10px 8px;font:500 14px 'Noto Sans KR';cursor:pointer;color:#3a2a20;background:#efe6d6}
+#menu .ic{display:block;width:36px;height:36px;margin:0 auto 2px;background:url(assets/snack_items.webp) 0 0/216px 144px no-repeat}
+#menu .ic.dd{background-image:url(assets/dine_menu.jpg);background-size:288px 108px;border-radius:8px}
+#drink.img{width:180px;margin-left:-90px;transform-origin:50% 50%}
 #menu button small{display:block;font-size:11px;opacity:.6;margin-top:2px}
 #help{position:fixed;right:12px;top:150px;width:min(300px,80vw);background:rgba(18,20,38,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.65;display:none;max-height:60vh;overflow-y:auto;z-index:6}
 #help.show{display:block}

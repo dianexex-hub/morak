@@ -27,7 +27,7 @@ class B:
         s.name = name; s.bm = bmesh.new(); s.lay = s.bm.loops.layers.float_color.new('Col'); s.extra = extra; s.parts = []
     def use(s, part, x, z, yaw=0.):
         s.parts.append((part, x, z, yaw)); NEED.add(part)
-    def paint(s, verts, col, var=.10, fq=38, ao=.16, seed=0):
+    def paint(s, verts, col, var=.10, fq=38, ao=.16, seed=0, alpha=1.0):
         fs = set()
         for v in verts: fs.update(v.link_faces)
         for f in fs:
@@ -38,7 +38,7 @@ class B:
                 c = col(gp, ny) if callable(col) else col
                 m = 1 + var*noise.noise(Vector((p.x*fq+seed*3.1, p.y*fq, p.z*fq+seed)))
                 a = 1 - ao*(.5 - .5*ny)
-                l[s.lay] = (cl(c[0]*m*a), cl(c[1]*m*a), cl(c[2]*m*a), 1.0)
+                l[s.lay] = (cl(c[0]*m*a), cl(c[1]*m*a), cl(c[2]*m*a), alpha)
     # ----- 도형 -----
     def sphere(s, c, r, col, sub=1, nz=0., fq=9., flat=None, top=None, **kw):
         rx, ry, rz = r if isinstance(r, (tuple, list)) else (r, r, r)
@@ -724,6 +724,190 @@ def _(b):
     b.use('dip_dish', .235, -.02); b.lathe((.235, Y0+.0125, -.02), [(.028, 0), (.014, .002), (0, .0035)], (.97, .96, .93), segs=12, var=.06, ao=0)
     b.use('side_kimchi', -.235, .13); b.use('side_kkakdugi', .235, .13)
 
+
+# ================= 스낵바·음료 사진 (--items) → next/assets/snack_items.webp =================
+# 투명 배경 24칸(6열×4줄, 192px). 정점 색 알파로 유리·비닐을 반투명하게. 게임: ui.js `NXI`가 칸을 잘라 마시기·먹기 그림과 메뉴 아이콘으로 씀.
+ITEM_ORDER = ['sikhye', 'banana', 'coffee', 'berry', 'ion', 'misu', 'greentea', 'ssang', 'daechu', 'yuja', 'sujeong', 'soda',
+              'beer', 'makgeolli', 'potato', 'goguma', 'hotbar', 'ttbk', 'squid', 'egg', 'monaka', 'jjujju', 'bingsu', 'ramen']
+ITEMS_B = {}
+def item(k):
+    def deco(fn): ITEMS_B[k] = fn; return fn
+    return deco
+GL = dict(alpha=.30, var=.02, ao=.04)
+def straw(b, x, z, h, col=(.86, .12, .10), lean=.02):
+    b.tube([(x, 0.004, z), (x+lean*.5, h*.5, z), (x+lean, h+.03, z)], .0035, col, segs=5, var=.03)
+def glass_cup(b, r, h, liq, level, ice=0, grains=False, rim=1.12):
+    # 유리컵: 반투명 겉 + 불투명 음료 + 얼음
+    b.lathe((0, 0, 0), [(0, 0), (r*.8, 0), (r, .004), (r*rim, h), (r*rim-.002, h), (r-.002, .006), (0, .0045)], (.85, .93, .96), segs=20, **GL)
+    ly = h*level
+    b.lathe((0, 0, 0), [(r-.002, ly), (r*.5, ly+.001), (0, ly+.0015)], liq, segs=18, var=.03, ao=0)
+    b.lathe((0, 0, 0), [(0, .006), (r*.8-.002, .006), (r-.003, .01), (r*(1+(rim-1)*ly/h)-.003, ly)], liq, segs=18, var=.04, ao=.05)
+    for i in range(ice):
+        a = i*2.4; b.box((math.cos(a)*r*.4, ly-.004-(i % 2)*.006, math.sin(a)*r*.4), (r*.55, r*.5, r*.5), (.92, .97, 1.0), yaw=a, alpha=.55, var=.02, ao=0)
+    if grains:
+        for x, z in scatter(0, 0, r*.7, 16, .008): b.sphere((x, ly*rnd.uniform(.35, .95), z), (.0035, .0018, .0025), (.98, .96, .90), sub=0, var=0, ao=0)
+@item('sikhye')
+def _(b): glass_cup(b, .036, .105, (.93, .90, .76), .82, ice=3, grains=True); straw(b, .01, .0, .12)
+@item('misu')
+def _(b): glass_cup(b, .036, .11, (.84, .70, .46), .85, ice=4); straw(b, -.01, .01, .13, (.95, .95, .92))
+def jar(b, liq, lab, cap=(.97, .97, .95)):
+    pr = [(0, 0), (.03, 0), (.042, .018), (.046, .055), (.04, .085), (.03, .098), (.027, .104), (.027, .108)]
+    b.lathe((0, 0, 0), pr, liq, segs=22, var=.03, ao=.08)
+    b.lathe((0, 0, 0), [(.027, .108), (.0, .108)], cap, segs=16, var=.02, ao=0)
+    b.lathe((0, 0, 0), [(.0448, .035), (.0462, .05), (.0462, .07), (.0448, .075)], lab, segs=22, var=.02, ao=0)
+@item('banana')
+def _(b): jar(b, (.99, .88, .42), (.98, .96, .90)); b.sphere((0, .112, 0), (.012, .006, .012), (.85, .85, .85), sub=0); straw(b, .005, 0, .10, (.95, .8, .1))
+@item('berry')
+def _(b): jar(b, (.98, .70, .78), (.99, .96, .95)); straw(b, .005, 0, .10, (.9, .3, .4))
+def pet_bottle(b, liq, lab, cap, h=.2, r=.032):
+    pr = [(0, 0), (r*.8, 0), (r, .01), (r, h*.62), (r*.9, h*.72), (r*.45, h*.88), (r*.36, h*.92), (r*.36, h)]
+    b.lathe((0, 0, 0), pr, liq, segs=20, var=.03, ao=.08, alpha=.9)
+    b.lathe((0, 0, 0), [(r*1.01, h*.25), (r*1.015, h*.5), (r*1.01, h*.5), (r*1.0, h*.25)][::1], lab, segs=20, var=.02, ao=0)
+    b.cyl((0, h+.008, 0), r*.4, r*.4, .016, cap, segs=12, var=.02)
+@item('coffee')
+def _(b): pet_bottle(b, (.52, .34, .22), (.96, .92, .82), (.4, .2, .1), h=.17)
+@item('ion')
+def _(b): pet_bottle(b, (.78, .90, .97), (.2, .5, .85), (.2, .5, .85), h=.2)
+def tea_cup(b, liq, extra=None, cup=(.95, .94, .90), r=.04):
+    b.lathe((0, 0, 0), [(0, 0), (r*.5, 0), (r*.55, .006), (r, .05), (r*1.05, .06), (r*1.03, .062), (r*.95, .05), (r*.5, .014), (0, .012)], cup, segs=20, var=.03, ao=.08)
+    b.lathe((0, 0, 0), [(r*.96, .05), (r*.5, .0505), (0, .051)], liq, segs=18, nz=.0006, var=.04, ao=0)
+    b.lathe((-0, -0.0, 0), [(r*1.9, -.0), (r*1.9, .004), (r*.7, .006)][::-1], (.93, .92, .88), segs=22, var=.02) if False else None
+    b.lathe((0, 0, 0), [(0, -.001), (r*1.7, -.001), (r*1.75, .004), (r*.6, .004)], (.92, .91, .86), segs=22, var=.02, ao=.04)
+    if extra: extra(b, r)
+@item('greentea')
+def _(b): tea_cup(b, (.55, .68, .28)); b.sphere((.01, .052, .008), (.012, .002, .006), (.30, .50, .18), sub=0)
+@item('ssang')
+def _(b): tea_cup(b, (.36, .20, .10), lambda b, r: (b.sphere((0, .054, 0), .0125, (.99, .78, .15), sub=1, var=.03, ao=0), [b.sphere((x, .052, z), (.004, .002, .002), (.95, .9, .75), sub=0) for x, z in scatter(0, 0, .025, 6, .008)]))
+@item('daechu')
+def _(b): tea_cup(b, (.46, .16, .10), lambda b, r: ([b.sphere((x, .052, z), (.008, .003, .005), (.62, .13, .09), sub=1, var=.1) for x, z in scatter(0, 0, .02, 3, .014)], [b.sphere((x, .052, z), (.004, .002, .002), (.95, .9, .75), sub=0) for x, z in scatter(0, 0, .025, 5, .008)]))
+@item('yuja')
+def _(b): tea_cup(b, (.98, .78, .22), lambda b, r: [b.tube([(x-.008, .052, z), (x, .054, z+.004), (x+.008, .052, z)], .0018, (.98, .62, .12), segs=4, ao=0) for x, z in scatter(0, 0, .022, 7, .008)])
+@item('sujeong')
+def _(b):
+    tea_cup(b, (.52, .27, .14), cup=(.72, .74, .76), r=.042)
+    b.tube([(-.02, .055, -.01), (.0, .062, .0), (.025, .05, .02)], .0045, (.48, .26, .14), segs=5, var=.1)
+    for x, z in scatter(0, 0, .022, 4, .01): b.sphere((x, .053, z), (.004, .002, .002), (.95, .9, .75), sub=0, ao=0)
+@item('soda')
+def _(b):
+    b.cyl((0, .0615, 0), .033, .033, .123, (.80, .10, .08), segs=18, var=.03); b.cyl((0, .1255, 0), .028, .031, .005, (.85, .86, .88), segs=18)
+    b.cyl((0, .1275, 0), .028, .028, .0015, (.72, .73, .75), segs=18, var=.02); b.cyl((0, .06, 0), .0335, .0335, .04, (.98, .96, .92), segs=18, var=.02, ao=0)
+@item('beer')
+def _(b):
+    b.cyl((0, .0615, 0), .033, .033, .123, (.95, .76, .18), segs=18, var=.03); b.cyl((0, .1255, 0), .028, .031, .005, (.85, .86, .88), segs=18)
+    b.cyl((0, .1275, 0), .028, .028, .0015, (.72, .73, .75), segs=18, var=.02); b.cyl((0, .055, 0), .0335, .0335, .03, (.75, .1, .08), segs=18, var=.02, ao=0)
+@item('makgeolli')
+def _(b):
+    pet_bottle(b, (.30, .52, .38), (.98, .97, .93), (.97, .97, .95), h=.2, r=.034)
+    bowl(b, (.085, 0, .0), .05, .04, (.82, .80, .74), (.96, .95, .90), foot=.5)
+    b.lathe((.085, 0, 0), [(.046, .03), (.02, .0305), (0, .031)], (.96, .95, .88), segs=16, var=.03, ao=0)
+@item('potato')
+def _(b):
+    b.sphere((0, .035, 0), (.062, .035, .04), (.74, .55, .32), sub=2, nz=.08, fq=9, flat=.1, var=.12, seed=2)
+    b.sphere((0, .056, 0), (.05, .012, .026), (.99, .90, .55), sub=1, flat=.0, var=.04, ao=0)
+    b.box((0, .066, 0), (.02, .012, .014), (.99, .86, .30), var=.03, ao=0)
+    b.box((.01, .006, .0), (.15, .002, .1), (.78, .78, .8), var=.05)
+@item('goguma')
+def _(b):
+    b.sphere((0, .03, 0), (.08, .027, .03), (.45, .20, .24), sub=2, nz=.08, fq=9, flat=.1, var=.1, seed=3)
+    b.sphere((0, .045, 0), (.062, .008, .018), (.98, .62, .22), sub=1, var=.05, ao=0)
+    b.tube([(.075, .03, 0), (.095, .034, .005)], .004, (.45, .20, .24), segs=5)
+@item('hotbar')
+def _(b):
+    b.tube([(0, .0, 0), (0, .2, 0)], .0028, (.82, .68, .45), segs=5)
+    b.cyl((0, .115, 0), .018, .018, .11, (.82, .46, .24), segs=14, var=.08)
+    b.sphere((0, .17, 0), (.018, .008, .018), (.80, .44, .22), sub=1)
+    b.tube([(.018, .075, 0), (.0, .09, .018), (-.018, .08, 0), (0, .1, -.018), (.018, .11, 0)], .0035, (.84, .12, .08), segs=4, ao=0)
+    b.tube([(.017, .13, .003), (-.003, .14, .017), (-.017, .135, 0), (0, .15, -.017)], .0032, (.96, .78, .12), segs=4, ao=0)
+@item('ttbk')
+def _(b):
+    b.lathe((0, 0, 0), [(0, 0), (.03, 0), (.045, .09), (.048, .095), (.044, .095), (.028, .004), (0, .004)][::1], (.97, .96, .93), segs=20, var=.02, ao=.1)
+    b.lathe((0, 0, 0), [(.0, .0), (.03, 0), (.0395, .04), (.0285, .04)], (.85, .12, .1), segs=20, var=.02, ao=0)
+    b.lathe((0, 0, 0), [(.043, .092), (.03, .08), (0, .078)], (.78, .14, .06), segs=18, var=.06, ao=0)
+    for k, (x, z) in enumerate(scatter(0, 0, .033, 7, .02)): b.cyl((x, .088, z), .0105, .0105, .042, (.9, .32, .18), segs=7, axis='x', yaw=rnd.random()*3.1, var=.1, seed=k)
+    b.tube([(.01, .09, 0), (.02, .13, .0), (.025, .16, 0)], .0015, (.85, .7, .45), segs=4)
+@item('squid')
+def _(b):
+    b.box((0, .004, 0), (.12, .008, .09), (.97, .93, .84), var=.03)
+    for k in range(5):
+        a = (k-2)*.28; x = (k-2)*.016
+        b.tube([(x, .012, -.04), (x+math.sin(a)*.02, .02, -.0), (x+math.sin(a)*.04, .014, .04)], .0095, (.82, .50, .22), segs=5, taper=lambda t: 1-.25*t, var=.1, seed=k)
+    b.sphere((.045, .016, .02), (.014, .008, .014), (.99, .93, .70), sub=1, var=.05)
+@item('egg')
+def _(b):
+    for k, (x, z, yw) in enumerate([(-.026, 0, 0), (.026, .004, 0), (0, -.03, 0)]):
+        b.sphere((x, .033, z), (.025, .033, .025), (.60, .36, .20), sub=2, nz=.02, fq=15, var=.14, seed=k)
+    b.sphere((.0, .016, .03), (.022, .028, .022), (.98, .97, .94), sub=1, var=.02, ao=0)      # 깐 계란
+    b.lathe((.07, 0, .0), [(0, 0), (.022, 0), (.026, .008), (.02, .01)], (.95, .94, .9), segs=14, var=.02)
+    b.sphere((.07, .01, 0), (.016, .008, .016), (.98, .98, .98), sub=1, nz=.1, var=.05, ao=0)
+@item('monaka')
+def _(b):
+    for y in (.012, .052):
+        b.box((0, y, 0), (.1, .008, .062), (.93, .78, .50), var=.05)
+    b.box((0, .032, 0), (.093, .034, .055), (.99, .96, .88), var=.03)
+    b.box((0, .0285, 0), (.099, .004, .061), (.98, .93, .80), var=.03)
+@item('jjujju')
+def _(b):
+    b.cyl((0, .09, 0), .0175, .0175, .17, (.96, .52, .62), segs=14, var=.04)
+    b.cyl((0, .09, 0), .021, .021, .18, (.9, .95, .97), segs=14, var=.02, alpha=.25, ao=0)
+    b.sphere((0, .182, 0), (.016, .012, .016), (.9, .95, .97), sub=1, alpha=.4, ao=0)
+    b.sphere((0, .182, 0), (.012, .01, .012), (.96, .52, .62), sub=1, var=.03, ao=0)
+@item('bingsu')
+def _(b):
+    bowl(b, (0, 0, 0), .075, .06, (.80, .86, .90), (.88, .94, .97), foot=.4)
+    b.sphere((0, .06, 0), (.07, .055, .07), (.99, .99, .99), sub=2, nz=.05, fq=14, flat=.35, var=.04, seed=1)
+    for k, (x, z) in enumerate(scatter(0, 0, .045, 10, .02)): b.sphere((x, .095+.0, z), (.012, .007, .012), (.34, .10, .10), sub=1, var=.12, seed=k)
+    for k, (x, z) in enumerate(scatter(0, 0, .04, 5, .025)): b.box((x, .105, z), (.012, .012, .012), (.99, .95, .88), yaw=k, var=.03, ao=0)
+    b.tube([(-.04, .09, -.01), (-.01, .115, .01), (.02, .12, -.01), (.04, .09, .02)], .004, (.99, .98, .92), segs=4, ao=0)
+    b.sphere((.0, .116, .0), (.014, .012, .014), (.9, .15, .2), sub=1, var=.06)
+@item('ramen')
+def _(b):
+    b.lathe((0, 0, 0), [(0, 0), (.032, 0), (.048, .09), (.052, .098)], (.96, .96, .94), segs=22, var=.02, ao=.1)
+    b.lathe((0, 0, 0), [(.0, .0), (.0325, 0), (.0495, .09), (.0414, .09)], (.85, .15, .1), segs=22, var=.02, ao=0)
+    b.lathe((0, 0, 0), [(.052, .098), (.052, .104), (.0, .104)], (.95, .95, .92), segs=22, var=.02, ao=0)
+    b.lathe((.0, .0, 0), [(0, .1042), (.05, .1042), (.052, .104)][::-1], (.88, .2, .12), segs=22, var=.02, ao=0)
+    b.box((.0, .112, -.045), (.04, .003, .03), (.95, .95, .92), var=.02)
+
+def render_items():
+    import numpy as np
+    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 40; sc.cycles.use_denoising = False; sc.cycles.device = 'CPU'
+    sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'; sc.render.image_settings.color_mode = 'RGBA'
+    IC = 192; sc.render.resolution_x = sc.render.resolution_y = IC
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+    bgn = w.node_tree.nodes['Background']; bgn.inputs['Color'].default_value = (.8, .8, .8, 1); bgn.inputs['Strength'].default_value = .55
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.0; sun.angle = .3
+    so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotation_euler = (math.radians(50), math.radians(-10), math.radians(35))
+    cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; co = bpy.data.objects.new('cam', cam); sc.collection.objects.link(co); sc.camera = co
+    tiles = []
+    for k in ITEM_ORDER:
+        b = B('i_'+k); ITEMS_B[k](b); b.bake()
+        me = bpy.data.meshes.new(k); b.bm.to_mesh(me)
+        o = bpy.data.objects.new(k, me); sc.collection.objects.link(o); me.color_attributes.active_color = me.color_attributes['Col']; me.materials.append(MAT)
+        bpy.context.view_layer.update()
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        mn = Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb))); mx = Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb)))
+        ctr = (mn+mx)/2; ext = max(mx.x-mn.x, mx.y-mn.y, mx.z-mn.z)
+        cam.ortho_scale = ext*1.5
+        d = Vector((0, -.8, .55)).normalized()                       # 약간 위에서 앞으로
+        co.location = ctr + d*1.0; co.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = OUT + f'/shots/item_{k}.png'; bpy.ops.render.render(write_still=True)
+        im = bpy.data.images.load(sc.render.filepath); tiles.append(np.array(im.pixels[:]).reshape(IC, IC, 4)); bpy.data.images.remove(im)
+        bpy.data.objects.remove(o)
+    cols = 6; rows = (len(tiles)+cols-1)//cols
+    at = np.zeros((rows*IC, cols*IC, 4), dtype=np.float32)
+    for i, t in enumerate(tiles):
+        r_, c_ = i//cols, i % cols; at[(rows-1-r_)*IC:(rows-r_)*IC, c_*IC:(c_+1)*IC] = t
+    img = bpy.data.images.new('items', cols*IC, rows*IC, alpha=True); img.pixels.foreach_set(at.ravel())
+    img.filepath_raw = OUT + '/snack_items.png'; img.file_format = 'PNG'; img.save()   # → WEBP: PIL로 변환 (스크립트 머리말)
+    print('items', len(tiles))
+
+if '--items' in argv:
+    MAT = bpy.data.materials.new('food'); MAT.use_nodes = True
+    _n = MAT.node_tree.nodes; _l = MAT.node_tree.links; _bs = _n['Principled BSDF']; _bs.inputs['Roughness'].default_value = .55
+    _ca = _n.new('ShaderNodeVertexColor'); _ca.layer_name = 'Col'; _gm = _n.new('ShaderNodeGamma'); _gm.inputs['Gamma'].default_value = 2.2
+    _l.new(_ca.outputs['Alpha'], _bs.inputs['Alpha']); _l.new(_ca.outputs['Color'], _gm.inputs['Color']); _l.new(_gm.outputs['Color'], _bs.inputs['Base Color'])
+    os.makedirs(OUT + '/shots', exist_ok=True)
+    render_items(); sys.exit(0)
+
 # ================= 조립 · 내보내기 · 사진 =================
 def to_object(b, loc=(0, 0, 0)):
     b.bake()
@@ -740,7 +924,7 @@ _n = MAT.node_tree.nodes; _l = MAT.node_tree.links
 _bs = _n['Principled BSDF']; _bs.inputs['Roughness'].default_value = .62
 _ca = _n.new('ShaderNodeVertexColor'); _ca.layer_name = 'Col'
 _gm = _n.new('ShaderNodeGamma'); _gm.inputs['Gamma'].default_value = 2.2        # 정점 색은 「보이는 색」 → 렌더에선 선형으로
-_l.new(_ca.outputs['Color'], _gm.inputs['Color']); _l.new(_gm.outputs['Color'], _bs.inputs['Base Color'])
+_l.new(_ca.outputs['Alpha'], _bs.inputs['Alpha']); _l.new(_ca.outputs['Color'], _gm.inputs['Color']); _l.new(_gm.outputs['Color'], _bs.inputs['Base Color'])
 
 objs = {}; pobjs = {}; dbs = {}
 tray = to_object(make_tray()); cut = to_object(make_cutlery())
