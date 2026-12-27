@@ -36,3 +36,29 @@ if(!NX.old&&THREE.GLTFLoader){
  new THREE.GLTFLoader().load('assets/showcase.glb',gl=>{gl.scene.traverse(o=>{if(o.isMesh&&o.name==='case'){const g=o.geometry.clone(),c=g.attributes.color,n=c.count,A=new Float32Array(n*3),d=c.array instanceof Uint16Array?65535:c.array instanceof Uint8Array?255:1;
    for(let i=0;i<n;i++){A[i*3]=c.getX(i)/d;A[i*3+1]=c.getY(i)/d;A[i*3+2]=c.getZ(i)/d;}g.setAttribute('color',new THREE.BufferAttribute(A,3));frame=g;}});build();},undefined,e=>console.warn('NEXT 진열장 불러오기 실패',e));
 }
+
+// ===== 🪧 「우리식당 정상영업합니다」 현수막 (2026-12-27 다이앤 요청 · 사진 속 파란 현수막을 본뜸) =====
+// 식당 입구 양옆, 진열장 위에 하나씩. 바탕 진한 파랑, 「우리식당」「합니다」 흰색 · 「정상영업」 노랑, 글꼴은 배민 주아(비슷한 무료 글꼴).
+// 끈으로 양 끝을 묶어 가운데가 살짝 처지고 구겨진 천 느낌(굴곡 + 세로 주름 그림자). 뒤의 무너진 건물은 따라 하지 않음.
+{const W=2.7,H=.38,tex=canvasTexF(1536,216,(g,w,h)=>{
+  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#2b3aa6');bg.addColorStop(.5,'#3040b4');bg.addColorStop(1,'#26349a');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  for(let x=0;x<w;x+=6){const a=.10*Math.sin(x*.021+1.3)+.07*Math.sin(x*.053)+.05*Math.sin(x*.011+3);g.fillStyle=a>0?`rgba(255,255,255,${a*.7})`:`rgba(0,0,30,${-a*.9})`;g.fillRect(x,0,6,h);}   // 세로 주름
+  g.strokeStyle='rgba(200,210,255,.45)';g.lineWidth=3;g.setLineDash([10,7]);g.strokeRect(10,10,w-20,h-20);g.setLineDash([]);   // 박음질
+  const F='"SgJua","Jua","Noto Sans KR",sans-serif',base=148;g.textBaseline='alphabetic';
+  const word=(t,x,size,col,rot,thin)=>{g.save();g.font=`${size}px ${F}`;g.translate(x,base);g.rotate(rot);g.fillStyle=col;g.fillText(t,0,0);if(thin){g.lineWidth=thin;g.strokeStyle='#2f3fb0';g.lineJoin='round';g.strokeText(t,0,0);}g.restore();};
+  let x=50;[...'우리식당'].forEach((c,i)=>{word(c,x+i*120,124,'#f4f6ff',(i%2?.045:-.04),5);});     // 흰 글씨(사진처럼 조금 가늘고 삐뚤)
+  const yx=548;[...'정상영업'].forEach((c,i)=>word(c,yx+i*150,150,'#f1e43a',(i%2?-.02:.02),0));
+  [...'합니다'].forEach((c,i)=>word(c,1190+i*92,90,'#ffffff',0,1.5));
+  g.globalAlpha=.9;},['SgJua']);
+ const mat=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,emissive:0x0b0f30});
+ const rope=new THREE.MeshLambertMaterial({color:0xc9b88a});
+ [-7.2,7.2].forEach(cx=>{
+  const geo=new THREE.PlaneGeometry(W,H,48,6),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),u=x/(W/2);
+   p.setZ(i,.045*Math.sin(x*6.2+cx)+.02*Math.sin(x*15+y*9)+.03*(1-u*u)*Math.sin(y*7));     // 앞뒤로 구겨짐
+   p.setY(i,y-.07*(1-u*u)+.012*Math.sin(x*11));}                                            // 가운데 처짐
+  geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,mat);m.position.set(cx,2.5,51.42);m.rotation.y=Math.PI;m.userData.dyn=1;scene.add(m);
+  for(const s of [-1,1]){const rp=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.34,5),rope);rp.position.set(cx+s*(W/2+.07),2.5+.17+.08,51.46);rp.rotation.z=s*.35;rp.userData.dyn=1;scene.add(rp);
+   const kn=new THREE.Mesh(new THREE.SphereGeometry(.02,6,5),rope);kn.position.set(cx+s*(W/2+.02),2.5+.1,51.42);kn.userData.dyn=1;scene.add(kn);}
+ });}
