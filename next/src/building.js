@@ -109,14 +109,16 @@ function lockerMat(rep){const t=lockerTex.clone();t.needsUpdate=true;t.wrapS=THR
 const mirTex=canvasTex(256,128,(g)=>{const gr=g.createLinearGradient(0,0,256,128);gr.addColorStop(0,'#cfdbe4');gr.addColorStop(.5,'#eef4f8');gr.addColorStop(1,'#aebdca');g.fillStyle=gr;g.fillRect(0,0,256,128);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=6;g.beginPath();g.moveTo(40,120);g.lineTo(90,10);g.moveTo(70,120);g.lineTo(110,30);g.stroke();});
 const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:46,mgr:{x:-10.7,z:36.5},st2:{x:-10.7,z:42.6}}; // 2026-12-27 데스크 7→13m, 직원 한 명 더(staff2.js)
 solid(-9.85,-9.25,0,1.02,33,46,oakM,1);solid(-9.95,-9.1,1.02,1.1,32.9,46.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
+const OLDF={sofa:[],table:[],chair:[]}; // 예전 코드 가구: furniture.js가 Blender 모형(furniture.glb)을 불러오면 빼고 바꿔 끼움
 {const backTex=bLogoTex(1024,320,true);
  plane(6.4,2.0,lam(0xffffff,{map:backTex}),-11.3,3.0,39.5,Math.PI/2); // 세로 나무 살(x -11.79±.045) 앞으로, 지배인 머리·이름표 위로 (2026-12-26)
  const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,45.7,shelf,1);
  const towelR=lam(0x9a2a30),towelG=lam(0x4a4e55);for(let k=0;k<12;k++)for(let r=0;r<2;r++)solid(-11.75,-11.42,.08+r*.66,.55+r*.66,33.5+k*1.03,34.3+k*1.03,(k+r)%2?towelR:towelG);
- solid(-9.75,-9.35,1.1,1.42,35.2,35.7,lam(0xf2f3f5));solid(-9.7,-9.4,1.1,1.45,37.8,38.2,lam(0x2a2d31));
- solid(-9.75,-9.35,1.1,1.42,41.4,41.9,lam(0xf2f3f5));solid(-9.7,-9.4,1.1,1.45,43.8,44.2,lam(0x2a2d31)); // 두 번째 자리: 단말기·결제기
- const bell2=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8,0,Math.PI*2,0,Math.PI/2),lam(0xd9b45a));bell2.position.set(-9.5,1.1,45.4);scene.add(bell2);
- const bell=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8,0,Math.PI*2,0,Math.PI/2),lam(0xd9b45a));bell.position.set(-9.5,1.1,39.4);scene.add(bell);}
+ OLDF.desk=[];const dk=(m,k,x,z)=>{m.userData.dyn=1;OLDF.desk.push({old:[m],k,x,z});return m;}; // 데스크 소품: furniture.js가 props.glb로 바꿔 끼움
+ dk(solid(-9.75,-9.35,1.1,1.42,35.2,35.7,lam(0xf2f3f5)),'pos',-9.55,35.45);dk(solid(-9.7,-9.4,1.1,1.45,37.8,38.2,lam(0x2a2d31)),'reader',-9.55,38);
+ dk(solid(-9.75,-9.35,1.1,1.42,41.4,41.9,lam(0xf2f3f5)),'pos',-9.55,41.65);dk(solid(-9.7,-9.4,1.1,1.45,43.8,44.2,lam(0x2a2d31)),'reader',-9.55,44); // 두 번째 자리: 단말기·결제기
+ const bell2=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8,0,Math.PI*2,0,Math.PI/2),lam(0xd9b45a));bell2.position.set(-9.5,1.1,45.4);scene.add(bell2);dk(bell2,'bell',-9.5,45.4);dk({userData:{},_x:0},'lamp',-9.55,33.7);
+ const bell=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8,0,Math.PI*2,0,Math.PI/2),lam(0xd9b45a));bell.position.set(-9.5,1.1,39.4);scene.add(bell);dk(bell,'bell',-9.5,39.4);dk({userData:{}},'lamp',-9.55,40.2);}
 // 무인 키오스크: 지배인의 왼쪽 앞 데스크 위
 const KIO={x:-8.4,z:32.1,ry:Math.PI/2};let kMode='kiosk';
 solid(-8.95,-7.85,0,.74,31.55,32.65,lam(0x7a5a3a),1,0);
@@ -135,7 +137,6 @@ plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),-3.5,
 // 신발장 · 소파 · 화분
 const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.4,7.2,0,1.05,31.25,31.75,shoeM,1,0);
 const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
-const OLDF={sofa:[],table:[],chair:[]}; // 예전 코드 가구: furniture.js가 Blender 모형(furniture.glb)을 불러오면 빼고 바꿔 끼움
 function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry,w,y0:y0||0});g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
  b(w,.42,.85,0,.3,0);b(w,.55,.22,0,.72,-.34);b(.2,.32,.85,-w/2+.1,.6,0);b(.2,.32,.85,w/2-.1,.6,0);circles.push({x,z,r:Math.max(.6,w/2),lv});return g;}
 sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
