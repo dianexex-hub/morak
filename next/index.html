@@ -977,8 +977,8 @@ function maple(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12*s
 const dm=new THREE.Object3D();
 const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),ZPINES);
 for(let i=0;i<ZPINES;i++){let x,z;do{x=rnd(-118,124);z=rnd(-118,90);}while(!zoneTreeOk(x,z));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
-const mtMat=lam(0x2a344a,{flatShading:true});
-for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rnd(-.2,.2),d=rnd(250,340),h=rnd(50,110);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(70,130),h,6),mtMat);m.position.set(Math.cos(a)*d,h/2-5,Math.sin(a)*d);scene.add(m);}
+const mtMat=lam(0x2a344a,{flatShading:true}),MTOLD=[];
+for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rnd(-.2,.2),d=rnd(250,340),h=rnd(50,110);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(70,130),h,6),mtMat);m.position.set(Math.cos(a)*d,h/2-5,Math.sin(a)*d);scene.add(m);MTOLD.push(m);}
 const fencePts=[];
 // 2026-12-09 한옥 날개채(campus.js)가 서쪽·남쪽(서편)·동쪽(북편)을 둘러서, 울타리는 빈 남동 모서리에만 남김
 // 2026-12-22 U자 기차 마을: 마당 남쪽·동쪽을 연못과 숲으로 텄음. 울타리는 동쪽 채가 떠난 자리(본채 옆)만
@@ -1000,6 +1000,25 @@ const slipTex=canvasTex(256,320,(g,w,h)=>{g.fillStyle='#ffd21f';g.fillRect(0,0,w
  g.beginPath();g.moveTo(80,178);g.lineTo(180,178);g.stroke();
  g.font='bold 46px sans-serif';g.textAlign='center';g.fillText('미끄럼 주의',w/2,262);g.font='bold 20px sans-serif';g.fillText('SLIPPERY',w/2,296);});
 const slipMat=lam(0xffffff,{map:slipTex});
+// ===== 노곤: 먼 산 (Blender, assets/mountains.glb ← next/tools/mountains.py) =====
+// 산줄기 3겹(가까운 겹 육산 → 먼 겹 바위 봉우리). 정점 색 R=빛 G=높이 B=겹 번호를 시간대 하늘색(안개빛)과 섞어 칠함 → 낮·노을·밤 하늘과 어울림.
+// 하늘처럼 카메라를 따라다님(loop.js). 불러오기 실패·?v4면 예전 각진 원뿔 산 그대로.
+window.mtRidge=new THREE.ShaderMaterial({uniforms:{top:skyU.top,hor:skyU.hor,night:skyU.night,sunCol:skyU.sunCol,sunDir:skyU.sunDir},vertexColors:true,side:THREE.DoubleSide,
+vertexShader:'varying vec3 vC;varying vec3 vP;void main(){vC=color.rgb;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform vec3 top,hor,sunCol,sunDir;uniform float night;varying vec3 vC;varying vec3 vP;
+void main(){float lit=vC.r,hf=vC.g,ly=vC.b;
+vec3 rock=mix(vec3(.17,.25,.25),vec3(.30,.33,.34),hf*hf)*(.65+.7*lit);
+rock=mix(rock,top*.6,.25)*mix(1.,.22,night);
+float haze=max(.38+.5*ly,1.-smoothstep(0.,.3,hf));
+vec3 c=mix(rock,hor,clamp(haze,0.,1.));
+vec2 dh=normalize(vP.xz+1e-3),sh=normalize(sunDir.xz+1e-3);
+c+=sunCol*pow(max(dot(dh,sh),0.),6.)*.12*(1.-night)*lit*(1.-ly*.3);
+gl_FragColor=vec4(c,1.);}`});
+if(!NX.old)new THREE.GLTFLoader().load('assets/mountains.glb?v='+VERSION,gl=>{
+ const g=new THREE.Group();g.name='nx:mountains';
+ gl.scene.traverse(o=>{if(o.isMesh){o.material=mtRidge;o.frustumCulled=false;o.userData.dyn=1;}});
+ g.add(gl.scene);g.userData.dyn=1;window.mtGrp=g;scene.add(g);MTOLD.forEach(m=>scene.remove(m));NX.loaded.push('mountains.glb');
+},undefined,e=>console.warn('NEXT 먼 산 불러오기 실패',e));
 // ===== 벽·나무 재질 (2026-12-22, 다이앤: 벽 재질을 다듬자) =====
 // 그림 파일 없이 셰이더에서 월드 좌표로 무늬를 그림 → 벽 크기가 달라도 무늬가 늘어나지 않고, 붙은 벽끼리 이어짐.
 // kind: plaster 규조토 벽 + 아래 오크 판벽·걸레받이·천장 몰딩 / glass 맑은 유리(안이 비치고, 비스듬히 볼수록 하늘이 비침) / wood 나뭇결 / hanji 한지 결 / tile 욕실 타일
@@ -3139,7 +3158,7 @@ function musicTick(){if(!MUS.on||!AC||!soundOn)return;const spb=60/MUS.bpm;const
 // ---- 옥상 들어가기 / 나오기 ----
 function enterRoof(){if(ROOF.on)return;ROOF.on=true;ROOF.g.visible=true;ROOF.inst.forEach(m=>m.visible=true);roofLight.intensity=1.1;ROOF.hidden=[];
  const keep=new Set([sky,ground,pines,snow,me.g,ROOF.g,SB.mesh,...ROOF.inst]);NET.peers.forEach(p=>keep.add(p.a.g));
- scene.children.forEach(o=>{if(keep.has(o)||o.isLight||o.isSprite)return;const m=o.material;if(m&&(m===grassMat||m===mtMat))return;if(o.visible){o.visible=false;ROOF.hidden.push(o);}});
+ scene.children.forEach(o=>{if(keep.has(o)||o===window.mtGrp||o.isLight||o.isSprite)return;const m=o.material;if(m&&(m===grassMat||m===mtMat||m===window.mtRidge))return;if(o.visible){o.visible=false;ROOF.hidden.push(o);}});
  if(!ROOF.merged){ROOF.merged=true;mergeUnder(ROOF.g,ROOF.skip);}
  frChrome(true);musicOn(true);}
 function leaveRoof(){if(!ROOF.on)return;ROOF.on=false;ROOF.g.visible=false;ROOF.inst.forEach(m=>m.visible=false);roofLight.intensity=0;ROOF.hidden.forEach(o=>o.visible=true);ROOF.hidden=[];snow.position.y=0;netUI();frChrome(false);musicOn(false);}
@@ -5595,7 +5614,7 @@ function frame(now){
  else if(level===1&&pos.x<-15&&pos.z>RXN.z0&&pos.z<RXN.z1)camera.position.y=Math.min(camera.position.y,UH+RXN.hc-.25);
  else if(level===1&&!onS)camera.position.y=Math.min(camera.position.y,H2-.3);
  camera.lookAt(tgt);
- sky.position.copy(camera.position);
+ sky.position.copy(camera.position);if(window.mtGrp){mtGrp.position.x=camera.position.x;mtGrp.position.z=camera.position.z;} // 먼 산은 하늘처럼 따라와서 가까워지지 않음
  // ---- doors (open for anyone nearby on that floor) ----
  const people=[[pos.x,pos.z,level]];NET.peers.forEach(pp=>people.push([pp.px,pp.pz,lvOf(pp.t.y)]));walkers.forEach(w=>people.push([w.a.g.position.x,w.a.g.position.z,0]));
  sdoors.forEach(d=>{let want=0;for(const q of people){if(q[2]===d.lv&&Math.abs(q[0]-d.cx)<2.2&&Math.abs(q[1]-d.cz)<2.6){want=1;break;}}if(d.lock)want=0;d.open+=(want-d.open)*Math.min(1,dt*(want?3.5:2));if(d.ax==='z')d.g.position.z=d.c0+d.k*(.8+1.55*d.open);else d.g.position.x=d.k*(.8+1.55*d.open);});

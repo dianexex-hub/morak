@@ -160,7 +160,7 @@ function musicTick(){if(!MUS.on||!AC||!soundOn)return;const spb=60/MUS.bpm;const
 // ---- 옥상 들어가기 / 나오기 ----
 function enterRoof(){if(ROOF.on)return;ROOF.on=true;ROOF.g.visible=true;ROOF.inst.forEach(m=>m.visible=true);roofLight.intensity=1.1;ROOF.hidden=[];
  const keep=new Set([sky,ground,pines,snow,me.g,ROOF.g,SB.mesh,...ROOF.inst]);NET.peers.forEach(p=>keep.add(p.a.g));
- scene.children.forEach(o=>{if(keep.has(o)||o.isLight||o.isSprite)return;const m=o.material;if(m&&(m===grassMat||m===mtMat))return;if(o.visible){o.visible=false;ROOF.hidden.push(o);}});
+ scene.children.forEach(o=>{if(keep.has(o)||o===window.mtGrp||o.isLight||o.isSprite)return;const m=o.material;if(m&&(m===grassMat||m===mtMat||m===window.mtRidge))return;if(o.visible){o.visible=false;ROOF.hidden.push(o);}});
  if(!ROOF.merged){ROOF.merged=true;mergeUnder(ROOF.g,ROOF.skip);}
  frChrome(true);musicOn(true);}
 function leaveRoof(){if(!ROOF.on)return;ROOF.on=false;ROOF.g.visible=false;ROOF.inst.forEach(m=>m.visible=false);roofLight.intensity=0;ROOF.hidden.forEach(o=>o.visible=true);ROOF.hidden=[];snow.position.y=0;netUI();frChrome(false);musicOn(false);}

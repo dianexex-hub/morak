@@ -12,6 +12,7 @@
 | `body.html` | HTML·UI 요소(버튼, 매점 메뉴, 공지, 채팅, 귤 까기 상자, 인트로, 키오스크 `#kiosk`) |
 | `core.js` | `VERSION`, 렌더러·장면, 하늘, 조명, 바닥 |
 | `nx-load.js` | Blender 모형 불러오기 `nxLoad`, 바닥 `nxFloor`, 물 `nxWater`, 나무·석등 |
+| `mountains.js` | 먼 산(Blender mountains.glb, 시간대 하늘색 셰이더) |
 | `pools.js` | 탕(물 셰이더·물대·귤), 큰 폭포, 김, 석등·나무·담장, 표지판 |
 | `building.js` | 건물(벽·바닥·계단·로비·프런트·키오스크·탈의실·실내탕·식당·2층 방), 문 |
 | `sauna-outdoor.js` | 지하 찜질방, 바깥 매점, 동상, 세신 코너 |
