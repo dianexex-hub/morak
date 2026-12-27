@@ -908,6 +908,35 @@ if '--items' in argv:
     os.makedirs(OUT + '/shots', exist_ok=True)
     render_items(); sys.exit(0)
 
+
+# ================= 식당 앞 음식 견본 진열장 (--showcase) → next/assets/showcase.glb =================
+# 일본·한국 식당 입구의 「식품 샘플」 유리 진열장 틀. 폭 2.4 · 높이 1.95 · 깊이 .5, 가운데 바닥이 원점, 앞쪽이 +z.
+# 아랫칸 장(문짝 셋) + 선반 셋(y .62 / 1.08 / 1.54, 윗면 +.0125) + 기둥 넷 + 처마 + 불 띠(밝은 색, 게임에서 약하게 빛냄) + 뒤판.
+# 유리·음식 견본·가격표는 게임(next/src/showcase.js)이 올림.
+if '--showcase' in argv:
+    W, D, H = 2.4, .5, 1.95
+    b = B('case'); WA = (.36, .22, .13); WB = (.46, .30, .18); LT = (.74, .54, .33); BR = (.82, .62, .22)
+    b.box((0, .04, 0), (W-.08, .08, D-.06), (.14, .09, .06), var=.05)
+    b.box((0, .34, 0), (W, .52, D), WA, var=.08, fq=50)
+    for x in (-.8, 0, .8):
+        b.box((x, .34, D/2+.004), (.74, .4, .012), WB, var=.08, fq=50); b.box((x, .34, D/2+.011), (.62, .28, .006), WA, var=.06)
+        b.sphere((x+.28 if x >= 0 else x-.28, .34, D/2+.03), .02, BR, sub=1, var=.05)
+    for y in (.62, 1.08, 1.54):
+        b.box((0, y, 0), (W-.06, .025, D-.04), LT, var=.07, fq=60)
+        b.box((0, y+.0125+.012, D/2-.03), (W-.08, .024, .012), (.2, .13, .08), var=.04)      # 앞 턱(가격표 자리)
+    for sx in (-1, 1):
+        for sz in (-1, 1): b.box((sx*(W/2-.025), 1.275, sz*(D/2-.025)), (.05, 1.35, .05), WA, var=.06)
+    b.box((0, 1.93, 0), (W+.05, .1, D+.05), WA, var=.07, fq=50); b.box((0, 1.985, 0), (W+.02, .02, D+.02), WB, var=.05)
+    b.box((0, 1.275, -D/2+.012), (W-.06, 1.35, .02), (.94, .90, .80), var=.05, fq=22)
+    for y in (1.0725, 1.5325, 1.885):
+        b.box((0, y, D/2-.09), (W-.22, .012, .04), (.99, .93, .76), var=0, ao=0)
+    b.bake(); me = bpy.data.meshes.new('case'); b.bm.to_mesh(me); b.bm.free()
+    o = bpy.data.objects.new('case', me); bpy.context.scene.collection.objects.link(o); me.color_attributes.active_color = me.color_attributes['Col']
+    MAT = bpy.data.materials.new('food'); me.materials.append(MAT)
+    o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=OUT + '/showcase.glb', export_format='GLB', use_selection=True, export_vertex_color='ACTIVE', export_materials='NONE', export_texcoords=False, export_apply=False, export_yup=True)
+    print('showcase.glb', os.path.getsize(OUT + '/showcase.glb')); sys.exit(0)
+
 # ================= 조립 · 내보내기 · 사진 =================
 def to_object(b, loc=(0, 0, 0)):
     b.bake()

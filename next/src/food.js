@@ -28,11 +28,12 @@ if(!NX.old&&THREE.GLTFLoader){
   if(!dn.userData.cold)for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
    m.userData.sx=dn.userData.sx||0;m.userData.sz=dn.userData.sz||0;steam.add(m);}
   G.userData.food=food;G.userData.steam=steam;return dyn(G);};
+ NX.dishGeo=dishGeo;NX.foodNode=FOOD.node;   // showcase.js가 씀
  new THREE.GLTFLoader().load('assets/food.glb',gl=>{
   gl.scene.traverse(o=>{if(o.isMesh)FOOD.node[o.name]=o;});
   if(!FOOD.node.tray||!FOOD.node.cutlery)return;
   FOOD.tray=merge([{g:FOOD.node.tray.geometry,x:0,z:0},{g:FOOD.node.cutlery.geometry,x:0,z:0}]);
-  FOOD.ok=true;NX.loaded.push('food.glb');
+  FOOD.ok=true;NX.loaded.push('food.glb');if(NX.onFood)NX.onFood();
   // 지금 손에 든 쟁반이 있으면 새 모형으로
   if(D2.tray&&DINE.menu){const was=D2.tray.parent===me.g?'carry':'table';dineTrayDrop();D2.tray=dineTrayModel(DINE.menu);dineTrayPlace(was);}
  },undefined,e=>console.warn('NEXT 음식 모형 불러오기 실패',e));

@@ -42,6 +42,7 @@
 | `front.js` | 지배인 심 동작, 수건 받아야 입장 |
 | `dine2.js` | 식당 2차: 쟁반·그릇 모형(손에 듦·테이블·김), 손님 NPC 3명(공유 시계), 벽 TV·호출번호 전광판·신문 꽂이, 주방 소리 |
 | `food.js` | 식당 음식 모형: 쟁반 모형을 Blender `assets/food.glb`(`tools/food.py`)로 바꿔 끼움(메뉴 22종+옵션, 공용 부품 합치기·캐시), 메뉴판 사진 `assets/dine_menu.jpg` 불러오기(dine.js `DINE.mtDraw`로 다시 그림) |
+| `showcase.js` | 식당 입구 양옆 유리 음식 견본 진열장 둘(틀 `assets/showcase.glb`, 안 음식은 food.js 모형 재사용, 가격표·유리·충돌) |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `b1rework.js` | 지하 찜질방 정리(2026-12-26): 엘리베이터 벽 안, 계단 수건 게이트, 방 앉는 자리, 열기·소금 불빛·낮잠 연출, 바닥 질감, 천장 한지 등 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
