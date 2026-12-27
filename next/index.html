@@ -4897,7 +4897,9 @@ function lightsFrame(dt){LMG.scan-=dt;if(LMG.scan<=0){LMG.scan=2;lmgScan();}
   const im=new THREE.InstancedMesh(rockGeo,mat,arr.length);arr.forEach((o,i)=>{o.updateMatrix();im.setMatrixAt(i,o.matrix);scene.remove(o);});
   im.userData.dyn=1;scene.add(im);IM.push({im,v,old:mat===rockMat});}));
  if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/rocks.glb',gl=>{
-  const G=[0,1,2,3].map(k=>{const o=gl.scene.getObjectByName('rock'+k);const g=o.geometry.clone();g.computeVertexNormals();
+  // 색은 Blender에서 구워 둠(tools/rocks.py: 돌 결·AO·이끼·지의류). 없으면(예전 glb) 계산해서 입힘
+  const G=[0,1,2,3].map(k=>{const o=gl.scene.getObjectByName('rock'+k);const g=o.geometry.clone();if(!g.attributes.normal)g.computeVertexNormals();
+   if(g.attributes.color)return g;
    const P=g.attributes.position,N=g.attributes.normal,C=new Float32Array(P.count*3);
    for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),ny=N.getY(i);
     const n=.5+.5*Math.sin(x*5.1+z*3.7)*Math.sin(y*4.3-x*2.2),r=Math.hypot(x,y,z);
