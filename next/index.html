@@ -4260,16 +4260,17 @@ if(!NX.old&&THREE.GLTFLoader){
 // ===== 🪧 「우리식당 정상영업합니다」 현수막 (2026-12-27 다이앤 요청 · 사진 속 파란 현수막을 본뜸) =====
 // 식당 입구 양옆, 진열장 위에 하나씩. 바탕 진한 파랑, 「우리식당」「합니다」 흰색 · 「정상영업」 노랑, 글꼴은 배민 주아(비슷한 무료 글꼴).
 // 끈으로 양 끝을 묶어 가운데가 살짝 처지고 구겨진 천 느낌(굴곡 + 세로 주름 그림자). 뒤의 무너진 건물은 따라 하지 않음.
-{const W=2.7,H=.38,tex=canvasTexF(1536,216,(g,w,h)=>{
+{const W=3.3,H=.46,WI={im:null},draw=(g,w,h)=>{
   const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#2b3aa6');bg.addColorStop(.5,'#3040b4');bg.addColorStop(1,'#26349a');g.fillStyle=bg;g.fillRect(0,0,w,h);
   for(let x=0;x<w;x+=6){const a=.10*Math.sin(x*.021+1.3)+.07*Math.sin(x*.053)+.05*Math.sin(x*.011+3);g.fillStyle=a>0?`rgba(255,255,255,${a*.7})`:`rgba(0,0,30,${-a*.9})`;g.fillRect(x,0,6,h);}   // 세로 주름
   g.strokeStyle='rgba(200,210,255,.45)';g.lineWidth=3;g.setLineDash([10,7]);g.strokeRect(10,10,w-20,h-20);g.setLineDash([]);   // 박음질
   const F='"SgJua","Jua","Noto Sans KR",sans-serif',base=148;g.textBaseline='alphabetic';
   const word=(t,x,size,col,rot,thin)=>{g.save();g.font=`${size}px ${F}`;g.translate(x,base);g.rotate(rot);g.fillStyle=col;g.fillText(t,0,0);if(thin){g.lineWidth=thin;g.strokeStyle='#2f3fb0';g.lineJoin='round';g.strokeText(t,0,0);}g.restore();};
-  let x=50;[...'우리식당'].forEach((c,i)=>{word(c,x+i*120,124,'#f4f6ff',(i%2?.045:-.04),5);});     // 흰 글씨(사진처럼 조금 가늘고 삐뚤)
-  const yx=548;[...'정상영업'].forEach((c,i)=>word(c,yx+i*150,150,'#f1e43a',(i%2?-.02:.02),0));
-  [...'합니다'].forEach((c,i)=>word(c,1190+i*92,90,'#ffffff',0,1.5));
-  g.globalAlpha=.9;},['SgJua']);
+  if(WI.im)g.drawImage(WI.im,46,30,560,150);else{let x=50;[...'우리식당'].forEach((c,i)=>word(c,x+i*120,124,'#f4f6ff',0,0));}   // 「우리식당」: 조선궁서체를 그림으로 구운 것(assets/banner_woori.png)
+  const yx=650;[...'정상영업'].forEach((c,i)=>word(c,yx+i*138,148,'#f1e43a',(i%2?-.02:.02),0));
+  [...'합니다'].forEach((c,i)=>word(c,1225+i*84,84,'#ffffff',0,1.5));
+  g.globalAlpha=.9;},tex=canvasTexF(1536,216,draw,['SgJua']);
+ {const im=new Image();im.onload=()=>{WI.im=im;draw(tex.image.getContext('2d'),1536,216);tex.needsUpdate=true;};im.src='assets/banner_woori.png';}
  const mat=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,emissive:0x0b0f30});
  const rope=new THREE.MeshLambertMaterial({color:0xc9b88a});
  [-7.2,7.2].forEach(cx=>{
