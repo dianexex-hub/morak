@@ -671,6 +671,23 @@ if(!NX.old){
   inst(geo('lantern_glow'),lampMat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
   // 뒷산 소나무: 예전 원뿔(가운데가 원점, 높이 8)을 그대로 두고 모양·재질만 바꿈 → 바닥을 -4로
   const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=sway;
+  // 숲 큰 소나무(17그루): 구역 안 소나무는 디테일 높은 pine_hi로, 대나무는 포기(한 덩이)로 — 예전 원뿔·막대는 숨김
+  if(typeof NXFOREST!=='undefined'&&NXFOREST.T){
+   inst(geo('pine_hi'),sway,NXFOREST.T,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*5.3+z*2.1)%6.28,0);dm.scale.setScalar(s*1.05);});
+   NXFOREST.treeOld.forEach(m=>m.visible=false);
+   const cl=NXFOREST.bam.filter((_,i)=>i%7===0);
+   inst(geo('bamboo'),sway,cl,([x,z],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*4.7+z*1.9)%6.28,0);dm.scale.setScalar(.85+((i*37)%10)/40);});
+   NXFOREST.bamOld.forEach(m=>m.visible=false);
+  }
+  // 화분 식물(로비·엘리베이터 앞)과 한옥 마당 덤불: 예전 상자·공 모양은 숨기고 Blender 모형으로
+  if(typeof NXPLANTS!=='undefined'&&NXPLANTS.length){
+   inst(geo('plant'),sway,NXPLANTS,([x,z,y],i)=>{dm.position.set(x,y,z);dm.rotation.set(0,(x*6.1+z*2.7)%6.28,0);dm.scale.setScalar(1.05);});
+   NXPLANTS.forEach(a=>a[3].forEach(m=>m.visible=false));
+  }
+  if(typeof NXBUSH!=='undefined'&&NXBUSH.length){
+   inst(geo('bush'),mat,NXBUSH,([x,y,z],i)=>{dm.position.set(x,y,z);dm.rotation.set(0,Math.PI/2+i*.5,0);dm.scale.set(1.0,1.0,1.0);});
+   NXBUSH.forEach(a=>a[3].visible=false);
+  }
   NX.loaded.push('nature.glb');
  },undefined,e=>{console.warn('NEXT 나무·석등 불러오기 실패',e);back();});
 }
@@ -1178,7 +1195,8 @@ function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry
  b(w,.42,.85,0,.3,0);b(w,.55,.22,0,.72,-.34);b(.2,.32,.85,-w/2+.1,.6,0);b(.2,.32,.85,w/2-.1,.6,0);circles.push({x,z,r:Math.max(.6,w/2),lv});return g;}
 sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
 const potM=lam(0xe8e2d6),plantM=lam(0x2f6a32,{flatShading:true});
-function potPlant(x,z,y0){const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.6,12),potM);p.position.set(x,(y0||0)+.3,z);scene.add(p);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),plantM);l.position.set(x+rnd(-.15,.15),(y0||0)+.95+k*.32,z+rnd(-.15,.15));scene.add(l);}circles.push({x,z,r:.35,lv:y0?1:0});}
+var NXPLANTS=[]; // 화분 자리(nx-load.js가 Blender 화분 식물로 바꿔 끼움)
+function potPlant(x,z,y0){const mk=[];const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.6,12),potM);p.position.set(x,(y0||0)+.3,z);scene.add(p);mk.push(p);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),plantM);l.position.set(x+rnd(-.15,.15),(y0||0)+.95+k*.32,z+rnd(-.15,.15));scene.add(l);mk.push(l);}NXPLANTS.push([x,z,y0||0,mk]);circles.push({x,z,r:.35,lv:y0?1:0});}
 [[-11,51.4],[11,50.8],[-11,47.4],[11,44.9],[-3.2,28.9],[3.2,28.9]].forEach(([x,z])=>potPlant(x,z));
 // ---- 남탕/여탕 탈의실 (회색 사물함을 가운데 세움) ----
 const LOCKERS=[];const islandM=lockerMat(2.4),wallLockM=lockerMat(5);
@@ -3694,7 +3712,7 @@ function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.
 // ===== 실내탕 꾸밈 · 온돌 휴게실 · 찻방 (2026-12-09) =====
 {// 실내탕(서쪽 작은 채): 앞벽 쪽 낮은 나무 칸막이, 바가지 선반, 수건 바구니, 탕 이용 안내, 따뜻한 등
  const W=lam(0x9a7656);
- for(const z of [-33,-2.2]){solid(-36.4,-35.4,cFY,cFY+1.1,z-.6,z+.6,lam(0x6a8a4a,{flatShading:true}),1,0);} // 화분(대나무 대신 낮은 덤불)
+ var NXBUSH=[];for(const z of [-33,-2.2]){NXBUSH.push([-35.9,cFY,z,solid(-36.4,-35.4,cFY,cFY+1.1,z-.6,z+.6,lam(0x6a8a4a,{flatShading:true}),1,0)]);} // 화분(대나무 대신 낮은 덤불)
  solid(-36.2,-35.6,cFY,cFY+1.3,-31.8,-24.2,W,1,0);for(let k=0;k<7;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.14,12),lam(0xf5c542));b.position.set(-35.9,cFY+1.38,-31.4+k*1.05);scene.add(b);} // 바가지 선반
  for(const z of [-14.4,-8]){const bk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.4,14,1,true),lam(0xb08a5a,{side:THREE.DoubleSide}));bk.position.set(-36,cFY+.2,z);scene.add(bk);for(let i=0;i<5;i++)cBox(.42,.1,.3,cWhite,-36+rnd(-.08,.08),cFY+.15+i*.07,z,rnd(0,3));}
  const ru=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.1),signMat('탕 이용 안내 · 샤워 먼저 · 수건은 탕 밖에','#f6efe0','#5a3a1e',640,440,34));ru.position.set(-35.45,cFY+1.9,-19.6);ru.rotation.y=-Math.PI/2;scene.add(ru);
@@ -4353,17 +4371,19 @@ const ZP={}; // 연못에 떠 있는 것, 노점
 [[-29.5,-9,1.1],[-28.6,8,1],[19.5,25,1.2],[30.5,8,1.1],[22,2.5,.9],[0,-26,1.5],[2.5,-24.2,1.1],[-44,-46.5,1.1],[-46.5,-85,1.3],[-73,-47.5,1.2],[-83,-79,1.2],[-89,-60,1.1],[-52,-43,1],[-69,-90,.9],[42.5,-73,1.1],[43,-49.5,1],[-11.5,-75,1.1],[26,-67.5,.9],[56.5,-35,1.2],[86,-22,1],[57,-28,1],[65,-35.5,1.1]].forEach(a=>maple(...a));
 [[-28.7,14,1],[-19.8,16.2,0],[-11,5,1],[26,14,1],[14.5,-.6,0],[-28.8,-2.6,1],[-28.8,-21,0],[-3.5,-23,0],[-48.5,-56,1],[-70.5,-55,1],[-60,-77.5,1],[-73.5,-69,0],[-6,-49.5,1],[13.5,-50.5,1],[24.5,-60,0],[56,-23.8,1],[67,-22.5,1],[82,-14,0]].forEach(a=>lantern(...a));
 [[-21,24.5],[-1,24.6],[24.5,8],[-31,-14],[-47,-68],[-86,-52],[-54,-90],[19.5,-62],[41,-62],[60,-31],[86,-9],[57,27]].forEach(a=>SLAMP.add(...a));
+var NXFOREST={}; // 숲 나무·대나무 자리(nx-load.js가 Blender 모형으로 바꿔 끼움: 예전 모양은 mesh 목록에 담아 둠)
 {// ---- 숲: 구역 안 큰 소나무(부딪힘) + 역 앞 대나무 ----
  const tr=lam(0x5a4030),gm=[lam(0x3f5f3c,{flatShading:true}),lam(0x4d6b40,{flatShading:true})],dmz=new THREE.Object3D();
  const T=[[-47,-49],[-52,-88],[-41.5,-73],[-68,-46.5],[-77,-52],[-86,-72],[-77,-84],[-90,-66],[-70.5,-76.5],[-48,-80],[-56,-46.5],[-84,-50.5],[-12.5,-49],[44,-68],[45,-56],[25,-76],[39.5,-77.5]];
  const tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.34,5,8),tr,T.length),L=[0,1].map(k=>new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,8),gm[k],T.length*2));
- T.forEach(([x,z],i)=>{const s=rnd(.85,1.25);dmz.rotation.set(0,rnd(0,6),0);dmz.position.set(x,2.5*s,z);dmz.scale.set(s,s,s);dmz.updateMatrix();tk.setMatrixAt(i,dmz.matrix);
+ NXFOREST.T=[];T.forEach(([x,z],i)=>{const s=rnd(.85,1.25);NXFOREST.T.push([x,z,s]);dmz.rotation.set(0,rnd(0,6),0);dmz.position.set(x,2.5*s,z);dmz.scale.set(s,s,s);dmz.updateMatrix();tk.setMatrixAt(i,dmz.matrix);
   for(let k=0;k<4;k++){const r=(2.5-k*.48)*s;dmz.position.set(x,(3.5+k*1.35)*s,z);dmz.scale.set(r,2.2*s,r);dmz.rotation.y=rnd(0,6);dmz.updateMatrix();L[k%2].setMatrixAt(i*2+(k>>1),dmz.matrix);}
   circles.push({x,z,r:.5*s,lv:0});});
  const bam=[];for(let k=0;k<130;k++){const a=k%2?[-40,-61.2,4,1.6]:[-39.8,-46.9,4,1.5];bam.push([a[0]+rnd(-a[2],a[2]),a[1]+rnd(-a[3],a[3])]);}
  const bs=new THREE.InstancedMesh(new THREE.CylinderGeometry(.05,.06,6,6),lam(0x6f8f45),bam.length),bl=new THREE.InstancedMesh(new THREE.ConeGeometry(.2,1.5,4),lam(0x6d9448,{flatShading:true}),bam.length*4);
  bam.forEach(([x,z],i)=>{const h=rnd(.75,1.2);dmz.rotation.set(rnd(-.06,.06),rnd(0,6),rnd(-.06,.06));dmz.position.set(x,3*h,z);dmz.scale.set(1,h,1);dmz.updateMatrix();bs.setMatrixAt(i,dmz.matrix);for(let k=0;k<4;k++){const a=rnd(0,6.28);dmz.position.set(x+Math.cos(a)*.35,(3.2+k*.85)*h,z+Math.sin(a)*.35);dmz.rotation.set(Math.sin(a)*rnd(.7,1.2),0,-Math.cos(a)*rnd(.7,1.2));dmz.scale.setScalar(rnd(.8,1.2));dmz.updateMatrix();bl.setMatrixAt(i*4+k,dmz.matrix);}});
  boxes.push({x0:-44.2,x1:-35.8,z0:-63,z1:-59.4,lv:0},{x0:-44,x1:-35.6,z0:-48.6,z1:-45.2,lv:0});
+ NXFOREST.bam=bam;NXFOREST.treeOld=[tk,...L];NXFOREST.bamOld=[bs,bl];
  for(const m of [tk,...L,bs,bl]){m.userData.dyn=1;m.frustumCulled=false;scene.add(m);}}
 // ---- 장터 노점 8칸(마주 보는 두 줄, 가운데 골목) ----
 const STALLS=[];

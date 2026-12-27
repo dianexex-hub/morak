@@ -245,7 +245,7 @@ function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.
 // ===== 실내탕 꾸밈 · 온돌 휴게실 · 찻방 (2026-12-09) =====
 {// 실내탕(서쪽 작은 채): 앞벽 쪽 낮은 나무 칸막이, 바가지 선반, 수건 바구니, 탕 이용 안내, 따뜻한 등
  const W=lam(0x9a7656);
- for(const z of [-33,-2.2]){solid(-36.4,-35.4,cFY,cFY+1.1,z-.6,z+.6,lam(0x6a8a4a,{flatShading:true}),1,0);} // 화분(대나무 대신 낮은 덤불)
+ var NXBUSH=[];for(const z of [-33,-2.2]){NXBUSH.push([-35.9,cFY,z,solid(-36.4,-35.4,cFY,cFY+1.1,z-.6,z+.6,lam(0x6a8a4a,{flatShading:true}),1,0)]);} // 화분(대나무 대신 낮은 덤불)
  solid(-36.2,-35.6,cFY,cFY+1.3,-31.8,-24.2,W,1,0);for(let k=0;k<7;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.14,12),lam(0xf5c542));b.position.set(-35.9,cFY+1.38,-31.4+k*1.05);scene.add(b);} // 바가지 선반
  for(const z of [-14.4,-8]){const bk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.4,14,1,true),lam(0xb08a5a,{side:THREE.DoubleSide}));bk.position.set(-36,cFY+.2,z);scene.add(bk);for(let i=0;i<5;i++)cBox(.42,.1,.3,cWhite,-36+rnd(-.08,.08),cFY+.15+i*.07,z,rnd(0,3));}
  const ru=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.1),signMat('탕 이용 안내 · 샤워 먼저 · 수건은 탕 밖에','#f6efe0','#5a3a1e',640,440,34));ru.position.set(-35.45,cFY+1.9,-19.6);ru.rotation.y=-Math.PI/2;scene.add(ru);
