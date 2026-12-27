@@ -71,7 +71,7 @@ function frame(now){
  else if(level===1&&pos.x<-15&&pos.z>RXN.z0&&pos.z<RXN.z1)camera.position.y=Math.min(camera.position.y,UH+RXN.hc-.25);
  else if(level===1&&!onS)camera.position.y=Math.min(camera.position.y,H2-.3);
  camera.lookAt(tgt);
- sky.position.copy(camera.position);
+ sky.position.copy(camera.position);if(window.mtGrp){mtGrp.position.x=camera.position.x;mtGrp.position.z=camera.position.z;} // 먼 산은 하늘처럼 따라와서 가까워지지 않음
  // ---- doors (open for anyone nearby on that floor) ----
  const people=[[pos.x,pos.z,level]];NET.peers.forEach(pp=>people.push([pp.px,pp.pz,lvOf(pp.t.y)]));walkers.forEach(w=>people.push([w.a.g.position.x,w.a.g.position.z,0]));
  sdoors.forEach(d=>{let want=0;for(const q of people){if(q[2]===d.lv&&Math.abs(q[0]-d.cx)<2.2&&Math.abs(q[1]-d.cz)<2.6){want=1;break;}}if(d.lock)want=0;d.open+=(want-d.open)*Math.min(1,dt*(want?3.5:2));if(d.ax==='z')d.g.position.z=d.c0+d.k*(.8+1.55*d.open);else d.g.position.x=d.k*(.8+1.55*d.open);});
