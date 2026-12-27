@@ -5638,7 +5638,7 @@ function frame(now){
  updMandarins(dt);farmFrame(dt,now);roamFrame(dt);nbFrame(dt);rpFrame(dt);v4Frame(dt);displayFrame(dt);g41Frame(dt);sky41Frame(dt);chatFrame(dt);if(peelOpen)peelTick(dt);
  fans.forEach(f=>{f.blades.rotation.z-=dt*22;f.head.rotation.y=Math.sin(TT*.5+f.ph)*.8;});
  chimes.forEach((c,i)=>{c.rotation.z=Math.sin(TT*1.3+i)*.08;c.rotation.x=Math.sin(TT*.9+i*2)*.05;});
- snow.visible=snowOn&&(outdoor||level===2);
+ snow.visible=snowOn&&(outdoor||level===2)&&!(level===0&&pos.x>61.4&&pos.x<84.6&&pos.z>35&&pos.z<73.6);   // 소극장 안은 눈 숨김
  if(snow.visible){for(let i=0;i<SN;i++){let y=sPos[i*3+1]-sSp[i]*dt;let x=sPos[i*3]+Math.sin(TT+i)*.25*dt;let z=sPos[i*3+2];
   if(y<0)y=22;if(x-pos.x>35)x-=70;if(x-pos.x<-35)x+=70;if(z-pos.z>35)z-=70;if(z-pos.z<-35)z+=70;sPos[i*3]=x;sPos[i*3+1]=y;sPos[i*3+2]=z;}
   sGeo.attributes.position.needsUpdate=true;snow.material.color.setScalar(.55+.45*shared.lite.value);}
