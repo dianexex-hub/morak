@@ -190,7 +190,7 @@ if '--noext' not in sys.argv:
     box('wall_fr', fw, wt, WH, ((2.25+fw/2), -D2+.2+wt/2, zc), MP)
     box('wall_lintel', 4.5, wt, WH-3.6, (0, -D2+.2+wt/2, P0+3.6+(WH-3.6)/2), MP)
     # 속 들보(지붕 밑)
-    for yy in range(-18, 19, 6): box('tie', 2*W2-.8, .35, .45, (0, yy, P0+ZW+.62), MWD)
+    for yy in range(-18, 19, 6): box('tie', 19.6, .35, .45, (0, yy, P0+ZW+1.25), MWD)   # 객석 맨 뒷줄 머리(약 +6m)보다 높게
     # 기둥: 앞뒤 6개씩, 옆 8개씩
     colsx = [-W2+.4+i*(2*W2-.8)/5 for i in range(6)]
     colsy = [-D2+.4+i*(2*D2-.8)/8 for i in range(9)]

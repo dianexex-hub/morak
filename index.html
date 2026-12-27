@@ -4963,17 +4963,19 @@ function seshFrame(dt){if(!SESH.on)return;SESH.t-=dt;pos.x=28.6;pos.z=24.4;const
 // 끝: 박수 → 「앙코르는 받지 않습니다. 인생으로 돌아가세요.」
 // 건물 수치(HL)·바닥 높이(hallY)는 hall.js와 campus.js가 같이 씀. 모양은 next/tools/theatre.py와 같아야 함.
 const HL={x0:61.5,x1:84.5,z0:35,z1:73.6,y0:.25,   // 안쪽 범위, 바닥 높이(기단)
- rz:45,rn:18,top:3.6,step:.2,                      // 객석: 맨 뒷줄 z45부터 18줄(한 줄 1m, 20cm씩 내려옴), 맨 뒷줄 +3.6m
+ rz:45,rn:18,                                     // 객석: 맨 뒷줄 z45부터 18줄(한 줄 1m). 줄 높이는 아래 HL.fy(뒤로 갈수록 더 가파름: 시야 계산 2026-12-27)
  cz:92,                                            // 부채꼴: 줄은 (x73,z92)를 가운데로 둥글게 휘고, 의자는 그 가운데(무대 쪽)를 봄
- sx:73,sz:65.2,sy:1,                               // 무대 가운데 x, 무대 앞 z, 무대 높이
- st0:37.5,st1:43,                                  // 로비 계단 z 구간(양쪽 x 62~66 · 80~84)
+ sx:73,sz:65.2,sy:.9,                               // 무대 가운데 x, 무대 앞 z, 무대 높이
+ st0:36,st1:43,                                    // 로비 계단 z 구간(양쪽 x 62~66 · 80~84)
  blocks:[[-9.42,9],[-2.9,10],[4.2,9]],pitch:.58};   // 의자 덩어리: 가운데에서 호를 따라 잰 시작 위치·석수
+// 줄 높이: 맨 앞줄 +.2m, 뒤로 갈수록 올림폭이 .14m에서 .0135m씩 커짐(맨 뒷줄 약 +4.4m). 앉은 눈높이 1.2m·앞사람 머리끝 1.32m 기준으로 가득 차도 머리 위 여유 7cm 이상(시야 계산, 로비 계단 길이도 이에 맞춤)
+HL.fy=[];{HL.fy[HL.rn-1]=HL.y0+.2;for(let r=HL.rn-2;r>=0;r--)HL.fy[r]=HL.fy[r+1]+.14+.0135*(HL.rn-2-r);}HL.top=HL.fy[0]-HL.y0;
 function hallY(x,z){if(x<59||x>87||z<33||z>76)return null;
  if(x<HL.x0||x>HL.x1||z<HL.z0||z>HL.z1)return HL.y0;   // 기단(앞 층계참 포함)
  if(z<HL.st1){if(z>HL.st0&&((x>62&&x<66)||(x>80&&x<84)))return HL.y0+HL.top*(z-HL.st0)/(HL.st1-HL.st0);return HL.y0;}
- if(z<HL.rz)return HL.y0+HL.top;
+ if(z<HL.rz)return HL.fy[0];
  if(z<HL.sz){const q=HL.cz-HL.rz-Math.hypot(x-HL.sx,z-HL.cz);  // 줄 번호(둥근 줄: 가운데에서 멀수록 뒷줄)
-  if(q<0)return HL.y0+HL.top;if(q>=HL.rn)return HL.y0;return HL.y0+HL.top-HL.step*Math.floor(q);}
+  if(q<0)return HL.fy[0];if(q>=HL.rn)return HL.y0;return HL.fy[Math.floor(q)];}
  return HL.y0+HL.sy;}
 const TH={st:'',t:0,players:[],warned:-1,note:0,beat:0};
 {const cx=HL.sx,sy=HL.y0+HL.sy,Z=HL.sz;
@@ -5043,7 +5045,7 @@ HALL.in.visible=false;scene.add(HALL.in);
   const C=new THREE.Vector3(HL.sx,0,HL.cz),UP=new THREE.Vector3(0,1,0),N=28,xa=x0+.05,xb=x1-.05;
   const zArc=(R,x)=>HL.cz-Math.sqrt(Math.max(0,R*R-(x-HL.sx)**2));
   const pt=(x,y,z)=>new THREE.Vector3(x,y,z);
-  for(let r=0;r<HL.rn;r++){const h=y0+HL.top-HL.step*r,hn=r<HL.rn-1?h-HL.step:y0,Ro=HL.cz-HL.rz-r,Ri=Ro-1;
+  for(let r=0;r<HL.rn;r++){const h=HL.fy[r],hn=r<HL.rn-1?HL.fy[r+1]:y0,Ro=HL.cz-HL.rz-r,Ri=Ro-1;
    for(let k=0;k<N;k++){const xk=xa+(xb-xa)*k/N,xl=xa+(xb-xa)*(k+1)/N;
     V('wood',pt(xk,h,zArc(Ro,xk)),pt(xl,h,zArc(Ro,xl)),pt(xl,h,zArc(Ri,xl)),pt(xk,h,zArc(Ri,xk)),UP);
     const m=pt((xk+xl)/2,h,zArc(Ri,(xk+xl)/2));
@@ -5052,23 +5054,23 @@ HALL.in.visible=false;scene.add(HALL.in);
    const P2=(R,s)=>[HL.sx+R*Math.sin(s/R),h+.015,HL.cz-R*Math.cos(s/R)];
    for(const [sa,sb] of [[-11,-9.42],[-4.2,-2.9],[2.9,4.2],[9.42,11]]){const q=[P2(Ro,sa),P2(Ro,sb),P2(Ri,sb),P2(Ri,sa)].map(p=>pt(...p));V('carpet',q[0],q[1],q[2],q[3],UP);}}
   // 뒤 가로 통로(z45)와 첫 줄 호 사이 빈 자리(양 옆으로 갈수록 호가 앞으로 휘므로 채움)
-  const hT=y0+HL.top,R0=HL.cz-HL.rz;for(let k=0;k<N;k++){const xk=xa+(xb-xa)*k/N,xl=xa+(xb-xa)*(k+1)/N;V('wood',pt(xk,hT,HL.rz),pt(xl,hT,HL.rz),pt(xl,hT,zArc(R0,xl)),pt(xk,hT,zArc(R0,xk)),UP);}
+  const hT=HL.fy[0],R0=HL.cz-HL.rz;for(let k=0;k<N;k++){const xk=xa+(xb-xa)*k/N,xl=xa+(xb-xa)*(k+1)/N;V('wood',pt(xk,hT,HL.rz),pt(xl,hT,HL.rz),pt(xl,hT,zArc(R0,xl)),pt(xk,hT,zArc(R0,xk)),UP);}
   for(const k in PW){const P=PW[k],nq=P.length/4,pa=new Float32Array(nq*4*3),ia=new Uint32Array(nq*6);
    P.forEach((v,i)=>{pa[i*3]=v.x;pa[i*3+1]=v.y;pa[i*3+2]=v.z;});for(let q=0;q<nq;q++){const o=q*4;ia.set([o,o+1,o+2,o,o+2,o+3],q*6);}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pa,3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(nq*8),2));g.setIndex(new THREE.BufferAttribute(ia,1));g.computeVertexNormals();(acc[k]=acc[k]||[]).push(g);}})();
  // 뒤 가로 통로(z43~45)
- add('wood',W,0,2,cx,y0,y0+HL.top,44);
- add('carpet',W-.2,0,1.9,cx,y0+HL.top,y0+HL.top+.015,44);
+ add('wood',W,0,2,cx,y0,HL.fy[0],44);
+ add('carpet',W-.2,0,1.9,cx,HL.fy[0],HL.fy[0]+.015,44);
  // 로비 카펫
  add('carpet',8,0,6,cx,y0,y0+.012,39);
  // 로비 계단 둘(18단) + 옆 막이
- const n=18,run=(HL.st1-HL.st0)/n;
+ const n=Math.round(HL.top/.2),run=(HL.st1-HL.st0)/n;
  for(const [a,b] of [[62,66],[80,84]])for(let i=0;i<n;i++){const z0=HL.st0+i*run,top=y0+HL.top*(i+1)/n;add('stair',b-a,0,HL.st1-z0,(a+b)/2,y0,top,(z0+HL.st1)/2);
   add('dark',.12,0,run,a<70?66:80,y0,top+.95,z0+run/2);}
  // 로비↔객석 벽
  for(const [a,b] of [[x0,62],[66,80],[84,x1]])add('plaster',b-a,0,.3,(a+b)/2,y0,y0+6.4,43);
  // 무대(바닥 +1m), 뒷벽, 옆 휘장, 위 가림막
- add('stage',W,0,HL.z1-HL.sz,cx,y0,y0+HL.sy,(HL.sz+HL.z1)/2);add('dark',W,0,.4,cx,y0+HL.sy,y0+HL.sy+.25,HL.sz+.2);
+ add('stage',W,0,HL.z1-HL.sz,cx,y0,y0+HL.sy,(HL.sz+HL.z1)/2);   // 무대 앞단에 가림막을 두지 않음(앞줄에서 무대 바닥이 보이게)
  add('back',15,0,.1,HL.sx,y0+HL.sy,y0+HL.sy+5.6,HL.z1-.7);
  for(const [a,b] of [[x0,65.5],[80.5,x1]])add('red',b-a,0,.15,(a+b)/2,y0+HL.sy,y0+6.2,HL.sz+.3);
  add('red',15,0,.2,HL.sx,y0+HL.sy+4.9,y0+6.3,HL.sz+.3);
@@ -5082,8 +5084,8 @@ HALL.in.visible=false;scene.add(HALL.in);
   const m=new THREE.Mesh(mg,mats[k]);m.userData.dyn=1;HALL.in.add(m);}}
 {// ---- 의자 504 + 팔걸이: 자리·앉기·뒤판 충돌 ----
  const P=HL.pitch,seats=[],arms=[];
- const spos=(R,s)=>[HL.sx+R*Math.sin(s/R),HL.cz-R*Math.cos(s/R),-s/R];   // 호 위 자리: x, z, 바라보는 방향(가운데 쪽)
- for(let r=0;r<HL.rn;r++){const fy=HL.y0+HL.top-HL.step*r,Rs=HL.cz-HL.rz-r-.62;
+ const spos=(R,s)=>{const x=HL.sx+R*Math.sin(s/R),z=HL.cz-R*Math.cos(s/R),arc=-s/R,foc=Math.atan2(HL.sx-x,68-z);return [x,z,arc+.7*(foc-arc)];};   // 호 위 자리: x, z, 바라보는 방향(줄의 법선에서 무대 가운데(73,68) 쪽으로 70% 돌림 — 양 끝 자리 고개 돌림을 줄임)
+ for(let r=0;r<HL.rn;r++){const fy=HL.fy[r],Rs=HL.cz-HL.rz-r-.62;
   for(const [bs,n] of HL.blocks){
    for(let i=0;i<n;i++){const [x,z,ry]=spos(Rs,bs+i*P+P/2);seats.push([x,fy,z,ry]);SEATS.push({x,z,ry,y:fy,hall:1});
     const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),bx=x-Math.sin(ry)*.30,bz=z-Math.cos(ry)*.30,hx=.26*c+.08*sn,hz=.26*sn+.08*c;
@@ -5129,8 +5131,8 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('next/assets/theatre.gl
  const n0=guests.length;guest(HL.sx,HL.y0,39.9,0x6ea8a0,'clothes',null,Math.PI);guests[n0].show=1;} // 직원: 손님을 맞음(항상 보임)
 // ---- 천장 등 8(한 번에 그림) + 점광원 4(밤엔 세게, lights.js가 가까운 것만 켬) ----
 {const lp=[[66,48.5],[80,48.5],[66,60.5],[80,60.5],[66,54.5],[80,54.5],[70,39.5],[76,39.5]],m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.24,.24,.55,8),lampMat,lp.length),o=new THREE.Object3D();
- lp.forEach((p,i)=>{o.position.set(p[0],HL.y0+5.2,p[1]);o.updateMatrix();m.setMatrixAt(i,o.matrix);});m.frustumCulled=false;m.userData.dyn=1;HALL.in.add(m);
- HALL.lights=[[73,5.4,40],[73,6,52],[73,6,61],[73,6,69]].map(p=>{const l=new THREE.PointLight(0xffd29a,0,15,1.6);l.position.set(p[0],HL.y0+p[1],p[2]);scene.add(l);return l;});}
+ lp.forEach((p,i)=>{o.position.set(p[0],HL.y0+7,p[1]);o.updateMatrix();m.setMatrixAt(i,o.matrix);});m.frustumCulled=false;m.userData.dyn=1;HALL.in.add(m);
+ HALL.lights=[[73,5.4,40],[73,8,52],[73,8,61],[73,8,69]].map(p=>{const l=new THREE.PointLight(0xffd29a,0,15,1.6);l.position.set(p[0],HL.y0+p[1],p[2]);scene.add(l);return l;});}
 // ---- 관객 56명: 움직임 없는 가벼운 앉은 모형(몸·머리·양머리 수건) 3덩어리, 공연 중에만 ----
 {const NA=56,tg=new THREE.Group(),mk=(g,x,y,z)=>{const q=new THREE.Mesh(g,lam(0xffffff));q.position.set(x,y,z);tg.add(q);return q;};
  const body=[mk(new THREE.BoxGeometry(.40,.5,.26),0,.82,-.12),mk(new THREE.BoxGeometry(.34,.16,.5),0,.64,.2),mk(new THREE.BoxGeometry(.3,.4,.14),0,.4,.45)];
