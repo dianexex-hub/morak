@@ -76,17 +76,30 @@ def link(o, m):
 
 # ---------- 바위 ----------
 def boulder(loc, size, rot, mat, seed):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+    # 2026-12-27 디테일 업: 쪼개진 면(평면 자름)·층리 계단·금 홈. 예전은 80면을 .42로 줄인 34삼각형(몽글몽글) → 약 260삼각형. tools/rocks.py와 같은 모양 규칙.
+    rr = random.Random(seed*7+1)
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1)
     off = Vector((seed*3.1, seed*1.7, seed*2.3))
+    cuts = []
+    for _ in range(7):
+        n = Vector((rr.uniform(-1,1), rr.uniform(-1,1), rr.uniform(-.3,1))).normalized()
+        cuts.append((n, rr.uniform(.6, .85), rr.uniform(.8, 1.0)))
     for v in bm.verts:
-        p = v.co
-        d = 1 + .28*noise.noise(p*1.1+off) + .1*noise.noise(p*2.6+off)
-        v.co = Vector((p.x*size[0], p.y*size[1], p.z*size[2]))*d
+        p = v.co.copy()
+        d = .26*noise.noise(p*1.1+off) + .07*noise.noise(p*2.6+off)
+        d += (1/(1+math.exp(-5*math.sin(p.z*7 + noise.noise(p*1.7+off)*3))) - .5) * .1   # 층리 계단
+        p *= 1 + d
+        for n, c0, amt in cuts:
+            dd = p.dot(n) - c0 + noise.noise(p*2.2+off)*.04
+            if dd > 0: p -= n*dd*amt
+        cr = abs(noise.noise(p*3.1 + off*1.3))
+        if cr < .05: p *= 1 - (.05-cr)*2.2                                              # 금(크랙)
+        v.co = Vector((p.x*size[0], p.y*size[1], p.z*size[2]))
         if v.co.z < -size[2]*.35: v.co.z = -size[2]*.35        # 바닥 평평하게(땅에 박힘)
     me = bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new('boulder', me); col.objects.link(o)
     o.location = loc; o.rotation_euler = (0, 0, rot)
-    dec = o.modifiers.new('d', 'DECIMATE'); dec.ratio = .42
+    dec = o.modifiers.new('d', 'DECIMATE'); dec.ratio = 260/len(me.polygons)
     for p in me.polygons: p.use_smooth = True
     return link(o, mat)
 
@@ -191,6 +204,6 @@ fm.node_tree.links.new(tn.outputs['Color'], fm.node_tree.nodes['Principled BSDF'
 ob.data.materials.clear(); ob.data.materials.append(fm)
 bpy.ops.wm.save_as_mainfile(filepath=OUT + '/rotenburo.blend')
 bpy.ops.export_scene.gltf(filepath=OUT + '/rotenburo.glb', export_format='GLB', use_selection=True,
-                          export_image_format='JPEG', export_jpeg_quality=85, export_normals=True,
+                          export_image_format='JPEG', export_jpeg_quality=78, export_normals=True,
                           export_texcoords=True, export_materials='EXPORT', export_yup=True)
 print('done')

@@ -4916,6 +4916,20 @@ function lightsFrame(dt){LMG.scan-=dt;if(LMG.scan<=0){LMG.scan=2;lmgScan();}
      .replace('#include <color_fragment>','#include <color_fragment>\n{vec3 w=pow(abs(normalize(rN)),vec3(4.));w/=w.x+w.y+w.z;float rk=texture2D(cRock,rW.zy*.09).g*w.x+texture2D(cRock,rW.xz*.09).g*w.y+texture2D(cRock,rW.xy*.09).g*w.z;\ndiffuseColor.rgb*=mix(1.,clamp((rk-.55)*1.5+.6,0.,1.4)*1.5,.5);float wt=1.-smoothstep(.15,.65,rW.y);diffuseColor.rgb*=1.-.35*wt;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.95,1.1),wt*.5);}');};
    newM.needsUpdate=true;});
   IM.forEach(({im,v,old})=>{im.geometry=G[v];if(old)im.material=newM;});
+  // 거리별 모형(2026-12-27): 가까운 돌은 약 700삼각형, 먼 돌(34m 밖)은 약 170삼각형(rockNlo)으로. 인스턴스를 가까운 것/먼 것 두 InstancedMesh로 나눠 0.4초마다 다시 나눔(눈 앞에서 안 보이게 히스테리시스 34/42m)
+  const GL=[0,1,2,3].map(k=>{const o=gl.scene.getObjectByName('rock'+k+'lo');return o?o.geometry.clone():null;});
+  if(GL.every(Boolean)){
+   const L=IM.map(e=>{const im=e.im,n=im.count,M=new Float32Array(im.instanceMatrix.array.slice(0,n*16)),lo=new THREE.InstancedMesh(GL[e.v],im.material,n);
+    lo.userData.dyn=1;lo.frustumCulled=false;im.frustumCulled=false;lo.count=0;scene.add(lo);
+    const far=new Uint8Array(n).fill(1),P=new Float32Array(n*3);for(let i=0;i<n;i++){P[i*3]=M[i*16+12];P[i*3+1]=M[i*16+13];P[i*3+2]=M[i*16+14];}
+    return {im,lo,M,P,far,n};});
+   let lx=1e9,lz=1e9;
+   const lod=()=>{const cx=camera.position.x,cz=camera.position.z;if(Math.abs(cx-lx)+Math.abs(cz-lz)<1.5)return;lx=cx;lz=cz;
+    L.forEach(e=>{let h=0,f=0;const A=e.im.instanceMatrix,B=e.lo.instanceMatrix;
+     for(let i=0;i<e.n;i++){const d=Math.hypot(e.P[i*3]-cx,e.P[i*3+2]-cz);if(e.far[i]){if(d<34)e.far[i]=0;}else if(d>42)e.far[i]=1;
+      if(e.far[i]){B.array.set(e.M.subarray(i*16,i*16+16),f*16);f++;}else{A.array.set(e.M.subarray(i*16,i*16+16),h*16);h++;}}
+     e.im.count=h;e.lo.count=f;A.needsUpdate=B.needsUpdate=true;});};
+   lod();setInterval(lod,400);}
   NX.loaded.push('rocks.glb');
  },undefined,e=>console.warn('바위 모형 불러오기 실패',e));}
 // ===== 큰 폭포: Blender 절벽 + 돌·물 질감 섞기 (2026-12-26, next/tools/cliff.py) =====

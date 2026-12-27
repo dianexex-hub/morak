@@ -75,12 +75,19 @@ for k, (sq, flat, seed) in enumerate([(1.0, .75, 3), (1.15, .6, 11), (.9, .85, 2
         sh = (.35 + .65*ao) * (.7 + .3*min(1, p.length))               # 틈·아래쪽 어둡게
         ca.data[i].color = (col[0]*sh, col[1]*sh, col[2]*sh, 1)
     me.color_attributes.active_color = ca
-    # 가볍게: 삼각형 약 700으로
-    bpy.ops.object.mode_set(mode='OBJECT')
+    # 멀리 볼 때 쓸 가벼운 모형(rockNlo, 약 170삼각형): 같은 구운 색을 물려받음 → rocks.js가 거리 따라 갈아 끼움
+    lo = o.copy(); lo.data = me.copy(); lo.name = f'rock{k}lo'; lo.data.name = f'rock{k}lo'
+    bpy.context.scene.collection.objects.link(lo)
+    bpy.context.view_layer.objects.active = lo
+    mod = lo.modifiers.new('dec', 'DECIMATE'); mod.ratio = 170/len(lo.data.polygons)
+    bpy.ops.object.modifier_apply(modifier='dec')
+    lo.location = (k*3, 3, 0); lo.data.materials.append(bpy.data.materials.new(f'rock{k}lo'))
+    # 가까이 볼 모형: 삼각형 약 700으로
+    bpy.context.view_layer.objects.active = o
     mod = o.modifiers.new('dec', 'DECIMATE'); mod.ratio = 700/len(me.polygons)
     bpy.ops.object.modifier_apply(modifier='dec')
     o.location = (k*3, 0, 0); o.select_set(False)
-    print('rock', k, len(o.data.polygons))
+    print('rock', k, len(o.data.polygons), len(lo.data.polygons))
     m = bpy.data.materials.new(f'rock{k}'); o.data.materials.append(m)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'rocks.glb'), export_format='GLB', use_selection=True, export_texcoords=False, export_vertex_color='ACTIVE')
