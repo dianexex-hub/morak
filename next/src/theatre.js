@@ -4,15 +4,16 @@
 // 건물 수치(HL)·바닥 높이(hallY)는 hall.js와 campus.js가 같이 씀. 모양은 next/tools/theatre.py와 같아야 함.
 const HL={x0:61.5,x1:84.5,z0:35,z1:73.6,y0:.25,   // 안쪽 범위, 바닥 높이(기단)
  rz:45,rn:18,top:3.6,step:.2,                      // 객석: 맨 뒷줄 z45부터 18줄(한 줄 1m, 20cm씩 내려옴), 맨 뒷줄 +3.6m
+ cz:92,                                            // 부채꼴: 줄은 (x73,z92)를 가운데로 둥글게 휘고, 의자는 그 가운데(무대 쪽)를 봄
  sx:73,sz:65.2,sy:1,                               // 무대 가운데 x, 무대 앞 z, 무대 높이
  st0:37.5,st1:43,                                  // 로비 계단 z 구간(양쪽 x 62~66 · 80~84)
- blocks:[[63.6,9],[70.12,10],[77.22,9]],pitch:.58};
+ blocks:[[-9.42,9],[-2.9,10],[4.2,9]],pitch:.58};   // 의자 덩어리: 가운데에서 호를 따라 잰 시작 위치·석수
 function hallY(x,z){if(x<59||x>87||z<33||z>76)return null;
  if(x<HL.x0||x>HL.x1||z<HL.z0||z>HL.z1)return HL.y0;   // 기단(앞 층계참 포함)
  if(z<HL.st1){if(z>HL.st0&&((x>62&&x<66)||(x>80&&x<84)))return HL.y0+HL.top*(z-HL.st0)/(HL.st1-HL.st0);return HL.y0;}
  if(z<HL.rz)return HL.y0+HL.top;
- if(z<HL.rz+HL.rn)return HL.y0+HL.top-HL.step*Math.floor(z-HL.rz);
- if(z<HL.sz)return HL.y0;
+ if(z<HL.sz){const q=HL.cz-HL.rz-Math.hypot(x-HL.sx,z-HL.cz);  // 줄 번호(둥근 줄: 가운데에서 멀수록 뒷줄)
+  if(q<0)return HL.y0+HL.top;if(q>=HL.rn)return HL.y0;return HL.y0+HL.top-HL.step*Math.floor(q);}
  return HL.y0+HL.sy;}
 const TH={st:'',t:0,players:[],warned:-1,note:0,beat:0};
 {const cx=HL.sx,sy=HL.y0+HL.sy,Z=HL.sz;
