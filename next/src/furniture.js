@@ -13,3 +13,24 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/furniture.glb',
  OLDF.chair.forEach(f=>{f.old.forEach(o=>scene.remove(o));list.push(put('chair',f.x,0,f.z,f.ry));});
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('furniture.glb');
 },undefined,e=>console.warn('NEXT 가구 불러오기 실패',e));
+// ---- 2층 안마의자 5종 (2026-12-27): assets/massage.glb(next/tools/massage.py). 색은 예전 재질 색(c.cm·c.tm)을 그대로 입힘. 사라진 몸은 rest.js c.old ----
+if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/massage.glb',gl=>{
+ const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});
+ MCH.forEach(c=>{const b=src[c.k+'_body'],t=src[c.k+'_trim'];if(!b||!t||!c.old)return;
+  const map=b.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
+  c.old.forEach(o=>c.g.remove(o));
+  const mk=(s,col,extra)=>{const m=new THREE.Mesh(s.geometry,new THREE.MeshLambertMaterial(Object.assign({map,color:col},extra||{})));c.g.add(m);return m;};
+  mk(b,c.cm.color.getHex());mk(t,c.tm.color.getHex(),c.k==='body'?{emissive:0x2a2208}:{});});
+ NX.loaded.push('massage.glb');
+},undefined,e=>console.warn('NEXT 안마의자 불러오기 실패',e));
+// ---- 프런트 데스크 소품·탈의실 벤치 (2026-12-27): assets/props.glb(next/tools/props.py). 예전 상자는 OLDF.desk·OLDF.bench ----
+if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/props.glb',gl=>{
+ const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});
+ if(!src.bench||!src.pos)return;
+ const map=src.bench.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
+ const mat=new THREE.MeshLambertMaterial({map,color:0xffffff}),list=[];
+ const put=(k,x,y,z,ry,sx)=>{const m=new THREE.Mesh(src[k].geometry,mat);m.position.set(x,y,z);m.rotation.y=ry||0;if(sx)m.scale.x=sx;scene.add(m);list.push(m);};
+ (OLDF.desk||[]).forEach(f=>{f.old.forEach(o=>o.isObject3D&&scene.remove(o));put(f.k,f.x,1.1,f.z,Math.PI/2);});
+ (OLDF.bench||[]).forEach(f=>{f.old.forEach(o=>scene.remove(o));const n=Math.round((f.z1-f.z0)/1.3),sp=(f.z1-f.z0)/n;for(let i=0;i<n;i++)put('bench',f.x,f.y,f.z0+sp*(i+.5),f.ry,sp/1.3);});
+ scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('props.glb');
+},undefined,e=>console.warn('NEXT 소품 불러오기 실패',e));

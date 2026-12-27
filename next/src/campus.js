@@ -120,7 +120,7 @@ cFloor('change',maruMat);cFloor('snack',maruMat);cFloor('bath',cTile);
  const lockM=lam(0xffffff,{map:lockT});
  for(let z=9;z<=31;z+=1.1){solid(-44.85,-44.25,cFY,cFY+1.9,z-.54,z+.54,lockM,1,0);}
  for(const z of [14,15.1,16.2,17.3,18.4,19.5]){solid(-40.6,-39.4,cFY,cFY+1.6,z-.54,z+.54,lockM,1,0);}
- for(const x of [-42.2,-37.8]){solid(x-.22,x+.22,cFY,cFY+.42,13.6,19.9,cWood,1,0);for(let z=14.2;z<=19.4;z+=1.3)seat(x,z,x<-40?Math.PI/2:-Math.PI/2);}
+ for(const x of [-42.2,-37.8]){const bn=solid(x-.22,x+.22,cFY,cFY+.42,13.6,19.9,cWood,1,0);bn.userData.dyn=1;OLDF.bench=OLDF.bench||[];OLDF.bench.push({old:[bn],x,z0:13.6,z1:19.9,y:cFY,ry:Math.PI/2});for(let z=14.2;z<=19.4;z+=1.3)seat(x,z,x<-40?Math.PI/2:-Math.PI/2);}
  // 화장대(북쪽 끝벽): 거울·드라이기·스킨로션·빗
  solid(-44.6,-38,cFY,cFY+.85,32.9,33.7,cWhite,1,0);
  const mir=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.1),cMirror);mir.position.set(-41.3,cFY+1.65,33.68);mir.rotation.y=Math.PI;scene.add(mir);
