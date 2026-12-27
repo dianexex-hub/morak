@@ -3685,7 +3685,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const m=document.createElement('button');m.className='btn hi ctx';m.id='moreBtn';m.textContent='🙏 수건 한 장만 더';w.after(m);
  m.onclick=()=>frontBeg();}
 CAMPUS.towels=0;CAMPUS.beg=0;CAMPUS.wet=0;CAMPUS.wipe=0;CAMPUS.pileSeen=false;
-function campusSeat(){let best=null,bd=1.9;for(const s of SEATS){if((s.lv||0)!==level)continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d>=bd)continue;if(guests.some(g=>g.a.g.visible&&Math.hypot(g.a.g.position.x-s.x,g.a.g.position.z-s.z)<.35))continue;bd=d;best=s;}return best;}
+function campusSeat(){let best=null,bd=1.9;for(const s of SEATS){if((s.lv||0)!==level)continue;if(s.occ)continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d>=bd)continue;if(guests.some(g=>g.a.g.visible&&Math.hypot(g.a.g.position.x-s.x,g.a.g.position.z-s.z)<.35))continue;bd=d;best=s;}return best;}
 let cPrevZone=null,cPrevPool=null,cGateX=null;
 function campusFrame(dt){
  const z=level===0?campusZone(pos.x,pos.z):null;
@@ -5030,9 +5030,9 @@ HALL.in.visible=false;scene.add(HALL.in);
  const W=(x0,x1,z0,z1)=>boxes.push({x0,x1,z0,z1,lv:0});
  W(61,70.75,35,35.4);W(75.25,85,35,35.4);
  W(61,62,42.85,43.15);W(66,80,42.85,43.15);W(84,85,42.85,43.15);
- W(65.95,66.05,HL.st0,HL.st1);W(79.95,80.05,HL.st0,HL.st1);}
+ W(68,78,38.1,39.3);W(65.95,66.05,HL.st0,HL.st1);W(79.95,80.05,HL.st0,HL.st1);}
 {// ---- 안: 상자로 만든 바닥·계단·무대(재질별로 한 덩어리) ----
- const mats={wood:lam(0x9a7650),carpet:lam(0x7a1f2a),stage:lam(0x6a3a22),stair:lam(0xb08a5a),plaster:lam(0xf0e6d0),red:lam(0xa8202a),back:lam(0x1f3a3a),dark:lam(0x3a2414)};
+ const mats={wood:lam(0x9a7650),carpet:lam(0x7a1f2a),stage:lam(0x6a3a22),stair:lam(0xb08a5a),plaster:lam(0xf0e6d0),red:lam(0xa8202a),back:lam(0x1f3a3a),dark:lam(0x3a2414),orange:lam(0xf0902a)};
  const acc={};const add=(k,w,h,d,x,y0,y1,z)=>{ // x,z = 가운데, y0~y1 = 아래~위
   const g=new THREE.BoxGeometry(w,y1-y0,d);g.translate(x,(y0+y1)/2,z);(acc[k]=acc[k]||[]).push(g);};
  const y0=HL.y0,x0=HL.x0,x1=HL.x1,W=x1-x0,cx=(x0+x1)/2;
@@ -5057,6 +5057,9 @@ HALL.in.visible=false;scene.add(HALL.in);
  add('back',15,0,.1,HL.sx,y0+HL.sy,y0+HL.sy+5.6,HL.z1-.7);
  for(const [a,b] of [[x0,65.5],[80.5,x1]])add('red',b-a,0,.15,(a+b)/2,y0+HL.sy,y0+6.2,HL.sz+.3);
  add('red',15,0,.2,HL.sx,y0+HL.sy+4.9,y0+6.3,HL.sz+.3);
+ // 로비 안내 데스크(가운데, 직원 뒤)
+ add('stage',10,0,1.1,HL.sx,y0,y0+1.05,38.7);add('wood',10.5,0,1.4,HL.sx,y0+1.05,y0+1.12,38.7);
+ for(let i=0;i<6;i++)add('orange',.13,0,.13,HL.sx-3.2+i*1.3,y0+1.12,y0+1.42,38.45);
  for(const k in acc){const gs=acc[k];let nv=0,ni=0;gs.forEach(g=>{nv+=g.attributes.position.count;ni+=g.index.count;});
   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let vo=0,io=0;
   gs.forEach(g=>{P.set(g.attributes.position.array,vo*3);N.set(g.attributes.normal.array,vo*3);U.set(g.attributes.uv.array,vo*2);const ix=g.index.array;for(let i=0;i<ix.length;i++)I[io++]=ix[i]+vo;vo+=g.attributes.position.count;});
@@ -5066,7 +5069,7 @@ HALL.in.visible=false;scene.add(HALL.in);
  const P=HL.pitch,seats=[],arms=[];
  for(let r=0;r<HL.rn;r++){const fy=HL.y0+HL.top-HL.step*r,zc=HL.rz+r+.62;
   for(const [bx,n] of HL.blocks){
-   for(let i=0;i<n;i++){const x=bx+i*P+P/2;seats.push([x,fy,zc]);SEATS.push({x,z:zc,ry:0,y:fy});}
+   for(let i=0;i<n;i++){const x=bx+i*P+P/2;seats.push([x,fy,zc]);SEATS.push({x,z:zc,ry:0,y:fy,hall:1});}
    for(let i=0;i<=n;i++)arms.push([bx+i*P,fy,zc]);
    boxes.push({x0:bx,x1:bx+n*P,z0:zc-.42,z1:zc-.18,lv:0});}}   // 등받이 줄(앞뒤 줄 사이로 옆으로 지나다닐 수 있음)
  HALL.nSeats=seats.length;
@@ -5104,8 +5107,37 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('next/assets/theatre.gl
   o.userData.dyn=1;});
  HALL.g.add(gl.scene);NX.loaded.push('theatre.glb');
 },undefined,e=>console.warn('NEXT 소극장 건물 불러오기 실패',e));
-// 매 프레임: 극장에서 30m 안일 때만 안(계단·무대·의자)을 그림
-function hallFrame(dt){const d=Math.hypot(pos.x-HL.sx,pos.z-45);HALL.in.visible=level===0&&d<34;}
+// ---- 로비 안내 데스크 간판 + 직원 「다온」 ----
+{const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.5),litSign('🎟 안내 · 귤우유 매점','#4a3222','#ffe0a0',680,100,54));sg.position.set(HL.sx,HL.y0+.62,38.12);sg.rotation.y=Math.PI;HALL.in.add(sg);
+ const n0=guests.length;guest(HL.sx,HL.y0,39.9,0x6ea8a0,'clothes',null,Math.PI);guests[n0].show=1;} // 직원: 손님을 맞음(항상 보임)
+// ---- 천장 등 8(한 번에 그림) + 점광원 4(밤엔 세게, lights.js가 가까운 것만 켬) ----
+{const lp=[[66,48.5],[80,48.5],[66,60.5],[80,60.5],[66,54.5],[80,54.5],[70,39.5],[76,39.5]],m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.24,.24,.55,8),lampMat,lp.length),o=new THREE.Object3D();
+ lp.forEach((p,i)=>{o.position.set(p[0],HL.y0+5.2,p[1]);o.updateMatrix();m.setMatrixAt(i,o.matrix);});m.frustumCulled=false;m.userData.dyn=1;HALL.in.add(m);
+ HALL.lights=[[73,5.4,40],[73,6,52],[73,6,61],[73,6,69]].map(p=>{const l=new THREE.PointLight(0xffd29a,0,15,1.6);l.position.set(p[0],HL.y0+p[1],p[2]);scene.add(l);return l;});}
+// ---- 관객 56명: 움직임 없는 가벼운 앉은 모형(몸·머리·양머리 수건) 3덩어리, 공연 중에만 ----
+{const NA=56,tg=new THREE.Group(),mk=(g,x,y,z)=>{const q=new THREE.Mesh(g,lam(0xffffff));q.position.set(x,y,z);tg.add(q);return q;};
+ const body=[mk(new THREE.BoxGeometry(.40,.5,.26),0,.82,-.12),mk(new THREE.BoxGeometry(.34,.16,.5),0,.64,.2),mk(new THREE.BoxGeometry(.3,.4,.14),0,.4,.45)];
+ const head=[mk(new THREE.SphereGeometry(.12,7,5),0,1.2,-.12)],bun=[mk(new THREE.SphereGeometry(.075,6,4),0,1.37,-.12)];
+ const prep=(l)=>{tg.updateMatrixWorld(true);mergeSeatParts(l);return tg.children[tg.children.length-1];};
+ const gb=prep(body).geometry,gh=prep(head).geometry,gu=prep(bun).geometry;
+ const A=new THREE.Group();A.visible=false;scene.add(A);HALL.aud={g:A,on:false,seats:[],tmp:{}};
+ const mkI=(geo)=>{const m=new THREE.InstancedMesh(geo,lam(0xffffff),NA);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(NA*3),3);m.count=0;m.frustumCulled=false;m.userData.dyn=1;A.add(m);return m;};
+ HALL.aud.b=mkI(gb);HALL.aud.h=mkI(gh);HALL.aud.u=mkI(gu);
+ const cols=[0xf4a6b8,0xa8c8f0,0xf6d28a,0xb8e0c0,0xd4b8f0,0xf0b090],skin=[0xf2c9a8,0xe0b08a,0xc58f6a,0xffdcc0];
+ HALL.aud.set=(on)=>{const au=HALL.aud;if(on===au.on)return;au.on=on;
+  au.seats.forEach(s=>s.occ=false);au.seats=[];
+  if(!on){au.b.count=au.h.count=au.u.count=0;A.visible=false;return;}
+  const pool=SEATS.filter(s=>s.hall&&!s.occ&&s!==SIT.on&&!(level===0&&Math.hypot(pos.x-s.x,pos.z-s.z)<1.6));
+  for(let i=0;i<NA&&pool.length;i++){const k=(Math.random()*pool.length)|0,s=pool.splice(k,1)[0];s.occ=true;au.seats.push(s);}
+  const o=new THREE.Object3D(),c=new THREE.Color();
+  au.seats.forEach((s,i)=>{o.position.set(s.x,s.y,s.z);o.rotation.set(0,0,0);o.updateMatrix();
+   for(const m of [au.b,au.h,au.u])m.setMatrixAt(i,o.matrix);
+   au.b.setColorAt(i,c.setHex(cols[(Math.random()*cols.length)|0]));au.h.setColorAt(i,c.setHex(skin[(Math.random()*skin.length)|0]));au.u.setColorAt(i,c.setHex(0xffffff));});
+  for(const m of [au.b,au.h,au.u]){m.count=au.seats.length;m.instanceMatrix.needsUpdate=true;m.instanceColor&&(m.instanceColor.needsUpdate=true);}};}
+// 매 프레임: 극장에서 34m 안일 때만 안(계단·무대·의자·등)을 그림, 관객은 공연 중에만
+function hallFrame(dt){const d=Math.hypot(pos.x-HL.sx,pos.z-45),vis=level===0&&d<34;HALL.in.visible=vis;
+ const k=vis?.3+1.0*nightF+.3*(1-dayF):0;if(HALL.lights)HALL.lights.forEach(l=>l.intensity=k);
+ const au=(TH.st==='opening'&&TH.t>2)||TH.st==='play'||(TH.st==='end'&&TH.t<4);HALL.aud.set(au);HALL.aud.g.visible=au&&vis;}
 // ===== 💡 점광원 줄이기 (2026-12-09 성능) =====
 // 장면에 점광원이 27개 넘게 있으면 모든 재질 셰이더가 전부를 계산해서 무거움(특히 휴대폰).
 // → 진짜 PointLight는 8개만 두고, 원래 불빛들은 「가상 불빛」으로 바꿔 0.4초마다 내 근처 8개를 골라 진짜 불빛에 옮겨 담음.
