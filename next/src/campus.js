@@ -17,14 +17,14 @@ const CAMPUS={wings:null};
 {const gl=finMat('glass',0xcfe4e8,{transparent:true,depthWrite:false}),fr=lam(0x2a2d31),sl=lam(0xe9e6df);
  const link=(x0,x1,z0,z1)=>{solid(x0,x1,0,.15,z0,z1,sl);solid(x0,x1,3.4,3.7,z0,z1,sl);
   for(const z of [z0,z1]){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,3.25,.04),gl);m.position.set((x0+x1)/2,1.78,z);m.userData.dyn=1;scene.add(m);
-   for(let x=x0+(x1-x0)/3;x<x1-.01;x+=(x1-x0)/3)solid(x-.04,x+.04,.15,3.4,z-.04,z+.04,fr);}}; // 2026-12-27 양 끝 입구의 검은 창살 제거: 가운데 기둥 2개만 남기고 가늘게
+   for(let x=x0;x<=x1+.01;x+=(x1-x0)/6)solid(x-.045,x+.045,.15,3.4,z-.045,z+.045,fr);}}; // 기둥은 원래대로 6칸(조금 가늘게). 입구를 막던 건 본채 벽 멀리언이라 그쪽만 비움(2026-12-27)
  link(-35.2,BX0,28.3,33);}
 // ---- 한옥 날개채 모형 ----
 if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/wings.glb',gl=>{
  gl.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;
   const fk={wood:'wood',wood_light:'wood',hanji:'hanji',plaster:'hanji'}[m.name],col=m.color.clone().convertLinearToSRGB();
   o.material=fk?finMat(fk,col,{side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide});o.userData.dyn=1;});
- gl.scene.updateMatrixWorld(true);bayOpen(gl.scene,WING[0],0,2);bayOpen(gl.scene,WING[0],0,1);pillarCut(gl.scene,WING[0],[0,1]);wingSplit(gl.scene);
+ gl.scene.updateMatrixWorld(true);bayOpen(gl.scene,WING[0],0,2);bayOpen(gl.scene,WING[0],0,1);pillarCut(gl.scene,WING[0],[0]);wingSplit(gl.scene);
  scene.add(gl.scene);CAMPUS.wings=gl.scene;
 },undefined,e=>console.warn('날개채 모형 불러오기 실패',e));
 
@@ -39,7 +39,7 @@ function bayOpen(root,w,src,dst){const X=w.cx+w.D/2,zc=i=>w.cz+w.L/2-w.bx*(i+.5)
   if(!hit)return;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(p.length/3*2),2));o.geometry=G;});}
 
 // 모형 하나에 붙어 있는 네 채 중 사우나채·쉼터채를 새 구역으로 옮김(2026-12-22). 이어진 면 덩어리의 가운데로 어느 채인지 가름
-// 이어서 열린 칸 사이의 앞 기둥(x≈앞벽, 높이 <3.4m)을 지움: 서쪽 큰 채 칸 0·1·2 → 기둥 두 개
+// 이어서 열린 칸 사이의 앞 기둥(x≈앞벽, 높이 <3.4m)을 지움: 칸 0|1 사이 기둥 하나(복도 한가운데라)
 function pillarCut(root,w,idx){const X=w.cx+w.D/2,zb=idx.map(i=>w.cz+w.L/2-w.bx*(i+1)),inv=new THREE.Matrix4(),V=[0,0,0].map(()=>new THREE.Vector3());
  root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,P=g.attributes.position,N=g.attributes.normal,p=[],n=[];let hit=0;
   for(let t=0;t<P.count;t+=3){for(let k=0;k<3;k++)V[k].fromBufferAttribute(P,t+k).applyMatrix4(o.matrixWorld);
@@ -81,7 +81,7 @@ const SEATS=[],SIT={on:null};
   w.zone=aabb(w,-L2+.2,L2-.2,-D2-1.6,D2-.2);           // 걸어 다닐 수 있는 곳(앞 기단 포함)
   w.plinth=aabb(w,-L2-1,L2+1,-D2-1,D2+1);
   w.door=w.op.map(i=>W2G(w,-L2+bx*(i+.5),-D2));
-  let a=-L2;w.op.forEach(i=>{const g0=-L2+bx*i+.18,g1=-L2+bx*(i+1)-.18;if(!w.op.includes(i-1))wallBox(w,a,g0,-D2-.12,-D2+.12,ZT);a=g1;}); // 열린 칸이 이어지면 사이 기둥 자리 충돌은 없앰(2026-12-27)wallBox(w,a,L2,-D2-.12,-D2+.12,ZT);
+  let a=-L2;w.op.forEach(i=>{const g0=-L2+bx*i+.18,g1=-L2+bx*(i+1)-.18;if(!(w.k==='change'&&i===1))wallBox(w,a,g0,-D2-.12,-D2+.12,ZT);a=g1;}); // 열린 칸이 이어지면 사이 기둥 자리 충돌은 없앰(2026-12-27)wallBox(w,a,L2,-D2-.12,-D2+.12,ZT);
   wallBox(w,-L2,L2,D2-.12,D2+.12,ZT);wallBox(w,-L2-.12,-L2+.12,-D2,D2,ZT);wallBox(w,L2-.12,L2+.12,-D2,D2,ZT);
   const [x0,x1,z0,z1]=w.box;const c=solid(x0,x1,ZT-.05,ZT+.05,z0,z1,inv,1);  // 카메라가 지붕 위로 안 나가게
   // 천장(나무 서까래 느낌)과 실내등
