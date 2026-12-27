@@ -44,7 +44,7 @@ solid(SX0-.25,SX0-.15,0,1,SZ0,SZ1,darkWood,0,0);[SZ0,37,SZ1-.05].forEach(z=>soli
 solid(SX0,SX1,0,1,SZ1-.1,SZ1,darkWood,0,0);
 boxes.push({x0:SX0-.3,x1:12,z0:BBZ0,z1:SZ1-.4,lv:-1});
 solid(11.7,12,Y1,-.3,BZ0,SZ1,inWood,1); // B1 wall east of stairs
-nbSign(6.6,34.6,[2,34.6],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#8a3b22');
+nbSign(9.4,32.3,[9.4,20],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#8a3b22',1); // 천장에 매달린 표지(2026-12-27)
 // ---- 1층 칸막이 ----
 wallX(-12,BZ0+T,52,0,H1,plasterM,0,[[48.7,50.3]],2.5);wallX(12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5); // 2026-12-27 서쪽 문을 데스크(z33~46) 끝 너머로 옮김(데스크가 기존 문 z42~43.6을 막았음)
 wallZ(52,-12,12,0,H1,plasterM,0,[[-4.5,-2.5],[-.62,.62],[2.5,4.5]],2.5);
@@ -64,10 +64,10 @@ flat(23.7,23.55,maruMat,0,63.93,.012);
 flat(30,11.85,carpetM,0,45.93,UH+.012);flat(4.5,11.7,carpetM,-12.75,34.15,UH+.012);flat(4.5,11.7,carpetM,12.75,34.15,UH+.012);
 flat(8.7,11.7,lam(0x1f2540),-19.35,34.15,UH+.012);flat(8.7,11.85,lam(0xd8c8a8),19.35,34.15,UH+.012);flat(8.7,11.85,maruMat,19.35,45.93,UH+.012);
 // ---- 가운데 대계단 (2026-12-09 로비 재배치: 입구 양옆 두 계단 → 뚫린 천장 가운데 넓은 오크 계단 하나, 북쪽으로 올라 2층 갤러리 z 40에 닿음) ----
-const GS={x0:-2,x1:2,z0:32,z1:40,n:16};const stairWhite=oakM;
-for(let i=0;i<GS.n;i++){const a=GS.z0+i*.5,top=(i+1)*UH/GS.n;solid(GS.x0,GS.x1,0,top,a,a+.5,stairWhite,1);solid(GS.x0+.45,GS.x1-.45,top,top+.01,a,a+.5,runnerM);}
+const GS={x0:-2,x1:2,z0:34,z1:40,n:16},GD=(GS.z1-GS.z0)/GS.n;const stairWhite=oakM; // 2026-12-27 앞쪽 2m를 뒤로 당겨 로비를 넓힘(다이앤): 길이 8→6m, 단 깊이 .5→.375const stairWhite=oakM;
+for(let i=0;i<GS.n;i++){const a=GS.z0+i*GD,top=(i+1)*UH/GS.n;solid(GS.x0,GS.x1,0,top,a,a+GD,stairWhite,1);solid(GS.x0+.45,GS.x1-.45,top,top+.01,a,a+GD,runnerM);}
 {const post=new THREE.CylinderGeometry(.03,.03,.9,6);
- for(const x of [GS.x0+.04,GS.x1-.04]){for(let i=0;i<=GS.n;i+=2){const z=GS.z0+i*.5,y=i*UH/GS.n;const p=new THREE.Mesh(post,goldM);p.position.set(x,y+.45,z);scene.add(p);}
+ for(const x of [GS.x0+.04,GS.x1-.04]){for(let i=0;i<=GS.n;i+=2){const z=GS.z0+i*GD,y=i*UH/GS.n;const p=new THREE.Mesh(post,goldM);p.position.set(x,y+.45,z);scene.add(p);}
   const L=Math.hypot(GS.z1-GS.z0,UH),rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,L),goldM);rail.position.set(x,UH/2+.92,(GS.z0+GS.z1)/2);rail.rotation.x=-Math.atan2(UH,GS.z1-GS.z0);scene.add(rail);}
  // 옆면 오크 판(계단 아래가 덩어리로 보이지 않게 짙은 판으로 마감)
  const sideM=lam(0x5a3e26);for(const x of [GS.x0-.03,GS.x1+.03]){const sh=new THREE.Shape();sh.moveTo(GS.z0,0);sh.lineTo(GS.z1,UH);sh.lineTo(GS.z1,0);sh.lineTo(GS.z0,0);
@@ -133,7 +133,7 @@ solid(-8.95,-7.85,0,.74,31.55,32.65,lam(0x7a5a3a),1,0);
 for(const [x,t,bg,ry] of [[-11.84,'← 탈의실 가는 길','#2f9e6e',Math.PI/2],[11.84,'휴게실 →','#2a2d31',-Math.PI/2]])plane(1.5,.45,signMat(t,bg,'#ffffff',512,154,80),x,2.95,x<0?49.5:42.8,ry);
 plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
 // 신발장 · 소파 · 화분
-const shoeM=lam(0x8b6b4b);solid(-9.6,-3.4,0,1.05,31.25,31.75,shoeM,1,0);solid(3.4,7.2,0,1.05,31.25,31.75,shoeM,1,0);
+// 2026-12-27 대계단 양옆 어깨높이 신발장 상자 철거(다이앤)
 const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
 const OLDF={sofa:[],table:[],chair:[]}; // 예전 코드 가구: furniture.js가 Blender 모형(furniture.glb)을 불러오면 빼고 바꿔 끼움
 function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry,w,y0:y0||0});g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
