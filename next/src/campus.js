@@ -106,7 +106,7 @@ function campusClamp(nx,nz){let w=campusZone(nx,nz);
  if(!w){const p=campusZone(pos.x,pos.z);if(p&&(p===CAMPUS.link||(p.k==='change'&&pos.z>27.6)))w=p;}
  if(w){const b=w.zone;return [Math.max(b[0]+.05,Math.min(b[1]-.05,nx)),Math.max(b[2]+.05,Math.min(b[3]-.05,nz))];}
  return zoneClamp(nx,nz);} // 구역(출발역·숲·폭포·장터) 안에 머물게: zonedef.js
-function campusY(x,z){for(const w of WING){const b=w.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.FY;}const b=CAMPUS.link.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return .15;return 0;}
+function campusY(x,z){const hy=hallY(x,z);if(hy!==null)return hy;for(const w of WING){const b=w.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return CAMPUS.FY;}const b=CAMPUS.link.plinth;if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return .15;return 0;}
 // ---- 바닥·도우미 ----
 const cFY=CAMPUS.FY;
 const cBox=(w,h,d,m,x,y,z,ry)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;scene.add(o);return o;};
@@ -201,7 +201,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const m=document.createElement('button');m.className='btn hi ctx';m.id='moreBtn';m.textContent='🙏 수건 한 장만 더';w.after(m);
  m.onclick=()=>frontBeg();}
 CAMPUS.towels=0;CAMPUS.beg=0;CAMPUS.wet=0;CAMPUS.wipe=0;CAMPUS.pileSeen=false;
-function campusSeat(){let best=null,bd=1.9;for(const s of SEATS){if((s.lv||0)!==level)continue;if(guests.some(g=>g.a.g.visible&&Math.hypot(g.a.g.position.x-s.x,g.a.g.position.z-s.z)<.35))continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d<bd){bd=d;best=s;}}return best;}
+function campusSeat(){let best=null,bd=1.9;for(const s of SEATS){if((s.lv||0)!==level)continue;const d=Math.hypot(pos.x-s.x,pos.z-s.z);if(d>=bd)continue;if(guests.some(g=>g.a.g.visible&&Math.hypot(g.a.g.position.x-s.x,g.a.g.position.z-s.z)<.35))continue;bd=d;best=s;}return best;}
 let cPrevZone=null,cPrevPool=null,cGateX=null;
 function campusFrame(dt){
  const z=level===0?campusZone(pos.x,pos.z):null;

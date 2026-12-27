@@ -50,6 +50,8 @@
 | `furniture.js` | 본채 소파·식당 식탁·의자를 Blender 모형(`assets/furniture.glb`)으로, 2층 안마의자는 `assets/massage.glb`, 데스크 소품·탈의실 벤치는 `assets/props.glb`로 바꿔 끼움 |
 | `horse.js` | 귤 농부의 말·밀짚모자·바구니·귤을 Blender 모형(`assets/horse.glb` ← `tools/horse.py`)으로 바꿔 끼움. 말 다리는 `hLegs`, 꼬리 `HTAIL` |
 | `slides.js` | 워터·귤 슬라이드 겉모습을 Blender 모형(`assets/slides.glb`)으로 바꿔 끼움 (타는 길·충돌·물 리본은 newbaths.js 그대로) |
+| `hall.js` | 노곤 소극장 건물(장터 거리 끝): 껍데기 `assets/theatre.glb`, 의자 504석 `assets/theatre_seat.glb`(InstancedMesh), 계단·무대·로비 상자, 앞 간판·광장. 극장 안은 가까울 때만 그림. 수치 `HL`·`hallY`는 theatre.js |
+| `theatre.js` | 소극장 공연(매 시 8분, 무대·연주자·지휘자) + 수건으로 자리 맡기. 건물 수치 `HL`, 바닥 높이 `hallY` |
 | `loop.js` | 메인 루프 `frame` |
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
 

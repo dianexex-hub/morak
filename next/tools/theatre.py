@@ -111,16 +111,16 @@ def pillow_back(name, w, thick, h, loc, m, rotx):
     return o
 def seat_asset(tint, off=(0, 0, 0)):
     ox, oy, oz = off
-    mv = mat('velvet_%d%d%d' % tuple(int(c*9) for c in tint), I['velvet'], rough=.95, tint=tint)
+    mv = mat('velvet_%s' % ('n' if tint is None else '%d%d%d' % tuple(int(c*9) for c in tint)), I['velvet'], rough=.95, tint=tint)
     a = pillow('seat', .52, .52, .19, (ox, oy-.02, oz+.47), mv, e1=.62, e2=.42)
     b = pillow_back('back', .52, .17, .60, (ox, oy+.30, oz+.84), mv, math.radians(-12))
     p = box('post', .07, .07, .42, (ox, oy+.10, oz+.21), IRON)
     f = box('foot', .30, .34, .03, (ox, oy+.12, oz+.015), IRON)
     h = box('hinge', .46, .06, .05, (ox, oy+.18, oz+.40), IRON)
     return [a, b, p, f, h]
-def arm_asset(off=(0, 0, 0)):
+def arm_asset(off=(0, 0, 0), tint=(.58, .10, .17)):
     ox, oy, oz = off
-    mv = mat('velvet_arm', I['velvet'], rough=.95, tint=(.58, .10, .17))
+    mv = mat('velvet_arm', I['velvet'], rough=.95, tint=tint)
     pad = pillow('armpad', .09, .48, .075, (ox, oy-.02, oz+.70), mv, e1=.6, e2=.45)
     side = box('armside', .03, .46, .30, (ox, oy+.0, oz+.50), MW, bev=.008)
     return [pad, side]
@@ -161,6 +161,13 @@ if '--noseat' not in sys.argv:
     # 삼각형 수
     tris = lambda os_: sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in os_)
     print('seat tris', tris(S0[1]), 'arm tris', tris(A0[0]))
+    # --- 게임용 내보내기: 중성 벨벳(게임에서 색 입힘) · 한 석 + 팔걸이 하나 ---
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
+    parts = seat_asset(None) + arm_asset((0, 0, 0), None)
+    for o, nm in zip(parts, ['seat', 'back', 'post', 'foot', 'hinge', 'armpad', 'armside']): o.name = nm
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'theatre_seat.glb'), export_format='GLB', use_selection=True, export_image_format='JPEG', export_yup=True)
 
 
 # ================= 건물 겉모습 =================
@@ -169,13 +176,21 @@ if '--noext' not in sys.argv:
     sc = bpy.context.scene
     W2, D2 = 12.0, 19.5            # 반 폭, 반 깊이(벽 바깥)
     ZW = 5.2                       # 벽 높이(기단 위)
-    P0 = .6                        # 기단 높이
-    box('ground', 70, 70, .1, (0, 0, -.05), MFLOOR)
+    P0 = .25                       # 기단 높이(게임 바닥 +.25)
     box('plinth', 2*W2+4, 2*D2+4, P0, (0, 0, P0/2), MS, bev=.03)
-    for i in range(3): box('step%d' % i, 7.2-i*.4, .5, .2, (0, -D2-2.4-i*.45+ .45, .2-i*.2+ .0), MS)
-    plaza = box('plaza', 40, 14, .06, (0, -D2-9.5, .03), MS)
     # 벽(회벽): 몸통 + 아래 석재띠
-    box('wall', 2*W2-.4, 2*D2-.4, ZW, (0, 0, P0+ZW/2), MP)
+    WH = ZW+1.0; wt = .4
+    zc = P0+WH/2
+    box('wall_back', 2*W2-.4, wt, WH, (0, D2-.2-wt/2, zc), MP)
+    box('wall_l', wt, 2*D2-.4, WH, (-W2+.2+wt/2, 0, zc), MP)
+    box('wall_r', wt, 2*D2-.4, WH, (W2-.2-wt/2, 0, zc), MP)
+    # 앞벽: 가운데 4.5m는 문 자리(열려 있음), 위는 인방
+    fw = (2*W2-.4-4.5)/2
+    box('wall_fl', fw, wt, WH, (-(2.25+fw/2), -D2+.2+wt/2, zc), MP)
+    box('wall_fr', fw, wt, WH, ((2.25+fw/2), -D2+.2+wt/2, zc), MP)
+    box('wall_lintel', 4.5, wt, WH-3.6, (0, -D2+.2+wt/2, P0+3.6+(WH-3.6)/2), MP)
+    # 속 들보(지붕 밑)
+    for yy in range(-18, 19, 6): box('tie', 2*W2-.8, .35, .45, (0, yy, P0+ZW+.62), MWD)
     # 기둥: 앞뒤 6개씩, 옆 8개씩
     colsx = [-W2+.4+i*(2*W2-.8)/5 for i in range(6)]
     colsy = [-D2+.4+i*(2*D2-.8)/8 for i in range(9)]
@@ -188,11 +203,7 @@ if '--noext' not in sys.argv:
         col(-W2+.1, y); col(W2-.1, y)
     # 앞면: 문 3개(가운데 칸) + 살창 창
     MDOOR = mat('door', color=(.20, .11, .06), rough=.55)
-    for i in range(3):
-        x = -1.5+i*1.5
-        box('door', 1.35, .12, 3.5, (x, -D2-.0, P0+1.75), MDOOR, bev=.02)
-        for k in range(1, 4): box('doorbar', 1.25, .05, .05, (x, -D2-.09, P0+k*.8), MCOL)
-        box('doorbarv', .05, .05, 3.3, (x, -D2-.09, P0+1.75), MCOL)
+    for x in (-2.25, 2.25): box('jamb', .3, .45, 3.6, (x, -D2+.05, P0+1.8), MCOL, bev=.04)
     for xa in (-9.2, -4.6, 4.6, 9.2):
         box('win', 3.3, .1, 2.4, (xa, -D2-.0, P0+2.5), MWD)
         for k in range(-3, 4): box('winv', .05, .05, 2.3, (xa+k*.45, -D2-.07, P0+2.5), MW)
@@ -235,22 +246,42 @@ if '--noext' not in sys.argv:
         faces.append((vi(0, 0, i), vi(0, 1, i), vi(1, 1, i), vi(1, 0, i)))
     roof = obj_from('roof', verts, faces, MT, smoothit=False)
     uvset(roof, lambda co: (co.y*.27, (abs(co.x)+co.z*.3)*.4))
-    roof.data.materials.clear(); roof.data.materials.append(MT)
+    roof.data.materials.clear(); roof.data.materials.append(MT); roof.data.materials.append(MW)
+    for p in roof.data.polygons:
+        if p.normal.z < .25: p.material_index = 1
     # 용마루
     box('ridge', .7, L+.3, .55, (0, 0, zoff-5.2+.55+11.5-5.2+5.2+.0+.15+ .0), mat('ridge', color=(.14, .14, .16), rough=.5), bev=.06)
     # 박공 면(앞뒤 삼각): 목재판 + 회벽
     gz0 = zoff-5.2+.55+ZW-.1+.1
+    def zu(x):   # 지붕 아랫면 높이
+        sp = sorted(pts_b)
+        for i in range(len(sp)-1):
+            (xa, za), (xb, zb) = sp[i], sp[i+1]
+            if xa <= x <= xb: return za+(zb-za)*(x-xa)/(xb-xa)
+        return sp[-1][1]
+    knots = sorted(set([-W2, W2] + [p[0] for p in pts_b if abs(p[0]) < W2]))
     for sgn_y in (-1, 1):
         yv = sgn_y*(D2-.15)
-        gv = [(-W2, yv, P0+ZW), (W2, yv, P0+ZW), (0, yv, zoff-5.2+.55+11.5-thick-.02)]
-        o = obj_from('gable', gv, [(0, 1, 2)] if sgn_y > 0 else [(0, 2, 1)], MWD, smoothit=False)
+        gv = [(-W2, yv, P0+ZW), (W2, yv, P0+ZW)] + [(x, yv, zu(x)-.02) for x in reversed(knots)]
+        idx = list(range(len(gv)))
+        o = obj_from('gable', gv, [tuple(idx) if sgn_y > 0 else tuple(reversed(idx))], MWD, smoothit=False)
     # 석등 4 · 매달린 등 2
     for x in (-8.5, 8.5, -15.5, 15.5):
-        box('lant_base', .5, .5, .6, (x, -D2-7.5, .3), MS, bev=.04)
-        box('lant_body', .42, .42, .42, (x, -D2-7.5, .83), mat('lantb', color=(1, .85, .55), rough=.5, emit=(1, .72, .35)), bev=.03)
-        box('lant_cap', .72, .72, .16, (x, -D2-7.5, 1.14), MS, bev=.04)
+        box('lant_base', .5, .5, .6, (x, -D2-3.5, .3), MS, bev=.04)
+        box('lant_body', .42, .42, .42, (x, -D2-3.5, .83), mat('lantb', color=(1, .85, .55), rough=.5, emit=(1, .72, .35)), bev=.03)
+        box('lant_cap', .72, .72, .16, (x, -D2-3.5, 1.14), MS, bev=.04)
     for x in (-3.2, 3.2):
         box('hang', .35, .35, .55, (x, -D2-.9, P0+4.3), MLAMP, bev=.05)
+    meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in meshes: o.select_set(True)
+    with bpy.context.temp_override(active_object=meshes[0], selected_editable_objects=meshes): bpy.ops.object.join()
+    shell = meshes[0]; shell.name = 'shell'
+    bpy.ops.object.select_all(action='DESELECT'); shell.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'theatre.glb'), export_format='GLB', use_selection=True, export_image_format='JPEG', export_yup=True)
+    print('shell tris', sum(len(p.vertices)-2 for p in shell.data.polygons))
+    box('ground', 70, 70, .1, (0, 0, -.05), MFLOOR)
+    box('plaza', 40, 14, .06, (0, -D2-9.5, .03), MS)
     sc = bpy.context.scene
     def setup_ext():
         sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 28; sc.cycles.use_denoising = True
