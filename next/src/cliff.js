@@ -14,17 +14,17 @@ if(!NX.old&&THREE.GLTFLoader){
  function build(){
   G.setAttribute('cCol',G.attributes.color);G.deleteAttribute('color');G.computeVertexNormals();
   const cm=new THREE.MeshLambertMaterial({color:0xffffff});cm.userData.keep=1;
-  cm.onBeforeCompile=s=>{s.uniforms.cRock={value:rockT};s.uniforms.uT=shared.t;s.uniforms.uL=shared.lite;
+  cm.onBeforeCompile=s=>{s.uniforms.cRock={value:rockT};s.uniforms.uCT=shared.t;s.uniforms.uL=shared.lite;
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 cCol;varying vec3 cC,cW,cN;')
     .replace('#include <project_vertex>','#include <project_vertex>\ncC=cCol;cW=(modelMatrix*vec4(transformed,1.)).xyz;cN=normalize(mat3(modelMatrix)*normal);');
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D cRock;uniform float uT,uL;varying vec3 cC,cW,cN;')
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D cRock;uniform float uCT,uL;varying vec3 cC,cW,cN;')
     .replace('#include <map_fragment>',`{vec3 w=pow(abs(normalize(cN)),vec3(4.));w/=w.x+w.y+w.z;
      float rk=texture2D(cRock,cW.zy*.028).g*w.x+texture2D(cRock,cW.xz*.028).g*w.y+texture2D(cRock,cW.xy*.028).g*w.z;
      float ao=cC.x,wet=cC.y,moss=cC.z;
      float rc=clamp((rk-.55)*1.5+.6,0.,1.5);vec3 c=vec3(.64,.63,.60)*(rc*1.55);
      c=mix(c,vec3(.25,.34,.16)*(.65+.7*rk),moss);
      c*=mix(1.,.5,wet);c=mix(c,c*vec3(.82,.95,1.1)+vec3(0.,.025,.045),wet*.55);
-     float sh=sin(cW.y*6.5-uT*2.6+rk*10.)*.5+.5;c+=vec3(.5,.68,.8)*wet*wet*.16*sh*(.3+.7*uL);
+     float sh=sin(cW.y*6.5-uCT*2.6+rk*10.)*.5+.5;c+=vec3(.5,.68,.8)*wet*wet*.16*sh*(.3+.7*uL);
      c*=mix(.42,1.,ao);
      diffuseColor.rgb=c;}`);};
   cm.customProgramCacheKey=()=>'cliff-1';

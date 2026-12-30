@@ -42,7 +42,7 @@ float kG(vec2 q){return kN(q*80.)*.45+kN(q*27.)*.33+kN(q*8.)*.22;}`)
 // ---- 전동차(움직이는 물체)는 월드 좌표 무늬가 헤엄치므로 제외 ----
 if(GR_ON){
  const off=g=>g.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial){o.material.defines=Object.assign({},o.material.defines,{GRAIN_OFF:''});}});
- try{TRAIN.cars.forEach(off);}catch(e){}
+ try{[...TRAIN.cars,...TRAIN.auto[0].cars,...TRAIN.auto[1].cars].forEach(off);}catch(e){}
  const _mc=mcCar;mcCar=function(){const g=_mc.apply(this,arguments);off(g);return g;};
 }
 // ---- 로비 낮 햇살 무늬 + 햇살 속 먼지 (앞 통유리 멀리언 그림자, 해가 남쪽에 있을 때만) ----

@@ -2,7 +2,7 @@
 // 자동 전동차와 같은 레일. 늘 자동 전동차 앞(레일 거리 s가 큰 쪽)에 붙어 다니다가, 역에서 「직접 운전하기」를 누르면 떨어져 나와 내가 몲.
 // 두 대의 순서는 바뀌지 않음: MC.s >= TRAIN.s + G. 출발역 쪽으로 몰고 가면 앞에 있는 자동 전동차가 밀려감 → 끝에서도 겹치지 않음.
 // 앞/뒤 = W·S, ↑·↓, 조이스틱, 화면 단추. 스페이스 = 브레이크. 역 가까이 세우면 내릴 수 있음.
-const MC={on:null,s:0,v:0,free:false,btn:0,br:0,G:8.1,VM:13,clk:0,bump:0,hit:-1};
+const MC={on:null,s:0,v:0,free:false,btn:0,br:0,G:10.15,VM:13,clk:0,bump:0,hit:-1};
 function mcCar(){const g=metroCar({L:4,doors:[-.95],band:0x2f9f74,seat:0x2f8f6a,cab:'drive'});scene.add(g);return g;}
 MC.car=mcCar();MC.spare=[0,1].map(()=>{const g=mcCar();g.visible=false;return g;});
 MC.rod=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,1),lam(0x2c2a2e));MC.rod.userData.dyn=1;scene.add(MC.rod);
@@ -16,11 +16,11 @@ MC.rod=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,1),lam(0x2c2a2e));MC.rod.user
  hold('mcFwd',()=>MC.btn=1,()=>{if(MC.btn>0)MC.btn=0;});hold('mcBack',()=>MC.btn=-1,()=>{if(MC.btn<0)MC.btn=0;});hold('mcStop',()=>MC.br=1,()=>MC.br=0);
  $('mcBell').onclick=()=>{hornSnd(.1);popText('📢 빵— 지나갑니다~');};$('mcOff').onclick=mcOff;}
 const mcStop=k=>STN[k].s+MC.G;
-metroShell(MC.car,4,()=>MC.on&&MC.on.ph==='go');
+metroShell(MC.car,4,()=>MC.on&&MC.on.ph==='go'&&TRAIN.zoom<3.2);
 function mcAt(){for(let k=0;k<4;k++)if(Math.abs(MC.s-mcStop(k))<4.5)return k;return -1;} // 내릴 수 있는 역
 function mcGo(k){lying=null;if(SIT.on){SIT.on=null;$('sitBtn').textContent='🪑 앉기';}$('railPan').classList.remove('show');$('railBtn').classList.remove('show');$('mcBtn').classList.remove('show');
  MC.s=mcStop(k);TRAIN.s=Math.min(TRAIN.s,MC.s-MC.G);TRAIN.v=0;MC.v=0;MC.btn=MC.br=0;MC.free=true;MC.hit=k;MC.f=k===3?-1:1; // 장터역에서는 돌아가는 쪽을 앞으로
- MC.on={ph:'on',t:0,from:[pos.x,pos.z],k};doorSnd(1,.1);}
+ TRAIN.zoom=2.4;MC.on={ph:'on',t:0,from:[pos.x,pos.z],k};doorSnd(1,.1);}
 function mcOff(){const k=mcAt();if(!MC.on||MC.on.ph!=='go'||k<0||Math.abs(MC.v)>.8)return;MC.v=0;MC.on={ph:'off',t:0,from:[pos.x,pos.z],k};$('mcPad').classList.remove('show');doorSnd(1,.1);}
 function mcDrive(dt){const R=MC.on;R.t+=dt;if(R.ph!=='go')return;
  const typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
@@ -43,12 +43,14 @@ function mcPlace(dt){const T=TRAIN,g=MC.car,R=MC.on;
  const dw=R&&(R.ph==='on'||R.ph==='off')?1:0;MC.door=(MC.door||0)+Math.sign(dw-(MC.door||0))*Math.min(Math.abs(dw-(MC.door||0)),dt/.45);metroDoors(g,f>0?0:1,MC.door);
  g.lever.rotation.x+=((R&&R.ph==='go'?(MC.th||0)*.5:0)-g.lever.rotation.x)*Math.min(1,dt*9);
  // 연결봉: 자동 전동차에 붙어 있을 때만
- MC.rod.visible=!MC.free;if(MC.rod.visible){const a=trainAt(MC.s-2.2),b=trainAt(T.s+5.35);MC.rod.position.set((a[0]+b[0])/2,.34,(a[1]+b[1])/2);MC.rod.rotation.y=Math.atan2(a[0]-b[0],a[1]-b[1]);MC.rod.scale.z=Math.hypot(a[0]-b[0],a[1]-b[1]);}
- if(R){const sx=x+Math.cos(ry)*MSEAT[0]+Math.sin(ry)*MSEAT[1],sz=z-Math.sin(ry)*MSEAT[0]+Math.cos(ry)*MSEAT[1],hop=(tx,ty,tz,y0)=>{const L=Math.max(.7,Math.hypot(tx-R.from[0],tz-R.from[1])/7),k=Math.min(1,R.t/L);pos.set(R.from[0]+(tx-R.from[0])*k,y0+(ty-y0)*k+Math.sin(k*Math.PI)*.35,R.from[1]+(tz-R.from[1])*k);faceYaw=Math.atan2(tx-R.from[0],tz-R.from[1]);return k>=1;};
-  if(R.ph==='on'){if(hop(sx,.56,sz,0)){R.ph='go';R.t=0;R.yaw=ry;$('mcPad').classList.add('show');showNotice(coarse?'🕹 앞으로를 꾹 누르면 출발해요':'🕹 W 앞으로 · S 뒤로 · 스페이스 브레이크',3200);}}
+ MC.rod.visible=!MC.free;if(MC.rod.visible){const a=trainAt(MC.s-2.2),b=trainAt(T.s+T.GAP+2.7);MC.rod.position.set((a[0]+b[0])/2,.34,(a[1]+b[1])/2);MC.rod.rotation.y=Math.atan2(a[0]-b[0],a[1]-b[1]);MC.rod.scale.z=Math.hypot(a[0]-b[0],a[1]-b[1]);}
+ if(R){const at=(lx,lz)=>[x+Math.cos(ry)*lx+Math.sin(ry)*lz,z-Math.sin(ry)*lx+Math.cos(ry)*lz],[sx,sz]=at(MSEAT[0],MSEAT[1]),q=f>0?1:-1,D1=at(q*.35,-.95),D0=at(q*1.55,-.95);
+  // 승강장 위의 문 앞 자리(승강장 밖에 섰으면 승강장 끝까지 걸어감)
+  const k=R.k,t=STN_DIR[k][0],l=Math.max(-PL.HALF+.4,Math.min(PL.HALF-.4,(D0[0]-STN_AT[k][0])*t[0]+(D0[1]-STN_AT[k][1])*t[1])),P=stnXZ(k,2.45,l),E=stnXZ(k,1.55,l);
+  if(R.ph==='on'){if(walkPath([[...R.from,.11],[...P,.11],[...E,.11],[...D0,.11],[...D1,.56],[sx,sz,.56]],R.t,dt,2.3)){R.ph='go';R.t=0;R.yaw=ry;$('mcPad').classList.add('show');showNotice(coarse?'🕹 앞으로를 꾹 누르면 출발해요':'🕹 W 앞으로 · S 뒤로 · 스페이스 브레이크',3200);}}
   else if(R.ph==='go'){pos.set(sx,.56,sz);let d=ry-R.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d;R.yaw=ry;faceYaw=ry;if(R.t<1.4){camYaw=angLerp(camYaw,ry+Math.PI+.3,Math.min(1,dt*3));camPitch+=(.1-camPitch)*Math.min(1,dt*3);}seatPose(me,true);me.arms.forEach(a=>a.rotation.x=-1.15-(MC.th||0)*.2);
    const k=mcAt();$('mcOff').classList.toggle('show',k>=0&&Math.abs(MC.v)<.8);}
-  else{const S=STN[R.k];if(hop(S.p[0],0,S.p[1],.56)){pos.y=0;MC.on=null;MC.th=0;T.want=R.k;showNotice(`${S.n}\n${ZNAME[S.z]}에 도착했어요`,2400);}}}
+  else if(walkPath([[sx,sz,.56],[...D1,.56],[...D0,.11],[...E,.11],[...P,.11]],R.t,dt,2.3)){pos.y=0;MC.on=null;MC.th=0;T.want=R.k;showNotice(`${STN[R.k].n}\n${ZNAME[STN[R.k].z]}에 도착했어요`,2400);}}
  // 수동 차를 모는 다른 손님
  let n=0;NET.peers.forEach(p=>{if(n<2&&p.py>.51&&p.py<.6&&railDist(p.px,p.pz)<1.2){const c=MC.spare[n++],q=p.a.g.rotation.y;c.visible=true;c.position.set(p.px-Math.cos(q)*MSEAT[0]-Math.sin(q)*MSEAT[1],0,p.pz+Math.sin(q)*MSEAT[0]-Math.cos(q)*MSEAT[1]);c.rotation.y=q;}});for(;n<2;n++)MC.spare[n].visible=false;}
 function mcHud(){const mv=Math.abs(MC.v),D=(Math.sign(MC.v)||1)*MC.f;let k=-1,bd=1e9;for(let i=0;i<4;i++){const d=(mcStop(i)-MC.s)*D;if(d>-1&&d<bd){bd=d;k=i;}}

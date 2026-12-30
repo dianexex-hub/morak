@@ -8,8 +8,18 @@ METRO.ledTex=txt=>canvasTex(320,80,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,
  g.fillStyle='rgba(11,12,14,.55)';for(let x=0;x<w;x+=4)g.fillRect(x,0,1,h);for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);}); // 점 격자 전광판
 METRO.led=['출발역','숲속역','폭포역','장터역'].map(METRO.ledTex);
 METRO.ledMat=new THREE.MeshBasicMaterial({map:METRO.led[0]});
+// 🗺 노선도(열차 안 문 사이 위, 승강장 가운데 매달린 판). here = 그 역에 「지금 여기」
+METRO.route=here=>canvasTexF(1024,256,(g,w,h)=>{const F='"SUIT","Noto Sans KR",sans-serif',N=['출발역','숲속역','폭포역','장터역'],D=['첫 탕 · 탈의실','큰 노천탕 · 사우나','폭포 전망탕 · 슬라이드','귤탕 · 노점 · 소극장'],X=i=>137+i*250;
+ g.fillStyle='#fbfbf8';g.fillRect(0,0,w,h);g.textBaseline='middle';g.fillStyle='#d8452c';g.fillRect(0,0,w,10);
+ g.textAlign='left';g.font='bold 34px '+F;g.fillStyle='#22262b';g.fillText('노곤선 노선도',28,46);g.textAlign='right';g.font='500 24px '+F;g.fillStyle='#6a7077';g.fillText('◀ 양방향 운행 ▶',w-28,46);
+ g.fillStyle='#d8452c';g.fillRect(X(0),120,X(3)-X(0),18);
+ N.forEach((n,i)=>{const x=X(i),on=i===here;g.beginPath();g.arc(x,129,on?27:22,0,7);g.fillStyle=on?'#d8452c':'#fff';g.fill();g.lineWidth=8;g.strokeStyle='#d8452c';g.stroke();
+  g.textAlign='center';g.font='bold 24px '+F;g.fillStyle=on?'#fff':'#22262b';g.fillText(String(i+1),x,131);
+  g.fillStyle='#22262b';g.font='bold 38px '+F;g.fillText(n,x,182);g.font='500 23px '+F;g.fillStyle='#4a5058';g.fillText(D[i],x,221);
+  if(on){g.fillStyle='#22262b';g.fillRect(x-58,70,116,30);g.fillStyle='#ffd23a';g.font='bold 22px '+F;g.fillText('지금 여기',x,86);}});},['SUIT']);
+METRO.routeMat=new THREE.MeshBasicMaterial({map:METRO.route(-1),color:0xdcdcd4});
 const MSEAT=[.42,.72]; // 직접 모는 칸의 운전석(왼쪽)
-function metroCar({L,doors,band,seat,cab,rev,tail}){const g=new THREE.Group(),q=new THREE.Group(),M=METRO,bd=lam(band),st=lam(seat,{emissive:0x140c08});if(rev)q.rotation.y=Math.PI;g.add(q);
+function metroCar({L,doors,band,seat,cab,rev,tail,mid,led}){const g=new THREE.Group(),q=new THREE.Group(),M=METRO,bd=lam(band),st=lam(seat,{emissive:0x140c08});if(rev)q.rotation.y=Math.PI;g.add(q);
  const glass=[],pane=(l,w,h,d,x,y,z,rx)=>{const k=new THREE.BoxGeometry(w,h,d);if(rx)k.rotateX(rx);k.translate(x,y,z);l.push(k);};
  const b=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||q).add(o);return o;};
  const rod=(r,l,m,x,y,z,ax,p)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,8),m);o.position.set(x,y,z);if(ax==='z')o.rotation.x=Math.PI/2;if(ax==='x')o.rotation.z=Math.PI/2;(p||q).add(o);return o;};
@@ -21,7 +31,8 @@ function metroCar({L,doors,band,seat,cab,rev,tail}){const g=new THREE.Group(),q=
  for(const x of [-M.W,M.W]){b(.05,.16,L-.2,M.dk,x*.96,.32,0);b(.07,.36,L,M.metal,x,2.26,0);b(.085,.07,L,bd,x*1.005,2.38,0);b(.06,.35,L-.04,M.cream,x*.965,2.26,0);
   for(const [a,c] of segs){const l=c-a,m=(a+c)/2;b(.07,.74,l,M.metal,x,.79,m);b(.085,.13,l,bd,x,1.0,m);b(.05,.74,l-.02,M.cream,x*.965,.79,m);
    for(const e of [a+.05,c-.05])b(.08,.94,.1,M.dk,x,1.62,e);b(.08,.05,l,M.dk,x,1.18,m);b(.08,.05,l,M.dk,x,2.06,m);pane(glass,.02,.9,l-.1,x,1.62,m);}
-  for(const d of doors){b(.12,.03,DW,bd,x*.98,.435,d);b(.05,.05,.3,M.lit,x*.93,2.13,d);}}
+  for(const d of doors){b(.12,.03,DW,bd,x*.98,.435,d);b(.05,.05,.3,M.lit,x*.93,2.13,d);}
+  {const m=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.33),M.routeMat);m.position.set(x*.928,2.26,cab==='drive'?.55:0);m.rotation.y=-x*Math.PI/2;q.add(m);}}
  // 문짝(두 장씩 양쪽으로)
  const leaf=(p,gl,x,z)=>{b(.045,.7,.48,M.metal,x*.985,.8,z,p);b(.05,.1,.48,bd,x*.985,1.0,z,p);b(.045,.08,.48,M.metal,x*.985,2.03,z,p);for(const e of [-.21,.21])b(.045,.86,.06,M.metal,x*.985,1.57,z+e,p);pane(gl,.02,.84,.38,x*.985,1.57,z);};
  const glassMesh=(l,p)=>{const m=new THREE.Mesh(geoJoin(l),M.gl);m.userData.dyn=1;m.renderOrder=3;p.add(m);return m;};
@@ -45,12 +56,14 @@ function metroCar({L,doors,band,seat,cab,rev,tail}){const g=new THREE.Group(),q=
   else N.add(nose([[-.02,1.12],[.345,1.12],[.16,2.3],[-.02,2.42]],M.mask,2.03));
   N.add(nose(cab==='drive'?[[-.02,2.2],[.17,2.2],[.13,2.42],[-.02,2.58]]:[[-.02,2.38],[.15,2.32],[.08,2.5],[-.02,2.6]],cab==='drive'?M.mask:M.metal,2.0));
   const d=new THREE.Mesh(new THREE.PlaneGeometry(cab==='drive'?.9:1.0,cab==='drive'?.19:.25),g.ledMat);d.position.set(0,cab==='drive'?2.31:2.12,H+(cab==='drive'?.165:.205));d.rotation.x=-.16;N.add(d);};
- const glass1=[],glass2=[];g.ledMat=cab==='drive'?(M.ledDrive=M.ledDrive||new THREE.MeshBasicMaterial({map:M.ledTex('직접 운전')})):M.ledMat;
- face(q,false);
+ const glass1=[],glass2=[];g.ledMat=cab==='drive'?(M.ledDrive=M.ledDrive||new THREE.MeshBasicMaterial({map:M.ledTex('직접 운전')})):(led||M.ledMat);
+ if(!mid)face(q,false);
+ const gang=flip=>{const N=new THREE.Group();if(flip)N.rotation.y=Math.PI;q.add(N);for(const x of [-.74,.74]){b(.52,2,.06,M.cream,x,1.42,-H+.03,N);b(.06,1.9,.2,M.dk,x*.72,1.4,-H-.08,N);}b(.96,.34,.06,M.cream,0,2.26,-H+.03,N);b(1.1,.06,.2,M.dk,0,2.3,-H-.08,N);b(1.0,.05,.26,M.dk,0,.4,-H-.1,N);};
  if(cab==='drive')face(q,true);
+ else if(mid){gang(false);gang(true);}
  else{ // 뒤쪽 끝: 옆 칸으로 이어지는 통로 / 앞쪽 끝: 운전실 벽 + 안내 화면
   for(const x of [-.74,.74]){b(.52,2,.06,M.cream,x,1.42,-H+.03);b(.06,1.9,.2,M.dk,x*.72,1.4,-H-.08);}b(.96,.34,.06,M.cream,0,2.26,-H+.03);b(1.1,.06,.2,M.dk,0,2.3,-H-.08);b(1.0,.05,.26,M.dk,0,.4,-H-.1);
-  b(1.96,2,.04,M.cream,0,1.42,H-.02);b(.7,1.5,.02,M.grey,0,1.2,H-.05);const s=new THREE.Mesh(new THREE.PlaneGeometry(.9,.225),M.ledMat);s.position.set(0,2.2,H-.05);s.rotation.y=Math.PI;q.add(s);}
+  b(1.96,2,.04,M.cream,0,1.42,H-.02);b(.7,1.5,.02,M.grey,0,1.2,H-.05);const s=new THREE.Mesh(new THREE.PlaneGeometry(.9,.225),g.ledMat);s.position.set(0,2.2,H-.05);s.rotation.y=Math.PI;q.add(s);}
  if(glass1.length){const all=glass1.concat(glass2.map(k=>k.rotateY(Math.PI)));glass.push(...all);}
  glassMesh(glass,q);
  if(cab==='drive'){// 운전대: 높인 바닥, 의자, 계기판, 손잡이
