@@ -30,7 +30,7 @@ const ZP={}; // 연못에 떠 있는 것, 노점
  for(const m of [pad,fl]){m.userData.dyn=1;m.frustumCulled=false;scene.add(m);}
  // 출발역 마당: 연못 전망 마루(앉는 자리 6)
  const dk=lam(0x9a7350),dk2=lam(0x7a5838);solid(-6,14,.0,.12,-4.4,-1.2,dk);for(let x=-5.5;x<14;x+=1)cBox(.03,.005,3.2,dk2,x,.125,-2.8);
- for(const x of [-3.5,1,5.5,10])for(const e of [-1,1]){if(e<0){solid(x-1.2,x+1.2,.12,.5,-2.75,-2.25,dk2,0,0);seat(x-.6,-2.5,Math.PI,.12);seat(x+.6,-2.5,Math.PI,.12);}}
+ for(const x of [-3.5,1,5.5,10])for(const e of [-1,1]){if(e<0){const bn=solid(x-1.2,x+1.2,.12,.5,-2.75,-2.25,dk2,0,0);bn.userData.dyn=1;(OLDF.bench=OLDF.bench||[]).push({old:[bn],alongX:1,x0:x-1.2,x1:x+1.2,z:-2.5,y:.08,ry:0});seat(x-.6,-2.5,Math.PI,.5);seat(x+.6,-2.5,Math.PI,.5);}}
  solid(-6,14,.95,1.02,-4.45,-4.35,dk2);for(let x=-6;x<=14;x+=2)cBox(.09,1,.09,dk2,x,.5,-4.4);boxes.push({x0:-6,x1:14,z0:-4.5,z1:-4.3,lv:0});}
 // ---- 나무·석등·가로등 자리 ----
 [[-29.5,-9,1.1],[-28.6,8,1],[19.5,25,1.2],[30.5,8,1.1],[22,2.5,.9],[0,-26,1.5],[2.5,-24.2,1.1],[-44,-46.5,1.1],[-46.5,-85,1.3],[-73,-47.5,1.2],[-83,-79,1.2],[-89,-60,1.1],[-52,-43,1],[-69,-90,.9],[42.5,-73,1.1],[43,-49.5,1],[-11.5,-75,1.1],[26,-67.5,.9],[56.5,-35,1.2],[86,-22,1],[57,-28,1],[65,-35.5,1.1]].forEach(a=>maple(...a));
@@ -81,7 +81,7 @@ function stallNear(){return level===0?STALLS.find(s=>Math.abs(pos.x-s.x)<1.4&&Ma
  [2,10,18].forEach((z,i)=>{const x=61.3;solid(x-1.5,x+1.5,.18,.35,z-1.7,z+1.7,py,1,0);for(const a of [-1.3,1.3])for(const b of [-1.5,1.5])cBox(.14,.2,.14,leg,x+a,.1,z+b);
   cBox(1.1,.06,.8,tb,x,.62,z);cBox(.8,.24,.5,leg,x,.47,z);cBox(.07,2.7,.07,leg,x,1.7,z);const u=new THREE.Mesh(new THREE.ConeGeometry(2.1,.7,8,1,true),um[i]);u.position.set(x,3,z);scene.add(u);
   for(const [a,b,ry] of [[-.95,0,Math.PI/2],[.95,0,-Math.PI/2],[0,-1.1,0],[0,1.1,Math.PI]])seat(x+a,z+b,ry,.35);});
- for(const x of [5.5,12.5]){solid(x-1.5,x+1.5,0,.42,24.2,24.7,leg,0,0);for(const d of [-.9,0,.9])seat(x+d,24.45,Math.PI,.04);}}
+ for(const x of [5.5,12.5]){const bn=solid(x-1.5,x+1.5,0,.42,24.2,24.7,leg,0,0);bn.userData.dyn=1;(OLDF.bench=OLDF.bench||[]).push({old:[bn],alongX:1,x0:x-1.5,x1:x+1.5,z:24.45,y:0,ry:0});for(const d of [-.9,0,.9])seat(x+d,24.45,Math.PI,.42);}}
 // 폭포 앞에 서면 물보라
 for(let i=0;i<10;i++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.25,.45),x:BIG.x+rnd(-3,3),z:-76,drift:rnd(-.8,.8),kind:1});
 function zoneName(){const s=zoneShape(pos.x,pos.z);return s?ZNAME[s.n]:'노곤';}
