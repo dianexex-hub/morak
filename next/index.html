@@ -531,17 +531,35 @@ const NXR={h:{value:null},q:{value:0},sun:{value:new THREE.Vector4(0,1,0,0)},L:{
 function nxReliefFrame(){if(!NXR.h.value)return;const S=NXR.sun.value,d=sun.position.clone().sub(sun.target.position).normalize();S.set(d.x,Math.max(.22,d.y),d.z,sun.intensity/(sun.intensity+hemi.intensity));
  LMG.real.forEach((l,i)=>NXR.L.value[i].set(l.position.x,l.position.y,l.position.z,l.intensity));
  if(started&&PERF.pr<=PERF.minPr+.01&&PERF.fps<26)NXR.slow+=1/60;NXR.q.value=NXR.slow>6?0:1;}
+// ---- 돌바닥 반복 깨기 (2026-12-30 다이앤 「돌바닥 반복」): 같은 8m 판석이 줄지어 보이던 것을, 넓은 얼룩(약 18m)마다 돌 크기·방향을 달리해 섞음 ----
+// nbPick: 월드 위치로 세 가지(그대로 / 큰 돌 37°회전 / 작은 돌 뒤집기) 중 하나를 골라 uv 변환(M=회전×크기, R=회전만, O=이동)을 돌려줌.
+// 법선·높이·그림자 계산도 같은 변환을 쓰므로 입체감이 어긋나지 않음. nbTone: 줄눈에 이끼가 끼고 넓은 얼룩이 지게 색만 살짝 바꿈(계산 가벼움).
+const NB_GLSL=`
+float nbH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float nbN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nbH(i),nbH(i+vec2(1.,0.)),f.x),mix(nbH(i+vec2(0.,1.)),nbH(i+vec2(1.,1.)),f.x),f.y);}
+mat2 transpose2(mat2 m){return mat2(m[0][0],m[1][0],m[0][1],m[1][1]);}
+void nbPick(vec2 w,out mat2 M,out mat2 R,out vec2 O){
+ vec2 wp=w+vec2(14.,6.)*(vec2(nbN(w*.19),nbN(w*.19+9.))-.5)+4.*(vec2(nbN(w*.6),nbN(w*.6+5.))-.5);
+ float r=.62*nbN(wp*.055+vec2(3.1,7.7))+.38*nbN(mat2(.8,.6,-.6,.8)*wp*.11+vec2(1.7,4.1));
+ if(r<.38){R=mat2(1.,0.,0.,1.);M=R;O=vec2(0.);}
+ else if(r<.66){R=mat2(.8,.6,-.6,.8);M=R*.84;O=vec2(.37,.11);}
+ else{R=mat2(-.6,.8,.8,.6);M=R*1.22;O=vec2(.62,.29);}}
+void nbTone(inout vec3 c,vec3 t,vec2 w){float l=dot(t,vec3(.3,.59,.11));float cr=1.-smoothstep(.2,.31,l);
+ float mo=nbN(w*.42)*nbN(w*.09+4.);
+ c=mix(c,vec3(.17,.30,.09)*(.75+.5*nbN(w*5.)),cr*smoothstep(.1,.45,mo)*.8);
+ c*=.86+.28*nbN(w*.11+11.);}
+`;
 // sv: 그림 v축이 z의 어느 쪽인지(바닥 -1, 구역 돌바닥 +1). map_fragment 자리에 넣음 → nrN(법선)·nrK(세기)를 뒤에서 씀
 function nxReliefGlsl(s,sv){Object.assign(s.uniforms,{nrH:NXR.h,nrQ:NXR.q,nrSun:NXR.sun,nrL:NXR.L});const n=coarse?6:12;
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D nrH;uniform float nrQ;uniform vec4 nrSun,nrL[8];')
- .replace('#include <map_fragment>',`vec3 nrV=cameraPosition-nxW;float nrD=length(nrV);nrV/=nrD;float nrK=nrQ*(1.-smoothstep(9.,20.,nrD));vec2 nrU=vUv;vec3 nrN=vec3(0.,1.,0.);float nrHt=1.;
-if(nrK>.01){vec2 st=nrV.xz*vec2(1.,${sv}.)/max(nrV.y,.28)*(.075/8.)*nrK;float d=0.,k=1./${n}.;
- for(int i=0;i<${n};i++){float h=1.-texture2D(nrH,vUv-st*d).b;d+=k*step(d,h);}
- float a=d-k;for(int i=0;i<3;i++){float m=(a+d)*.5,h=1.-texture2D(nrH,vUv-st*m).b;if(m<h)a=m;else d=m;}
- nrU=vUv-st*max(d,0.);}
-vec4 nrT=texture2D(map,nrU);diffuseColor.rgb*=nrT.rgb;
-if(nrK>.01){vec4 t=texture2D(nrH,nrU);nrHt=t.b;vec2 g=(t.rg*2.-1.)*vec2(1.,${sv}.);nrN=normalize(vec3(g.x*1.25,t.r*0.+sqrt(max(.05,1.-dot(g,g))),g.y*1.25));
- float sh=1.;vec2 sd=nrSun.xz*vec2(1.,${sv}.)/nrSun.y*(.075/8.);
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D nrH;uniform float nrQ;uniform vec4 nrSun,nrL[8];'+NB_GLSL)
+ .replace('#include <map_fragment>',`vec3 nrV=cameraPosition-nxW;float nrD=length(nrV);nrV/=nrD;float nrK=nrQ*(1.-smoothstep(9.,20.,nrD));mat2 nbM,nbR;vec2 nbO;nbPick(nxW.xz,nbM,nbR,nbO);vec2 nbUv=nbM*vUv+nbO;vec2 nrU=nbUv;vec3 nrN=vec3(0.,1.,0.);float nrHt=1.;
+if(nrK>.01){vec2 st=nbM*(nrV.xz*vec2(1.,${sv}.)/max(nrV.y,.28)*(.075/8.)*nrK);float d=0.,k=1./${n}.;
+ for(int i=0;i<${n};i++){float h=1.-texture2D(nrH,nbUv-st*d).b;d+=k*step(d,h);}
+ float a=d-k;for(int i=0;i<3;i++){float m=(a+d)*.5,h=1.-texture2D(nrH,nbUv-st*m).b;if(m<h)a=m;else d=m;}
+ nrU=nbUv-st*max(d,0.);}
+vec4 nrT=texture2D(map,nrU);diffuseColor.rgb*=nrT.rgb;nbTone(diffuseColor.rgb,nrT.rgb,nxW.xz);
+if(nrK>.01){vec4 t=texture2D(nrH,nrU);nrHt=t.b;vec2 g=(transpose2(nbR)*(t.rg*2.-1.))*vec2(1.,${sv}.);nrN=normalize(vec3(g.x*1.25,t.r*0.+sqrt(max(.05,1.-dot(g,g))),g.y*1.25));
+ float sh=1.;vec2 sd=nbM*(nrSun.xz*vec2(1.,${sv}.)/nrSun.y*(.075/8.));
  for(int i=1;i<4;i++){float q=float(i)*.16;sh=min(sh,1.-smoothstep(.0,.16,texture2D(nrH,nrU+sd*q).b-(t.b+q)));}
  float su=clamp(dot(nrN,normalize(nrSun.xyz))/normalize(nrSun.xyz).y,0.,1.9)*mix(.35,1.,sh);
  float lit=mix(.55+.45*nrN.y,su,nrSun.w*.8)*mix(.38,1.06,smoothstep(.02,.62,t.b));
@@ -664,20 +682,23 @@ if(!NX.old){
 {float h=max(position.y-1.2,0.);vec3 ip=instanceMatrix[3].xyz;float ph=ip.x*.37+ip.z*.23;
  transformed.x+=(sin(uT*1.1+ph)+.4*sin(uT*2.7+ph*2.))*h*h*.006;transformed.z+=sin(uT*.9+ph*1.3)*h*h*.004;}
 #endif`);};
+  // 인스턴스 색(setColorAt)이 있는 메시와 없는 메시가 재질을 같이 쓰면 three r128이 오류를 냄 → 색 있는 쪽(단풍·소나무)은 복사본 재질
+  const swayC=new THREE.MeshLambertMaterial({map});swayC.onBeforeCompile=sway.onBeforeCompile;
   const dm=new THREE.Object3D(),geo=n=>{const o=get(n);o.updateMatrixWorld(true);return o.geometry.clone().applyMatrix4(o.matrixWorld);};
   const inst=(g,m,list,set)=>{const im=new THREE.InstancedMesh(g,m,list.length);list.forEach((a,i)=>{set(a,i);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});
    im.userData.dyn=1;scene.add(im);return im;};
   // 단풍: 나무마다 잎 색을 조금씩(빨강·주황·노랑)
   const LC=[0xffffff,0xffd2c0,0xfff0c8,0xffe0e0,0xfff8e0];
-  const mm=inst(geo('maple'),sway,NXN.maple,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*7.1+z*3.3)%6.28,0);dm.scale.setScalar(s);});
+  const mm=inst(geo('maple'),swayC,NXN.maple,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*7.1+z*3.3)%6.28,0);dm.scale.setScalar(s);});
   NXN.maple.forEach((a,i)=>mm.setColorAt(i,new THREE.Color(LC[i%LC.length])));
   inst(geo('lantern'),mat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
   inst(geo('lantern_glow'),lampMat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
   // 뒷산 소나무: 예전 원뿔(가운데가 원점, 높이 8)을 그대로 두고 모양·재질만 바꿈 → 바닥을 -4로
-  const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=sway;
+  const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=swayC;
   // 숲 큰 소나무(17그루): 구역 안 소나무는 디테일 높은 pine_hi로, 대나무는 포기(한 덩이)로 — 예전 원뿔·막대는 숨김
   if(typeof NXFOREST!=='undefined'&&NXFOREST.T){
-   inst(geo('pine_hi'),sway,NXFOREST.T,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*5.3+z*2.1)%6.28,0);dm.scale.setScalar(s*1.05);});
+   const ph=inst(geo('pine_hi'),swayC,NXFOREST.T,([x,z,s],i)=>{const h=((i*37)%11)/11,w2=.9+((i*53)%9)/45;dm.position.set(x,0,z);dm.rotation.set(Math.sin(i*1.7)*.035,(x*5.3+z*2.1)%6.28,Math.cos(i*2.3)*.035);dm.scale.set(s*1.05*w2,s*1.05*(.92+h*.2),s*1.05*w2);});
+   NXFOREST.T.forEach((a,i)=>{const t=((i*29)%7)/7,f=.84+((i*17)%5)/22;ph.setColorAt(i,new THREE.Color(f*(.94+.14*t),f*(1.02-.06*t),f*(.86+.1*(1-t))));});
    NXFOREST.treeOld.forEach(m=>m.visible=false);
    const cl=NXFOREST.bam.filter((_,i)=>i%7===0);
    inst(geo('bamboo'),sway,cl,([x,z],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*4.7+z*1.9)%6.28,0);dm.scale.setScalar(.85+((i*37)%10)/40);});
@@ -976,7 +997,8 @@ function maple(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12*s
  circles.push({x,z,r:.45,lv:0});}
 const dm=new THREE.Object3D();
 const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),ZPINES);
-for(let i=0;i<ZPINES;i++){let x,z;do{x=rnd(-118,124);z=rnd(-118,90);}while(!zoneTreeOk(x,z));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
+for(let i=0;i<ZPINES;i++){let x,z;do{x=rnd(-118,124);z=rnd(-118,90);}while(!zoneTreeOk(x,z));const s=rnd(.8,1.6),w=s*rnd(.82,1.18),hh=s*rnd(.88,1.22);dm.position.set(x,4*hh,z);dm.rotation.set(rnd(-.045,.045),rnd(0,6.28),rnd(-.045,.045));dm.scale.set(w,hh,w);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);
+ {const t=rnd(0,1),f=rnd(.78,1.08);pines.setColorAt(i,new THREE.Color(f*(.92+.2*t),f*(1.02-.1*t),f*(.82+.12*(1-t))));}}scene.add(pines);dm.rotation.set(0,0,0);
 const mtMat=lam(0x2a344a,{flatShading:true}),MTOLD=[];
 for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rnd(-.2,.2),d=rnd(250,340),h=rnd(50,110);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(70,130),h,6),mtMat);m.position.set(Math.cos(a)*d,h/2-5,Math.sin(a)*d);scene.add(m);MTOLD.push(m);}
 const fencePts=[];
@@ -4480,25 +4502,91 @@ function restFrame(dt){const lv1=level===1;
  const h={name:'연못 온탕',temp:'38℃',type:'rect',x:9,z:21.5,w:13,d:2.8,desc:'연못을 보며 나란히 앉는 긴 탕',deep:0x2a6a62,shallow:0x8fcbb8,sp:0};pools.push(h);
  {const m=new THREE.Mesh(new THREE.PlaneGeometry(h.w,h.d),waterMat(h.deep,h.shallow,1));m.rotation.x=-Math.PI/2;m.position.set(h.x,.05,h.z);scene.add(m);}
  for(let i=0;i<26;i++){const q=i<18?v:h,[x,z]=randInPool(q);steam.push({s:mkSprite(),p:q,life:Math.random(),sp:rnd(.08,.16),x,z,drift:rnd(-.3,.3),kind:0});}}
+// ===== 노곤: 바닥 가장자리 디테일 (2026-12-30 다이앤 「돌바닥 반복·가장자리·탕 가장자리 너무 깨끗」) =====
+// ① 돌바닥 가장자리(zones.js pave): 풀 포기·자갈  ② 바깥 탕 둘레: 이끼 얼룩·풀·떨어진 낙엽
+// 전부 InstancedMesh 한 번씩(풀 1·자갈 1·이끼 1·낙엽 1 = 그리기 4번). 움직이지 않으므로 dyn 표시. 계산은 접속 때 한 번.
+// 모양: 풀은 가는 뿔 5개를 한 포기로 합친 모형(바람에 살랑), 자갈은 납작한 20면체, 이끼는 납작한 원판, 낙엽은 작은 네모.
+function nxMergeGeo(list){const P=[],N=[];for(const g0 of list){const g=g0.index?g0.toNonIndexed():g0,p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i]);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g;}
+function nxTuftGeo(){const L=[],o=new THREE.Object3D();
+ for(let k=0;k<5;k++){const g=new THREE.ConeGeometry(.045,.42+k%3*.08,3,1,true);g.translate(0,.21,0);const a=k/5*6.283+k*.7;o.position.set(Math.cos(a)*.05,0,Math.sin(a)*.05);o.rotation.set(Math.sin(a)*.38,a,-Math.cos(a)*.38);o.scale.set(1,1,1);o.updateMatrix();g.applyMatrix4(o.matrix);L.push(g);}
+ return nxMergeGeo(L);}
+function nxGroundDetail(opts){
+ if(NX.old)return;
+ const {edges,rims}=opts,T=[],S=[],M=[],LF=[];
+ // ① 돌바닥 가장자리 점(바깥 고리) → 풀 포기와 자갈
+ for(const g of edges){const P=g.attributes.position,N=72,cx=P.getX(0),cz=P.getZ(0);
+  for(let i=0;i<N;i++){if(Math.random()<.5){const k=N+2+i,x=P.getX(k),z=P.getZ(k),dx=x-cx,dz=z-cz,l=Math.hypot(dx,dz)||1,o=rnd(-.9,.35);
+    T.push([x+dx/l*o+rnd(-.25,.25),z+dz/l*o+rnd(-.25,.25),rnd(.7,1.35)]);
+    if(Math.random()<.9){const o2=rnd(-.7,.5);for(let q=0;q<1;q++)S.push([x+dx/l*o2+rnd(-.5,.5),z+dz/l*o2+rnd(-.5,.5),rnd(.55,1.3)]);}}}}
+ // ② 바깥 탕 둘레: 둘레 길이에 비례
+ for(const p of rims){const circ=p.type==='circle'?2*Math.PI*p.r:2*(p.w+p.d),nT=Math.round(circ*1.1),nM=Math.round(circ*.85),nL=Math.round(circ*1.3);
+  const at=(d)=>{if(p.type==='circle'){const a=rnd(0,6.283),r=p.r+d;return [p.x+Math.cos(a)*r,p.z+Math.sin(a)*r];}
+   const u=rnd(0,circ),w=p.w,h=p.d;let x,z;
+   if(u<w){x=-w/2+u;z=-h/2-d;}else if(u<w+h){x=w/2+d;z=-h/2+(u-w);}else if(u<2*w+h){x=w/2-(u-w-h);z=h/2+d;}else{x=-w/2-d;z=h/2-(u-2*w-h);}
+   return [p.x+x,p.z+z];};
+  for(let i=0;i<nT;i++){const [x,z]=at(rnd(.9,2.0));T.push([x,z,rnd(.6,1.1)]);}
+  for(let i=0;i<nM;i++){const [x,z]=at(rnd(.2,1.7));M.push([x,z,rnd(.7,1.8)]);}
+  for(let i=0;i<nL;i++){const [x,z]=at(rnd(.3,2.4));LF.push([x,z,rnd(.7,1.2)]);}}
+ const dm=new THREE.Object3D(),mk=(geo,mat,list,set)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((a,i)=>{set(a,i,im);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});im.userData.dyn=1;im.frustumCulled=false;scene.add(im);return im;};
+ const col=(im,i,r,g,b,v)=>{const f=1+rnd(-v,v);im.setColorAt(i,new THREE.Color(r*f,g*f*(1+rnd(-v,v)*.5),b*f));};
+ // 풀 포기(바람에 살랑)
+ const gm=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
+ gm.onBeforeCompile=s=>{s.uniforms.uT=shared.t;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+{float h=max(position.y,0.);vec3 ip=instanceMatrix[3].xyz;float ph=ip.x*.9+ip.z*.7;transformed.x+=sin(uT*1.9+ph)*h*h*.22;transformed.z+=sin(uT*1.5+ph*1.3)*h*h*.16;}
+#endif`);};
+ mk(nxTuftGeo(),gm,T,(a,i,im)=>{dm.position.set(a[0],0,a[1]);dm.rotation.set(0,rnd(0,6.28),0);dm.scale.set(a[2],a[2]*rnd(.8,1.2),a[2]);col(im,i,.36,.52,.2,.28);});
+ // 자갈
+ mk(new THREE.IcosahedronGeometry(.1,0),lam(0xffffff,{flatShading:true}),S,(a,i,im)=>{dm.position.set(a[0],.025*a[2],a[1]);dm.rotation.set(rnd(0,3),rnd(0,6),rnd(0,3));dm.scale.set(a[2]*rnd(.8,1.5),a[2]*.55,a[2]*rnd(.8,1.3));const g=rnd(.42,.7);im.setColorAt(i,new THREE.Color(g,g*rnd(.94,1.02),g*rnd(.86,.98)));});
+ // 이끼 얼룩(납작한 원판 — 바닥 위 1cm, 겹쳐 그려도 안 깜빡이게 polygonOffset)
+ const mtex=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(.55,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
+ const mmat=lam(0xffffff,{map:mtex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ mk(new THREE.PlaneGeometry(1,1),mmat,M,(a,i,im)=>{dm.position.set(a[0],.012+(i%7)*.0007,a[1]);dm.rotation.set(-Math.PI/2,0,rnd(0,6.28));dm.scale.set(a[2]*rnd(.8,1.5),a[2]*rnd(.5,1),1);col(im,i,.12,.21,.06,.4);});
+ // 낙엽(빨강·주황·노랑 — 단풍나무와 같은 색)
+ const LC=[[.78,.22,.10],[.9,.45,.12],[.92,.68,.18],[.62,.18,.10],[.8,.55,.2]];
+ mk(new THREE.PlaneGeometry(.2,.13),lam(0xffffff,{side:THREE.DoubleSide}),LF,(a,i,im)=>{dm.position.set(a[0],.02+(i%5)*.001,a[1]);dm.rotation.set(-Math.PI/2+rnd(-.12,.12),0,rnd(0,6.28));dm.scale.setScalar(a[2]);const c=LC[i%LC.length],f=1+rnd(-.15,.15);im.setColorAt(i,new THREE.Color(c[0]*f,c[1]*f,c[2]*f));});
+ NX.loaded.push('ground-detail');
+}
+
+// 풀밭·자갈·모래 땅(zones.js)에 넓은 얼룩과 잔 알갱이(월드 좌표 잡음) — 한 가지 색으로 쭉 깔려 밋밋하던 것을 흐트림. 색만 바꾸므로 가벼움.
+function nxZoneTone(m,k){if(NX.old)return;m.onBeforeCompile=s=>{
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 nzW;').replace('#include <project_vertex>','#include <project_vertex>\nnzW=(modelMatrix*vec4(transformed,1.)).xyz;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 nzW;
+float nzH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float nzN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nzH(i),nzH(i+vec2(1.,0.)),f.x),mix(nzH(i+vec2(0.,1.)),nzH(i+vec2(1.,1.)),f.x),f.y);}`)
+ .replace('#include <map_fragment>',`#include <map_fragment>
+{float a=nzN(nzW.xz*.07),b=nzN(nzW.xz*.31+7.),c=nzN(nzW.xz*3.1);
+ diffuseColor.rgb*=.80+.34*a+.16*(b-.5)+.14*(c-.5);
+ ${k===1?'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.1,1.0,.78),smoothstep(.55,.8,b));':k===2?'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.85,.9,.8),smoothstep(.5,.8,a));':'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.9,.65),smoothstep(.5,.78,a));'}}`);};
+ m.customProgramCacheKey=()=>'nzt'+k;m.needsUpdate=true;}
 // ===== 🏞 U자 기차 마을 꾸밈 (2026-12-22): 구역 바닥 · 풍경 연못 · 숲 · 장터 노점 · 불빛 =====
 const litSign=(...a)=>{const m=signMat(...a);m.emissive.setHex(0x8a8078);m.emissiveMap=m.map;return m;}; // 밤에도 읽히는 간판
-const ZP={}; // 연못에 떠 있는 것, 노점
+var NXPAVE=[];const ZP={}; // 연못에 떠 있는 것, 노점
 {// ---- 구역 바닥: 가장자리가 구불구불한 땅 ----
- const blob=(cx,cz,rx,rz,j,seed,pw=2)=>{const N=72,P=[],U=[],I=[],R=a=>1+j*(Math.sin(a*3+seed)+.6*Math.sin(a*5-seed*2)+.4*Math.sin(a*9+seed*3));P.push(cx,0,cz);U.push(.5,.5);
-  for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),q=Math.pow(Math.abs(c)**pw+Math.abs(s)**pw,-1/pw)*R(i===N?0:a),x=c*q,z=s*q;P.push(cx+x*rx,0,cz+z*rz);U.push(.5+c*.5,.5+s*.5);if(i<N)I.push(0,i+2,i+1);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g;};
+ // 2026-12-30: 가장자리 한 겹(aEdge 1→0)을 더 둘러 돌바닥이 들쭉날쭉 풀 속으로 사라지게 함(pm 셰이더). 가운데 → 안쪽 고리(.84) → 바깥 고리
+ const blob=(cx,cz,rx,rz,j,seed,pw=2)=>{const N=72,P=[],U=[],E=[],I=[],R=a=>1+j*(Math.sin(a*3+seed)+.6*Math.sin(a*5-seed*2)+.4*Math.sin(a*9+seed*3));P.push(cx,0,cz);U.push(.5,.5);E.push(1);
+  for(const [k,e] of [[.84,1],[1,0]])for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),q=Math.pow(Math.abs(c)**pw+Math.abs(s)**pw,-1/pw)*R(i===N?0:a),x=c*q,z=s*q;P.push(cx+x*rx*k,0,cz+z*rz*k);U.push(.5+c*.5*k,.5+s*.5*k);E.push(e);}
+  for(let i=0;i<N;i++){const a=1+i,b=N+2+i;I.push(0,i+2,i+1, a,a+1,b, a+1,b+1,b);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('aEdge',new THREE.Float32BufferAttribute(E,1));g.setIndex(I);g.computeVertexNormals();return g;};
  const world=(g,s)=>{const P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,P.getX(i)/s,P.getZ(i)/s);return g;};
  const noise=(c0,dots,n)=>{const t=canvasTex(512,512,(g,w,h)=>{g.fillStyle=c0;g.fillRect(0,0,w,h);for(let k=0;k<n;k++){g.fillStyle=dots[k%dots.length];g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rnd(1,6),rnd(1,4),rnd(0,3),0,7);g.fill();}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
  const put=(g,m,y)=>{const o=new THREE.Mesh(g,m);o.position.y=y;o.userData.dyn=1;scene.add(o);return o;};
  const moss=lam(0xffffff,{map:noise('#4c6238',['rgba(96,122,62,.35)','rgba(48,66,36,.4)','rgba(122,104,58,.3)','rgba(150,92,42,.28)'],2600)});
  const grav=lam(0xffffff,{map:noise('#a59d8b',['rgba(190,184,170,.5)','rgba(120,113,100,.45)','rgba(150,143,128,.5)'],3800)});
  const sand=lam(0xffffff,{map:noise('#b99e78',['rgba(205,180,142,.4)','rgba(150,124,90,.35)','rgba(176,148,112,.5)'],2600)});
+ nxZoneTone(moss,3);nxZoneTone(grav,2);nxZoneTone(sand,1);
  put(world(blob(-62,-66,33.5,31,.03,1.3),7),moss,-.012);put(world(blob(16,-63,35,21.5,.025,2.2,4),6),grav,-.012);put(world(blob(72,-5,24.5,36.5,.02,.7,5),7),sand,-.012);
  // 탕 둘레·역 앞은 돌바닥(출발역 마당과 같은 자연석)
  const pave=[[-60,-64,14.5,14.2,.03,1],[-41.5,-54,6,6,.05,3],[-62,-83,6.8,5.6,.05,2],[-80,-62,6.6,6.6,.05,5],[6,-52,13,6.5,.04,4],[32,-57,9.5,9.5,.04,6],[-8,-56,7.5,7.5,.04,7],[56,-16,5.5,6.5,.05,8],[75,-26,9,8,.04,9],[69,-13,6.4,6,.05,10],[72.5,11,9.5,13.5,.03,11]].map(a=>world(blob(...a),8));
  const pm=lam(0xb9b1a4,{map:groundTex});if(!NX.old)new THREE.TextureLoader().load('assets/floor.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());pm.map=t;pm.color.setHex(0xffffff);
-  pm.onBeforeCompile=s=>{nxReliefGlsl(s,1);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;').replace('#include <project_vertex>','#include <project_vertex>\nnxW=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;');};pm.customProgramCacheKey=()=>'nxpave';pm.needsUpdate=true;});
- pave.forEach((g,i)=>put(g,pm,.002+i*.0006));
+  pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;attribute float aEdge;varying float vEdge;').replace('#include <project_vertex>','#include <project_vertex>\nnxW=(modelMatrix*vec4(transformed,1.)).xyz;vEdge=aEdge;');
+   // 가장자리: 잡음으로 들쭉날쭉 깎아(아래 이끼·자갈·모래 땅이 드러남) + 남은 가장자리 돌은 흙·이끼빛으로
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;varying float vEdge;').replace('#include <map_fragment>',`float peR=nbN(nxW.xz*2.6)*.62+nbN(nxW.xz*9.)*.38;if(vEdge<peR*.9)discard;
+#include <map_fragment>
+float peM=1.-smoothstep(.12,.7,vEdge);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.29,.11)*(.8+.5*nbN(nxW.xz*4.)),peM*.55);`);nxReliefGlsl(s,1);};pm.customProgramCacheKey=()=>'nxpave';pm.needsUpdate=true;});
+ pave.forEach((g,i)=>put(g,pm,.002+i*.0006));NXPAVE=pave;
  // ---- 가운데 풍경 연못(걸어 들어가지 않음) ----
  const Z=ZPOND;put(world(blob(Z.x,Z.z,Z.rx+1.6,Z.rz+1.5,.035,.4,2.5),6),grav,-.004);
  const pw=put(blob(0,0,Z.rx,Z.rz,.035,.4,2.5),waterMat(0x17414a,0x5f9c98,0),.03);pw.position.set(Z.x,.03,Z.z);ZP.pond={name:'풍경 연못',type:'circle',x:Z.x,z:Z.z,r:-9}; // 물 셰이더만 탕과 같이 씀(nx-load.js nxWater)
@@ -4570,6 +4658,51 @@ function zoneName(){const s=zoneShape(pos.x,pos.z);return s?ZNAME[s.n]:'노곤';
 function zoneSub(){const s=zoneShape(pos.x,pos.z),n=s&&s.n;if(n==='D'&&stallNear())return '노점이에요 · 하나 드셔 보세요';
  return n==='T'?'매 시 정각에 8분 공연이 열려요':n==='B'?'소나무 사이에 숨은 큰 탕':n==='C'?'큰 폭포 바로 앞까지 들어갈 수 있어요':n==='D'?'귤탕 · 바나나우유탕 · 노점 골목':'첫 탕은 바로 앞, 다른 구역은 전동차로';}
 function zonesFrame(){const S=!TRAIN.ride&&!MC.on&&!cur&&started?stallNear():null,b=$('stallBtn');b.classList.toggle('show',!!S);if(S&&ZP.last!==S){b.textContent=S.n+' 먹기';}ZP.last=S;}
+// ===== 노곤: 출발역 마당 소품 · 바닥 가장자리 디테일 호출 (2026-12-30) =====
+{const OUT=['노천탕','폭포탕','히노키탕','탄산탕','귤탕','슬라이드탕','바나나우유탕','쑥탕','얼음 냉탕','폭포 전망탕','연못 온탕'];
+ const rims=pools.filter(p=>OUT.includes(p.name)&&p.type);
+ nxGroundDetail({edges:NXPAVE,rims});}
+
+// ===== 출발역 마당 소품 (2026-12-30 다이앤 「마당이 넓은데 비어 보여요」): 자판기 코너 · 화단 쉼터 · 파라솔 탁자 =====
+// 마당 가운데(걸어 다니는 길)는 비우고 동쪽·가운데 아래쪽에 모아 둠. 의자·벤치는 전부 앉을 수 있음(SEATS). 부딪힘은 boxes·circles.
+// 자판기 앞면은 캔버스 그림(밤에도 읽히게 살짝 발광), 화분·덤불은 nx-load.js가 Blender 모형(nature.glb plant·bush)으로 바꿔 끼움.
+if(!NX.old){
+ const wood=lam(0x6b4a2a),bodyM=lam(0xdad6cc),darkM=lam(0x3a3a3e),soilM=lam(0x4a3524);
+ const vmTex=(kind)=>canvasTex(256,512,(g,w,h)=>{
+  const bg=kind?'#2d6b88':'#d0642a';g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,0,w,70);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText(kind?'시원한 물':'귤 주스',w/2,48);
+  g.fillStyle='#14202a';g.fillRect(16,84,w-32,290);
+  const cols=kind?['#4aa3d8','#e8f4fb','#7fd0a0','#f2cf55']:['#f08a1f','#f6d9a0','#d9d2c3','#b8452c'];
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=26+c*54,y=94+r*70;g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x-3,y+58,50,4);g.fillStyle=cols[(r+c*3)%4];g.fillRect(x,y,34,58);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x+4,y+6,7,46);g.fillStyle='#fff';g.fillRect(x,y+22,34,12);}
+  g.fillStyle='#e9e6df';g.fillRect(16,386,w-32,24);g.fillStyle='#555';g.font='bold 18px sans-serif';g.fillText('￦ 500   ￦ 1,000',w/2,404);
+  g.fillStyle='#0c0c10';g.fillRect(58,428,w-116,64);g.fillStyle='#2a2a30';g.fillRect(64,434,w-128,52);});
+ const vmMats=[0,1].map(k=>{const t=vmTex(k);return lam(0xffffff,{map:t,emissive:0x77706a,emissiveMap:t});});
+ const vm=(x,z,k)=>{ // 자판기: 가로 1.0·높이 1.9·깊이 .8, 앞(+z)을 보게
+  solid(x-.5,x+.5,0,1.9,z-.4,z+.4,bodyM,0,0);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(.92,1.82),vmMats[k]);f.position.set(x,.96,z+.404);scene.add(f);
+  solid(x-.5,x+.5,1.9,1.96,z-.42,z+.42,darkM,0,0);};
+ const bin=(x,z,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.26,.9,10),lam(c));m.position.set(x,.45,z);scene.add(m);const l=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.06,10),darkM);l.position.set(x,.93,z);scene.add(l);circles.push({x,z,r:.34,lv:0});};
+ const plant=(x,z)=>{const pot=solid(x-.28,x+.28,0,.5,z-.28,z+.28,lam(0xc2b196),0,0),ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.4,0),lam(0x3f6b3a,{flatShading:true}));ball.position.set(x,.85,z);scene.add(ball);NXPLANTS.push([x,z,0,[pot,ball]]);circles.push({x,z,r:.34,lv:0});};
+ const bench=(x,z,ry)=>{const bn=solid(x-1.5,x+1.5,0,.42,z-.25,z+.25,wood,0,0);bn.userData.dyn=1;(OLDF.bench=OLDF.bench||[]).push({old:[bn],alongX:1,x0:x-1.5,x1:x+1.5,z,y:0,ry});for(const d of [-.9,0,.9])seat(x+d,z,ry+Math.PI,.42);};
+ // ① 자판기 코너(동쪽): 자판기 둘 + 분리수거통 둘 + 화분 + 마주 보는 벤치
+ vm(20.5,11.6,0);vm(21.7,11.6,1);bin(23.2,11.7,0x3b6a8c);bin(23.9,11.7,0x4f8a4c);plant(19.4,11.9);plant(25.1,11.9);bench(21.6,14.6,0);
+ // ② 화단 쉼터(가운데 아래): 긴 화단(덤불 셋)과 등을 맞댄 벤치 둘
+ {const px=2.5,pz=9.5,pm=solid(px-2.6,px+2.6,0,.45,pz-.55,pz+.55,lam(0x7a5a38),0,0);solid(px-2.5,px+2.5,.42,.5,pz-.47,pz+.47,soilM,0,0);
+  for(const dx of [-1.7,0,1.7]){const sh=solid(px+dx-.55,px+dx+.55,.5,1.3,pz-.4,pz+.4,lam(0x4c7a3e,{flatShading:true}),0,0);sh.userData.dyn=1;NXBUSH.push([px+dx,.46,pz,sh]);}
+  bench(px,pz-1.35,Math.PI);bench(px,pz+1.35,0);}
+ // ③ 파라솔 탁자 둘(귤색·남색 줄무늬): 둥근 탁자 + 의자 셋
+ const stripe=(a,b)=>canvasTex(128,16,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?a:b;g.fillRect(i*16,0,16,h);}});
+ const sunset=(x,z,a,b)=>{const t=stripe(a,b);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,2.3,6),lam(0x8a7a66));pole.position.set(x,1.15,z);scene.add(pole);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(1.7,.55,8,1,true),lam(0xffffff,{map:t,side:THREE.DoubleSide}));roof.position.set(x,2.3,z);scene.add(roof);
+  const tb=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.06,12),lam(0xf0e6d2));tb.position.set(x,.74,z);scene.add(tb);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.72,6),darkM);leg.position.set(x,.36,z);scene.add(leg);
+  circles.push({x,z,r:.62,lv:0});
+  for(let k=0;k<3;k++){const an=k*2.094+.5,sx=x+Math.cos(an)*.95,sz=z+Math.sin(an)*.95;
+   const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.44,10),lam(k%2?0xb7633a:0xc98a4e));st.position.set(sx,.22,sz);scene.add(st);
+   seat(sx,sz,Math.atan2(x-sx,z-sz),.46);circles.push({x:sx,z:sz,r:.25,lv:0});}};
+ sunset(12,5,'#e0792a','#f5e8d0');sunset(-8,6.5,'#2c4d73','#f5e8d0');
+}
 // ===== 🔥 한증막 (2026-12-23 다이앤): 숲속 노천탕 옆 황토 돔. 달궈진 돌에 물을 부으면 「치이익」 =====
 const HJ={x:-47.5,z:-72.5,r:3.1,cool:0,puff:[],arm:0};
 {const toPool=Math.atan2(-64-HJ.z,-60-HJ.x); // 문은 큰 탕 쪽

@@ -1,22 +1,29 @@
 // ===== 🏞 U자 기차 마을 꾸밈 (2026-12-22): 구역 바닥 · 풍경 연못 · 숲 · 장터 노점 · 불빛 =====
 const litSign=(...a)=>{const m=signMat(...a);m.emissive.setHex(0x8a8078);m.emissiveMap=m.map;return m;}; // 밤에도 읽히는 간판
-const ZP={}; // 연못에 떠 있는 것, 노점
+var NXPAVE=[];const ZP={}; // 연못에 떠 있는 것, 노점
 {// ---- 구역 바닥: 가장자리가 구불구불한 땅 ----
- const blob=(cx,cz,rx,rz,j,seed,pw=2)=>{const N=72,P=[],U=[],I=[],R=a=>1+j*(Math.sin(a*3+seed)+.6*Math.sin(a*5-seed*2)+.4*Math.sin(a*9+seed*3));P.push(cx,0,cz);U.push(.5,.5);
-  for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),q=Math.pow(Math.abs(c)**pw+Math.abs(s)**pw,-1/pw)*R(i===N?0:a),x=c*q,z=s*q;P.push(cx+x*rx,0,cz+z*rz);U.push(.5+c*.5,.5+s*.5);if(i<N)I.push(0,i+2,i+1);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g;};
+ // 2026-12-30: 가장자리 한 겹(aEdge 1→0)을 더 둘러 돌바닥이 들쭉날쭉 풀 속으로 사라지게 함(pm 셰이더). 가운데 → 안쪽 고리(.84) → 바깥 고리
+ const blob=(cx,cz,rx,rz,j,seed,pw=2)=>{const N=72,P=[],U=[],E=[],I=[],R=a=>1+j*(Math.sin(a*3+seed)+.6*Math.sin(a*5-seed*2)+.4*Math.sin(a*9+seed*3));P.push(cx,0,cz);U.push(.5,.5);E.push(1);
+  for(const [k,e] of [[.84,1],[1,0]])for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),q=Math.pow(Math.abs(c)**pw+Math.abs(s)**pw,-1/pw)*R(i===N?0:a),x=c*q,z=s*q;P.push(cx+x*rx*k,0,cz+z*rz*k);U.push(.5+c*.5*k,.5+s*.5*k);E.push(e);}
+  for(let i=0;i<N;i++){const a=1+i,b=N+2+i;I.push(0,i+2,i+1, a,a+1,b, a+1,b+1,b);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('aEdge',new THREE.Float32BufferAttribute(E,1));g.setIndex(I);g.computeVertexNormals();return g;};
  const world=(g,s)=>{const P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,P.getX(i)/s,P.getZ(i)/s);return g;};
  const noise=(c0,dots,n)=>{const t=canvasTex(512,512,(g,w,h)=>{g.fillStyle=c0;g.fillRect(0,0,w,h);for(let k=0;k<n;k++){g.fillStyle=dots[k%dots.length];g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rnd(1,6),rnd(1,4),rnd(0,3),0,7);g.fill();}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
  const put=(g,m,y)=>{const o=new THREE.Mesh(g,m);o.position.y=y;o.userData.dyn=1;scene.add(o);return o;};
  const moss=lam(0xffffff,{map:noise('#4c6238',['rgba(96,122,62,.35)','rgba(48,66,36,.4)','rgba(122,104,58,.3)','rgba(150,92,42,.28)'],2600)});
  const grav=lam(0xffffff,{map:noise('#a59d8b',['rgba(190,184,170,.5)','rgba(120,113,100,.45)','rgba(150,143,128,.5)'],3800)});
  const sand=lam(0xffffff,{map:noise('#b99e78',['rgba(205,180,142,.4)','rgba(150,124,90,.35)','rgba(176,148,112,.5)'],2600)});
+ nxZoneTone(moss,3);nxZoneTone(grav,2);nxZoneTone(sand,1);
  put(world(blob(-62,-66,33.5,31,.03,1.3),7),moss,-.012);put(world(blob(16,-63,35,21.5,.025,2.2,4),6),grav,-.012);put(world(blob(72,-5,24.5,36.5,.02,.7,5),7),sand,-.012);
  // 탕 둘레·역 앞은 돌바닥(출발역 마당과 같은 자연석)
  const pave=[[-60,-64,14.5,14.2,.03,1],[-41.5,-54,6,6,.05,3],[-62,-83,6.8,5.6,.05,2],[-80,-62,6.6,6.6,.05,5],[6,-52,13,6.5,.04,4],[32,-57,9.5,9.5,.04,6],[-8,-56,7.5,7.5,.04,7],[56,-16,5.5,6.5,.05,8],[75,-26,9,8,.04,9],[69,-13,6.4,6,.05,10],[72.5,11,9.5,13.5,.03,11]].map(a=>world(blob(...a),8));
  const pm=lam(0xb9b1a4,{map:groundTex});if(!NX.old)new THREE.TextureLoader().load('assets/floor.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());pm.map=t;pm.color.setHex(0xffffff);
-  pm.onBeforeCompile=s=>{nxReliefGlsl(s,1);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;').replace('#include <project_vertex>','#include <project_vertex>\nnxW=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;');};pm.customProgramCacheKey=()=>'nxpave';pm.needsUpdate=true;});
- pave.forEach((g,i)=>put(g,pm,.002+i*.0006));
+  pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;attribute float aEdge;varying float vEdge;').replace('#include <project_vertex>','#include <project_vertex>\nnxW=(modelMatrix*vec4(transformed,1.)).xyz;vEdge=aEdge;');
+   // 가장자리: 잡음으로 들쭉날쭉 깎아(아래 이끼·자갈·모래 땅이 드러남) + 남은 가장자리 돌은 흙·이끼빛으로
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 nxW;varying float vEdge;').replace('#include <map_fragment>',`float peR=nbN(nxW.xz*2.6)*.62+nbN(nxW.xz*9.)*.38;if(vEdge<peR*.9)discard;
+#include <map_fragment>
+float peM=1.-smoothstep(.12,.7,vEdge);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.29,.11)*(.8+.5*nbN(nxW.xz*4.)),peM*.55);`);nxReliefGlsl(s,1);};pm.customProgramCacheKey=()=>'nxpave';pm.needsUpdate=true;});
+ pave.forEach((g,i)=>put(g,pm,.002+i*.0006));NXPAVE=pave;
  // ---- 가운데 풍경 연못(걸어 들어가지 않음) ----
  const Z=ZPOND;put(world(blob(Z.x,Z.z,Z.rx+1.6,Z.rz+1.5,.035,.4,2.5),6),grav,-.004);
  const pw=put(blob(0,0,Z.rx,Z.rz,.035,.4,2.5),waterMat(0x17414a,0x5f9c98,0),.03);pw.position.set(Z.x,.03,Z.z);ZP.pond={name:'풍경 연못',type:'circle',x:Z.x,z:Z.z,r:-9}; // 물 셰이더만 탕과 같이 씀(nx-load.js nxWater)
