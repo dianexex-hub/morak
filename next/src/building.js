@@ -44,7 +44,7 @@ solid(SX0-.25,SX0-.15,0,1,SZ0,SZ1,darkWood,0,0);[SZ0,37,SZ1-.05].forEach(z=>soli
 solid(SX0,SX1,0,1,SZ1-.1,SZ1,darkWood,0,0);
 boxes.push({x0:SX0-.3,x1:12,z0:BBZ0,z1:SZ1-.4,lv:-1});
 solid(11.7,12,Y1,-.3,BZ0,SZ1,inWood,1); // B1 wall east of stairs
-nbSign(9.4,32.3,[9.4,20],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#8a3b22',1); // 천장에 매달린 표지(2026-12-27)
+nbSign(9.4,32.3,[9.4,20],['↓ 찜질방 B1','불가마 · 사랑방 · 소금방','편백 · 옥보석 · 습식사우나','탁구대 · TV · 울랄라! 스낵바'],'#f6efe0','#d23a3a',1); // 천장에 매달린 표지(2026-12-27)
 // ---- 1층 칸막이 ----
 wallX(-12,BZ0+T,52,0,H1,plasterM,0,[[48.7,50.3]],2.5);wallX(12,BZ0+T,52,0,H1,plasterM,0,[[42,43.6]],2.5); // 2026-12-27 서쪽 문을 데스크(z33~46) 끝 너머로 옮김(데스크가 기존 문 z42~43.6을 막았음)
 wallZ(52,-12,12,0,H1,plasterM,0,[[-4.5,-2.5],[-.62,.62],[2.5,4.5]],2.5);
@@ -134,8 +134,8 @@ solid(-8.95,-7.85,0,.74,31.55,32.65,lam(0x7a5a3a),1,0);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.56,.77),new THREE.MeshBasicMaterial({map:scrTex}));scr.position.z=.072;head.add(scr);
  bx(.24,.025,.04,gr,0,.84,.15);bx(.12,.08,.05,gr,.13,.74,.15);}
 // 남탕·여탕 입구 표지
-for(const [x,t,bg,ry] of [[-11.84,'← 탈의실 가는 길','#2f9e6e',Math.PI/2],[11.84,'휴게실 →','#2a2d31',-Math.PI/2]])plane(1.5,.45,signMat(t,bg,'#ffffff',512,154,80),x,2.95,x<0?49.5:42.8,ry);
-plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 우걱우걱','#3a2a20','#ffd9a0',512,146,70),3.5,2.95,51.84,Math.PI);
+for(const [x,t,bg,ry] of [[-11.84,'← 탈의실 가는 길','#7b4fb8',Math.PI/2],[11.84,'휴게실 →','#2a2d31',-Math.PI/2]])plane(1.5,.45,signMat(t,bg,'#ffffff',512,154,80),x,2.95,x<0?49.5:42.8,ry);
+plane(1.4,.4,signMat('노곤 우걱우걱','#b85f14','#fff1dc',512,146,70),-3.5,2.95,51.84,Math.PI);plane(1.4,.4,signMat('노곤 우걱우걱','#b85f14','#fff1dc',512,146,70),3.5,2.95,51.84,Math.PI);
 // 신발장 · 소파 · 화분
 // 2026-12-27 대계단 양옆 어깨높이 신발장 상자 철거(다이앤)
 const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
