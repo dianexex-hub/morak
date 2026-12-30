@@ -2666,6 +2666,10 @@ function netFrame(dt,now){
 // 귀마개: 아무 소리도 안 들리고 내 마이크도 끊김. 머리 위에 🎧 표시.
 const VC={on:false,ear:false,stream:null,room:null,add:null,rm:null,nodes:new Map(),ears:new Map(),bus:null,
  NEAR:3,FAR:12,GAIN:1.6,mine:null,lvl:0};
+// 울림 제거·자동 음량을 켜면 PC가 '통화 중'으로 보고 다른 소리를 줄이거나 끄는 일이 있어서 꺼 둠 (이어폰 권장)
+const VC_MIC={echoCancellation:false,noiseSuppression:true,autoGainControl:false};
+// 마이크를 켜고 끌 때 게임 소리가 멈춰 있으면 다시 켬
+function vcKeepSound(){if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});}
 function vcOk(){return !!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
 function vcUI(){const v=$('voiceBtn'),e=$('earBtn'),show=NET.mode==='on';
  v.style.display=e.style.display=show?'block':'none';
@@ -2691,6 +2695,7 @@ function vcDrop(id){const n=VC.nodes.get(id);if(!n)return;try{n.src.disconnect()
 // 거리에 따라 크기 조절 (0.1초마다)
 function vcTick(){
  if(NET.mode!=='on'||!AC)return;
+ if(VC.stream)vcKeepSound();
  NET.peers.forEach((p,id)=>vcEarIcon(p,!!VC.ears.get(id)));
  VC.nodes.forEach((n,id)=>{const p=NET.peers.get(id);let k=0,pv=0;
   if(p&&p.a&&!VC.ear&&!VC.ears.get(id)){const g=p.a.g.position,m=me.g.position,dx=g.x-m.x,dz=g.z-m.z,d=Math.hypot(dx,dz);
@@ -2713,16 +2718,17 @@ function voiceAttach(room){
 function voiceDetach(){VC.nodes.forEach((n,id)=>vcDrop(id));VC.ears.clear();VC.room=null;VC.earAct=null;vcUI();}
 // 마이크를 완전히 끔 (브라우저의 녹음 표시도 꺼짐)
 function vcStopMic(){VC.on=false;if(!VC.stream)return;try{VC.room&&VC.room.removeStream&&VC.room.removeStream(VC.stream);}catch(_){}
- VC.stream.getTracks().forEach(t=>t.stop());VC.stream=null;VC.an=null;$('voiceBtn').classList.remove('talk');}
+ VC.stream.getTracks().forEach(t=>t.stop());VC.stream=null;VC.an=null;$('voiceBtn').classList.remove('talk');vcKeepSound();}
 function voiceLeave(){vcStopMic();voiceDetach();}
 async function vcToggle(){
  if(VC.on){vcStopMic();vcUI();return;}
  if(!vcOk()){showNotice('이 주소에서는 마이크를 쓸 수 없어요');return;}
  if(VC.busy)return;VC.busy=true;
- try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:VC_MIC,video:false});
   if(!VC.room){st.getTracks().forEach(t=>t.stop());}else{VC.stream=st;VC.on=true;vcApplyMic();
    if(VC.room.addStream)VC.room.addStream(st);
-   if(AC){if(AC.state==='suspended')AC.resume();const s=AC.createMediaStreamSource(st);VC.an=AC.createAnalyser();VC.an.fftSize=512;VC.anBuf=new Uint8Array(512);s.connect(VC.an);}}
+   vcKeepSound();showNotice('이어폰을 끼면 울림 없이 들려요');
+   if(AC){const s=AC.createMediaStreamSource(st);VC.an=AC.createAnalyser();VC.an.fftSize=512;VC.anBuf=new Uint8Array(512);s.connect(VC.an);}}
  }catch(e){vcStopMic();showNotice('마이크를 켜지 못했어요 (권한을 확인해 주세요)');}
  VC.busy=false;vcUI();}
 function vcEarToggle(){VC.ear=!VC.ear;if(VC.bus)VC.bus.gain.setTargetAtTime(VC.ear?0:1,AC.currentTime,.03);vcApplyMic();vcSendEar();vcUI();}
