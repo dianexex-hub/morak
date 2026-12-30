@@ -97,15 +97,15 @@ nxFloor();
 const NXW={rip:[...Array(8)].map(()=>new THREE.Vector4(0,0,-99,0)),ri:0,act:new Map()};
 function nxRip(x,z,a,P){P=P||pools[0];if(!P.rip)return;const r=P.rip[P.ri++%8];r.set(x,z,shared.t.value,a);}
 function nxWater(){
- if(NX.old)return;const TL=new THREE.TextureLoader();let n=0,nT,cT;
- const go=()=>{if(++n<2)return;
-  [nT,cT].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;});
+ if(NX.old)return;const TL=new THREE.TextureLoader();let n=0,nT,cT,fT;
+ const go=()=>{if(++n<3)return;
+  [nT,cT,fT].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;});
   // 2026-12-09: 큰 노천탕 하나 → 모든 탕(바깥·실내·옥상). 탕마다 물결(rip)·실내 여부(ind)만 다르고 셰이더는 같음
   const LN=lanterns.map(l=>new THREE.Vector4(l.position.x,l.position.y,l.position.z,0));
   const sunD={value:new THREE.Vector3()},sunC={value:new THREE.Color()},WS=[];
   scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.uniforms&&o.material.uniforms.deep&&o.material.uniforms.shape)WS.push(o);});
   const FS=`
-uniform float t,lite,shp,ind;uniform vec3 deep,shallow,skyH,skyT,sunD,sunC;uniform sampler2D nT,cT;uniform vec4 rip[8];uniform vec4 lan[${LN.length}];
+uniform float t,lite,shp,ind;uniform vec3 deep,shallow,skyH,skyT,sunD,sunC;uniform sampler2D nT,cT,fT;uniform vec4 rip[8];uniform vec4 lan[${LN.length}];
 varying vec2 vUv;varying vec3 vW;
 vec2 nr(vec2 q){return texture2D(nT,q).xy*2.-1.;}
 void main(){vec2 p=vW.xz;
@@ -122,19 +122,23 @@ void main(){vec2 p=vW.xz;
  vec3 body=mix(deep,shallow,smoothstep(.3,1.,e)*.65+.12)*(.45+.6*lt);
  vec2 cq=p/2.3+g*.06;float c=min(texture2D(cT,cq+t*vec2(.021,.012)).r,texture2D(cT,cq*1.27-t*vec2(.015,-.02)+.37).r);
  body+=vec3(1.,.97,.86)*c*(.25+.75*smoothstep(.2,1.,e))*.9*lt;
- float fo=smoothstep(.9,.995,e)*(.4+.6*texture2D(cT,p*.9+t*.01).r);body=mix(body,vec3(.9,.94,.93)*(.4+.6*lt),fo*.45);
- gl_FragColor=vec4(mix(body,refl,F),1.);}`;
+ // 2026-12-30 물 질감: 가장자리 얕은 곳에 바닥 돌이 물결에 일렁이며 비침 + 돌 테두리 따라 거품 띠
+ vec3 bt=texture2D(fT,p/3.4+g*.035).rgb;float sh=1.-smoothstep(.15,.92,e);
+ body=mix(body,bt*mix(deep,vec3(1.),.5)*(.5+.6*lt)+vec3(.02,.07,.07),(.3+sh*.7)*.85*(1.-ind*.3));
+ float nz=texture2D(cT,p*1.7+vec2(t*.03,-t*.02)).r;
+ float fo=smoothstep(.78,.96,e+(nz-.5)*.09)*(.45+.55*nz);body=mix(body,vec3(.92,.96,.95)*(.45+.55*lt),fo*.7);
+ gl_FragColor=vec4(mix(body,refl,F*(1.-sh*.45)),1.);}`;
   pools.concat(ZP.pond).forEach(P=>{const w=WS.find(o=>Math.abs(o.position.x-P.x)<.01&&Math.abs(o.position.z-P.z)<.01);
    if(!w)return console.warn('NEXT 물: 수면 못 찾음',P.name);
    const u=w.material.uniforms,ind=(typeof INP!=='undefined'&&INP.includes(P))||P.name.startsWith('대욕장')?1:0;
    P.rip=[...Array(8)].map(()=>new THREE.Vector4(0,0,-99,0));P.ri=0;P.act=new Map();
    w.material=new THREE.ShaderMaterial({uniforms:{t:shared.t,lite:shared.lite,deep:u.deep,shallow:u.shallow,shp:{value:u.shape.value},ind:{value:ind},skyH:skyU.hor,skyT:skyU.top,sunD,sunC,
-    nT:{value:nT},cT:{value:cT},rip:{value:P.rip},lan:{value:LN}},vertexShader:waterVS,fragmentShader:FS});
+    nT:{value:nT},cT:{value:cT},fT:{value:fT},rip:{value:P.rip},lan:{value:LN}},vertexShader:waterVS,fragmentShader:FS});
    w.onBeforeRender=()=>{upd();nxRipFrame(P);};});
   let last=-1;const upd=()=>{if(last===shared.t.value)return;last=shared.t.value;for(let i=0;i<LN.length;i++)LN[i].w=lanterns[i].intensity;
    sunD.value.copy(sun.position).sub(sun.target.position).normalize();sunC.value.copy(sun.color).multiplyScalar(sun.intensity);};
   NXW.rip=pools[0].rip||NXW.rip;NX.loaded.push('water');};
- nT=TL.load('assets/water_n.png',go);cT=TL.load('assets/water_c.png',go);
+ nT=TL.load('assets/water_n.png',go);cT=TL.load('assets/water_c.png',go);fT=TL.load('assets/floor.jpg',go);
 }
 // 물결 만들기: 나·온라인 손님이 탕 안에서 걸으면 0.35초마다, 들어오는 순간 크게, 가만히 앉아 있으면 3초마다 작게
 function nxRipFrame(P){if(P._rf===shared.t.value)return;P._rf=shared.t.value;const T=shared.t.value,L=[[me,pos.x,pos.y,pos.z]],FY=(P.lv||0)===2?RY:INP.includes(P)?CAMPUS.FY:0;NET.peers.forEach(p=>L.push([p,p.px,p.py,p.pz]));
