@@ -36,6 +36,8 @@
 | `campus.js` | 새 건물: 본채 통유리 멀리언·층 띠, 유리 복도, 한옥 날개채 모형(`assets/wings.glb`) |
 | `towels.js` `shower.js` `bathpath.js` `mats.js` | 수건 더미, 샤워장, 탕 가는 길 효과, 벽 재질 |
 | `relayout.js` | 탕·한옥을 구역으로 옮기기 |
+| `nx-ground.js` | 바닥 가장자리 디테일(풀 포기·자갈·이끼 얼룩·낙엽, 탕 둘레) + 땅 얼룩 `nxZoneTone`. 돌바닥 반복 깨기 셰이더는 nx-load.js `nbPick` |
+| `yard.js` | 출발역 마당 소품(자판기 코너·화단 쉼터·파라솔 탁자)과 `nxGroundDetail` 호출 |
 | `zones.js` | 구역 바닥, 연못, 숲, 장터 노점, 석등·단풍·가로등 자리 |
 | `metro.js` | 전동차 모형, 문, 전동차 소리 |
 | `train.js` | 레일, 연못 다리, 터널, 역, 전동차 타기 |

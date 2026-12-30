@@ -19,17 +19,35 @@ const NXR={h:{value:null},q:{value:0},sun:{value:new THREE.Vector4(0,1,0,0)},L:{
 function nxReliefFrame(){if(!NXR.h.value)return;const S=NXR.sun.value,d=sun.position.clone().sub(sun.target.position).normalize();S.set(d.x,Math.max(.22,d.y),d.z,sun.intensity/(sun.intensity+hemi.intensity));
  LMG.real.forEach((l,i)=>NXR.L.value[i].set(l.position.x,l.position.y,l.position.z,l.intensity));
  if(started&&PERF.pr<=PERF.minPr+.01&&PERF.fps<26)NXR.slow+=1/60;NXR.q.value=NXR.slow>6?0:1;}
+// ---- 돌바닥 반복 깨기 (2026-12-30 다이앤 「돌바닥 반복」): 같은 8m 판석이 줄지어 보이던 것을, 넓은 얼룩(약 18m)마다 돌 크기·방향을 달리해 섞음 ----
+// nbPick: 월드 위치로 세 가지(그대로 / 큰 돌 37°회전 / 작은 돌 뒤집기) 중 하나를 골라 uv 변환(M=회전×크기, R=회전만, O=이동)을 돌려줌.
+// 법선·높이·그림자 계산도 같은 변환을 쓰므로 입체감이 어긋나지 않음. nbTone: 줄눈에 이끼가 끼고 넓은 얼룩이 지게 색만 살짝 바꿈(계산 가벼움).
+const NB_GLSL=`
+float nbH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float nbN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nbH(i),nbH(i+vec2(1.,0.)),f.x),mix(nbH(i+vec2(0.,1.)),nbH(i+vec2(1.,1.)),f.x),f.y);}
+mat2 transpose2(mat2 m){return mat2(m[0][0],m[1][0],m[0][1],m[1][1]);}
+void nbPick(vec2 w,out mat2 M,out mat2 R,out vec2 O){
+ vec2 wp=w+vec2(14.,6.)*(vec2(nbN(w*.19),nbN(w*.19+9.))-.5)+4.*(vec2(nbN(w*.6),nbN(w*.6+5.))-.5);
+ float r=.62*nbN(wp*.055+vec2(3.1,7.7))+.38*nbN(mat2(.8,.6,-.6,.8)*wp*.11+vec2(1.7,4.1));
+ if(r<.38){R=mat2(1.,0.,0.,1.);M=R;O=vec2(0.);}
+ else if(r<.66){R=mat2(.8,.6,-.6,.8);M=R*.84;O=vec2(.37,.11);}
+ else{R=mat2(-.6,.8,.8,.6);M=R*1.22;O=vec2(.62,.29);}}
+void nbTone(inout vec3 c,vec3 t,vec2 w){float l=dot(t,vec3(.3,.59,.11));float cr=1.-smoothstep(.2,.31,l);
+ float mo=nbN(w*.42)*nbN(w*.09+4.);
+ c=mix(c,vec3(.17,.30,.09)*(.75+.5*nbN(w*5.)),cr*smoothstep(.1,.45,mo)*.8);
+ c*=.86+.28*nbN(w*.11+11.);}
+`;
 // sv: 그림 v축이 z의 어느 쪽인지(바닥 -1, 구역 돌바닥 +1). map_fragment 자리에 넣음 → nrN(법선)·nrK(세기)를 뒤에서 씀
 function nxReliefGlsl(s,sv){Object.assign(s.uniforms,{nrH:NXR.h,nrQ:NXR.q,nrSun:NXR.sun,nrL:NXR.L});const n=coarse?6:12;
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D nrH;uniform float nrQ;uniform vec4 nrSun,nrL[8];')
- .replace('#include <map_fragment>',`vec3 nrV=cameraPosition-nxW;float nrD=length(nrV);nrV/=nrD;float nrK=nrQ*(1.-smoothstep(9.,20.,nrD));vec2 nrU=vUv;vec3 nrN=vec3(0.,1.,0.);float nrHt=1.;
-if(nrK>.01){vec2 st=nrV.xz*vec2(1.,${sv}.)/max(nrV.y,.28)*(.075/8.)*nrK;float d=0.,k=1./${n}.;
- for(int i=0;i<${n};i++){float h=1.-texture2D(nrH,vUv-st*d).b;d+=k*step(d,h);}
- float a=d-k;for(int i=0;i<3;i++){float m=(a+d)*.5,h=1.-texture2D(nrH,vUv-st*m).b;if(m<h)a=m;else d=m;}
- nrU=vUv-st*max(d,0.);}
-vec4 nrT=texture2D(map,nrU);diffuseColor.rgb*=nrT.rgb;
-if(nrK>.01){vec4 t=texture2D(nrH,nrU);nrHt=t.b;vec2 g=(t.rg*2.-1.)*vec2(1.,${sv}.);nrN=normalize(vec3(g.x*1.25,t.r*0.+sqrt(max(.05,1.-dot(g,g))),g.y*1.25));
- float sh=1.;vec2 sd=nrSun.xz*vec2(1.,${sv}.)/nrSun.y*(.075/8.);
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D nrH;uniform float nrQ;uniform vec4 nrSun,nrL[8];'+NB_GLSL)
+ .replace('#include <map_fragment>',`vec3 nrV=cameraPosition-nxW;float nrD=length(nrV);nrV/=nrD;float nrK=nrQ*(1.-smoothstep(9.,20.,nrD));mat2 nbM,nbR;vec2 nbO;nbPick(nxW.xz,nbM,nbR,nbO);vec2 nbUv=nbM*vUv+nbO;vec2 nrU=nbUv;vec3 nrN=vec3(0.,1.,0.);float nrHt=1.;
+if(nrK>.01){vec2 st=nbM*(nrV.xz*vec2(1.,${sv}.)/max(nrV.y,.28)*(.075/8.)*nrK);float d=0.,k=1./${n}.;
+ for(int i=0;i<${n};i++){float h=1.-texture2D(nrH,nbUv-st*d).b;d+=k*step(d,h);}
+ float a=d-k;for(int i=0;i<3;i++){float m=(a+d)*.5,h=1.-texture2D(nrH,nbUv-st*m).b;if(m<h)a=m;else d=m;}
+ nrU=nbUv-st*max(d,0.);}
+vec4 nrT=texture2D(map,nrU);diffuseColor.rgb*=nrT.rgb;nbTone(diffuseColor.rgb,nrT.rgb,nxW.xz);
+if(nrK>.01){vec4 t=texture2D(nrH,nrU);nrHt=t.b;vec2 g=(transpose2(nbR)*(t.rg*2.-1.))*vec2(1.,${sv}.);nrN=normalize(vec3(g.x*1.25,t.r*0.+sqrt(max(.05,1.-dot(g,g))),g.y*1.25));
+ float sh=1.;vec2 sd=nbM*(nrSun.xz*vec2(1.,${sv}.)/nrSun.y*(.075/8.));
  for(int i=1;i<4;i++){float q=float(i)*.16;sh=min(sh,1.-smoothstep(.0,.16,texture2D(nrH,nrU+sd*q).b-(t.b+q)));}
  float su=clamp(dot(nrN,normalize(nrSun.xyz))/normalize(nrSun.xyz).y,0.,1.9)*mix(.35,1.,sh);
  float lit=mix(.55+.45*nrN.y,su,nrSun.w*.8)*mix(.38,1.06,smoothstep(.02,.62,t.b));
@@ -152,20 +170,23 @@ if(!NX.old){
 {float h=max(position.y-1.2,0.);vec3 ip=instanceMatrix[3].xyz;float ph=ip.x*.37+ip.z*.23;
  transformed.x+=(sin(uT*1.1+ph)+.4*sin(uT*2.7+ph*2.))*h*h*.006;transformed.z+=sin(uT*.9+ph*1.3)*h*h*.004;}
 #endif`);};
+  // 인스턴스 색(setColorAt)이 있는 메시와 없는 메시가 재질을 같이 쓰면 three r128이 오류를 냄 → 색 있는 쪽(단풍·소나무)은 복사본 재질
+  const swayC=new THREE.MeshLambertMaterial({map});swayC.onBeforeCompile=sway.onBeforeCompile;
   const dm=new THREE.Object3D(),geo=n=>{const o=get(n);o.updateMatrixWorld(true);return o.geometry.clone().applyMatrix4(o.matrixWorld);};
   const inst=(g,m,list,set)=>{const im=new THREE.InstancedMesh(g,m,list.length);list.forEach((a,i)=>{set(a,i);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});
    im.userData.dyn=1;scene.add(im);return im;};
   // 단풍: 나무마다 잎 색을 조금씩(빨강·주황·노랑)
   const LC=[0xffffff,0xffd2c0,0xfff0c8,0xffe0e0,0xfff8e0];
-  const mm=inst(geo('maple'),sway,NXN.maple,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*7.1+z*3.3)%6.28,0);dm.scale.setScalar(s);});
+  const mm=inst(geo('maple'),swayC,NXN.maple,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*7.1+z*3.3)%6.28,0);dm.scale.setScalar(s);});
   NXN.maple.forEach((a,i)=>mm.setColorAt(i,new THREE.Color(LC[i%LC.length])));
   inst(geo('lantern'),mat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
   inst(geo('lantern_glow'),lampMat,NXN.lant,([x,z])=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*3.1+z*1.7)%6.28,0);dm.scale.setScalar(1);});
   // 뒷산 소나무: 예전 원뿔(가운데가 원점, 높이 8)을 그대로 두고 모양·재질만 바꿈 → 바닥을 -4로
-  const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=sway;
+  const pg=geo('pine');pg.translate(0,-4,0);pines.geometry.dispose();pines.geometry=pg;pines.material=swayC;
   // 숲 큰 소나무(17그루): 구역 안 소나무는 디테일 높은 pine_hi로, 대나무는 포기(한 덩이)로 — 예전 원뿔·막대는 숨김
   if(typeof NXFOREST!=='undefined'&&NXFOREST.T){
-   inst(geo('pine_hi'),sway,NXFOREST.T,([x,z,s],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*5.3+z*2.1)%6.28,0);dm.scale.setScalar(s*1.05);});
+   const ph=inst(geo('pine_hi'),swayC,NXFOREST.T,([x,z,s],i)=>{const h=((i*37)%11)/11,w2=.9+((i*53)%9)/45;dm.position.set(x,0,z);dm.rotation.set(Math.sin(i*1.7)*.035,(x*5.3+z*2.1)%6.28,Math.cos(i*2.3)*.035);dm.scale.set(s*1.05*w2,s*1.05*(.92+h*.2),s*1.05*w2);});
+   NXFOREST.T.forEach((a,i)=>{const t=((i*29)%7)/7,f=.84+((i*17)%5)/22;ph.setColorAt(i,new THREE.Color(f*(.94+.14*t),f*(1.02-.06*t),f*(.86+.1*(1-t))));});
    NXFOREST.treeOld.forEach(m=>m.visible=false);
    const cl=NXFOREST.bam.filter((_,i)=>i%7===0);
    inst(geo('bamboo'),sway,cl,([x,z],i)=>{dm.position.set(x,0,z);dm.rotation.set(0,(x*4.7+z*1.9)%6.28,0);dm.scale.setScalar(.85+((i*37)%10)/40);});

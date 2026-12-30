@@ -279,7 +279,8 @@ function maple(x,z,s=1){const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12*s
  circles.push({x,z,r:.45,lv:0});}
 const dm=new THREE.Object3D();
 const pines=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,8,7),lam(0x1d3326,{flatShading:true}),ZPINES);
-for(let i=0;i<ZPINES;i++){let x,z;do{x=rnd(-118,124);z=rnd(-118,90);}while(!zoneTreeOk(x,z));const s=rnd(.8,1.6);dm.position.set(x,4*s,z);dm.scale.set(s,s,s);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);}scene.add(pines);
+for(let i=0;i<ZPINES;i++){let x,z;do{x=rnd(-118,124);z=rnd(-118,90);}while(!zoneTreeOk(x,z));const s=rnd(.8,1.6),w=s*rnd(.82,1.18),hh=s*rnd(.88,1.22);dm.position.set(x,4*hh,z);dm.rotation.set(rnd(-.045,.045),rnd(0,6.28),rnd(-.045,.045));dm.scale.set(w,hh,w);dm.updateMatrix();pines.setMatrixAt(i,dm.matrix);
+ {const t=rnd(0,1),f=rnd(.78,1.08);pines.setColorAt(i,new THREE.Color(f*(.92+.2*t),f*(1.02-.1*t),f*(.82+.12*(1-t))));}}scene.add(pines);dm.rotation.set(0,0,0);
 const mtMat=lam(0x2a344a,{flatShading:true}),MTOLD=[];
 for(let i=0;i<11;i++){const a=i/11*Math.PI*2+rnd(-.2,.2),d=rnd(250,340),h=rnd(50,110);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(70,130),h,6),mtMat);m.position.set(Math.cos(a)*d,h/2-5,Math.sin(a)*d);scene.add(m);MTOLD.push(m);}
 const fencePts=[];
