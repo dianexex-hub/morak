@@ -58,6 +58,7 @@
 | `slides.js` | 워터·귤 슬라이드 겉모습을 Blender 모형(`assets/slides.glb`)으로 바꿔 끼움 (타는 길·충돌·물 리본은 newbaths.js 그대로) |
 | `hall.js` | 노곤 소극장 건물(장터 거리 끝): 껍데기 `assets/theatre.glb`, 의자 504석 `assets/theatre_seat.glb`(InstancedMesh), 계단·무대·로비 상자, 앞 간판·광장. 극장 안은 가까울 때만 그림. 수치 `HL`·`hallY`는 theatre.js |
 | `theatre.js` | 소극장 공연(매 시 8분, 무대·연주자·지휘자) + 수건으로 자리 맡기. 건물 수치 `HL`, 바닥 높이 `hallY` |
+| `fixbtn.js` | 관리자 「🔧 여기 고쳐줘」(버전 글자 5번 또는 `?dev` → 암호): 화면 사진+붙여 넣을 글, `?at=`로 같은 자리 다시 열기 |
 | `loop.js` | 메인 루프 `frame` |
 | `perf.js` | 성능: 메시 합치기, 김 인스턴싱, 해상도 자동 조절, `?fps` |
 
