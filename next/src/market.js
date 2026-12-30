@@ -9,7 +9,7 @@ if(!NX.old&&THREE.GLTFLoader){
    const g=n.geometry.clone(),c=g.attributes.color,cd=c.array instanceof Uint16Array?65535:c.array instanceof Uint8Array?255:1,A=new Float32Array(c.count*3);
    for(let k=0;k<c.count;k++){A[k*3]=c.getX(k)/cd;A[k*3+1]=c.getY(k)/cd;A[k*3+2]=c.getZ(k)/cd;}
    g.setAttribute('color',new THREE.BufferAttribute(A,3));
-   const m=new THREE.Mesh(g,mat);m.position.set(st.sx,1.02,st.z);m.rotation.y=st.s>0?0:Math.PI;m.scale.setScalar(1.3);m.userData.dyn=1;m.frustumCulled=false;scene.add(m);});
+   const m=new THREE.Mesh(g,mat);m.position.set(st.sx,1.02,st.z);m.rotation.y=st.s>0?0:Math.PI;m.scale.setScalar(1.65);m.userData.dyn=1;m.frustumCulled=false;scene.add(m);});
   NX.loaded.push('market.glb');
  },undefined,e=>console.warn('NEXT 장터 음식 모형 불러오기 실패',e));
 }
