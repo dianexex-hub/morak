@@ -937,6 +937,174 @@ if '--showcase' in argv:
     bpy.ops.export_scene.gltf(filepath=OUT + '/showcase.glb', export_format='GLB', use_selection=True, export_vertex_color='ACTIVE', export_materials='NONE', export_texcoords=False, export_apply=False, export_yup=True)
     print('showcase.glb', os.path.getsize(OUT + '/showcase.glb')); sys.exit(0)
 
+
+# ================= 장터 노점 음식 (--market) → next/assets/market.glb =================
+# 노점 8칸(zones.js STALLS: 어묵·호떡·군고구마·붕어빵·떡볶이·물떡·달고나·식혜)의 음식. 노점마다 한 덩어리 m0~m7.
+# 로컬 좌표: 노점 가운데 바닥(스테인리스 쟁반 윗면)이 원점 y=0, 손님 쪽이 +x, 쟁반 셋이 z -1.1 / 0 / 1.1 (쟁반 .7×.9). 게임이 y 1.06에 올림, 오른쪽 줄 노점은 180도 돌림.
+if '--market' in argv:
+    SK = (.80, .62, .36); ST = [-1.1, 0.0, 1.1]
+    def pot(b, x, z, r, h, col=C['steel'], liq=None, handles=True):
+        b.lathe((x, 0, z), [(0, 0), (r*.85, 0), (r, h*.3), (r, h), (r-.006, h+.001), (r-.014, h*.95), (r*.8, .01), (0, .01)], col, segs=22, var=.04)
+        if liq: b.lathe((x, h*.8, z), [(r-.016, 0), (r*.5, .001), (0, .0015)], liq, segs=18, nz=.001, var=.06, ao=0)
+        if handles:
+            for sg in (-1, 1): b.box((x, h*.85, z+sg*(r+.03)), (.05, .012, .05), (.3, .3, .32), var=.03)
+    def stick(b, x, z, h=.3, lean=.0, y0=0.):
+        b.tube([(x, y0, z), (x+lean*.5, y0+h*.5, z), (x+lean, y0+h, z)], .0028, (.82, .68, .45), segs=4, var=.05)
+    def fishcake(b, x, z, y0, lean=.0, col=(.90, .74, .48)):
+        pts = [(x+lean*(y/.3), y0+.04+y, z+.011*math.sin(y*38)) for y in [i*.022 for i in range(10)]]
+        b.tube(pts, .0105, col, segs=5, var=.07, taper=lambda t: 1-.35*abs(t-.5))
+    def cup_paper(b, x, z, r=.04, h=.075, col=(.97, .96, .92)):
+        b.lathe((x, 0, z), [(0, 0), (r*.7, 0), (r, h), (r*.93, h), (r*.65, .003), (0, .003)], col, segs=14, var=.02, ao=.08)
+        b.lathe((x, 0, z), [(r*.995, h*.55), (r*1.0, h*.7), (r*1.0, h*.2)][::-1][:0] or [(r*.84, h*.3), (r*.9, h*.5), (r*.9, h*.5)], (.85, .2, .12), segs=14, var=.02, ao=0)
+    MARKET = {}
+    def market_item(i):
+        def deco(fn): MARKET[i] = fn; return fn
+        return deco
+    @market_item(0)
+    def _(b):    # 어묵
+        pot(b, 0, 0, .28, .22, liq=(.84, .58, .26))
+        for k, (x, z) in enumerate(scatter(0, 0, .17, 9, .08)):
+            stick(b, x, z, .34, rnd.uniform(-.04, .04), .01); fishcake(b, x, z, .005+.0, rnd.uniform(-.04, .04), (.93, .80, .55) if k % 3 else (.76, .55, .32))
+        for zz in (-1.1, 1.1):
+            b.box((0, .006, zz), (.6, .012, .8), (.86, .86, .88), var=.03, ao=.02)
+            for k in range(5):
+                x = -.2+k*.1; stick(b, x, zz-.1, .3, .02, .012); fishcake(b, x, zz-.1, .012, .02, (.93, .80, .55) if k % 2 else (.80, .60, .36))
+            for k in range(3): cup_paper(b, -.15+k*.15, zz+.28)
+    @market_item(1)
+    def _(b):    # 호떡
+        for k in range(6):
+            b.sphere((0+(k % 2)*.012, .02+k*.032, -1.1), (.1, .018, .1), (.86, .56, .24) if k else (.66, .36, .14), sub=1, nz=.04, fq=9, flat=.4, var=.12, seed=k)
+        b.lathe((0, .0, 0), [(0, 0), (.3, 0), (.32, .02), (.3, .035), (0, .035)], (.12, .12, .13), segs=22, var=.03)
+        for k, (x, z) in enumerate([(-.1, -.12), (.12, .06), (-.08, .18)]):
+            b.sphere((x, .05, z), (.085, .016, .085), (.93, .75, .42), sub=1, nz=.05, fq=10, flat=.3, var=.08, seed=k)
+        b.lathe((.2, .036, -.18), [(.07, 0), (.07, .01), (.0, .02)][::-1], (.7, .45, .2), segs=12, var=.05)   # 누름판
+        b.cyl((.2, .06, -.18), .012, .012, .05, (.62, .42, .24), segs=8)
+        for k in range(3):
+            x = -.15+k*.15; b.lathe((x, 0, 1.1), [(0, 0), (.03, 0), (.05, .12), (.0, .0)][::1][:3]+[(.05, .12), (.04, .12), (.028, .004), (0, .004)], (.82, .66, .4), segs=12, var=.04, ao=.05)
+            b.sphere((x, .115, 1.1), (.04, .02, .035), (.62, .34, .12), sub=1, nz=.1, var=.1)
+        b.lathe((.1, 0, 1.45), [(0, 0), (.04, 0), (.04, .14), (.03, .14), (.03, .005), (0, .005)], (.22, .1, .06), segs=12, var=.03)
+    @market_item(2)
+    def _(b):    # 군고구마
+        for k, (x, z) in enumerate([(-.16, -1.35), (.0, -1.35), (.16, -1.35), (-.16, -1.2), (.0, -1.2), (.16, -1.2), (-.16, -1.05), (.0, -1.05), (.16, -1.05), (-.16, -.9), (.0, -.9), (.16, -.9)]):
+            b.sphere((x, .04+(k > 3)*.05, z), (.12, .035, .045), (.44, .20, .22), sub=1, nz=.1, fq=7, flat=.3, var=.12, seed=k)
+        b.box((0, .006, 0), (.5, .008, .7), (.93, .9, .82), var=.06, ao=0)
+        for k, (x, z, y) in enumerate([(-.12, -.28, .035), (.1, -.22, .035), (-.1, 0, .035), (.12, .04, .035), (-.12, .27, .035), (.1, .3, .035), (0, -.1, .08), (.0, .17, .08), (.02, .02, .125)]):
+            b.sphere((x, y, z), (.05, .034, .12), (.45, .2, .22), sub=1, nz=.08, flat=.3, var=.1, seed=7+k)
+        b.sphere((.12, .06, .04), (.03, .01, .1), (.98, .66, .22), sub=1, var=.05, ao=0)        # 갈라진 속살
+        b.sphere((-.1, .06, 0), (.03, .01, .1), (.98, .66, .22), sub=1, var=.05, ao=0)
+        b.lathe((0, 0, 1.1), [(0, 0), (.15, 0), (.19, .06), (.2, .1)], (.62, .44, .26), segs=18, var=.1, fq=70)
+        b.lathe((0, 0, 1.1), [(.2, .1), (.17, .1), (.14, .04), (0, .02)], (.38, .24, .13), segs=18, var=.08)
+        for k, (x, z) in enumerate(scatter(0, 1.1, .12, 9, .075)): b.sphere((x, .06+(k > 4)*.05, z), (.1, .03, .04), (.44, .20, .22), sub=1, nz=.1, flat=.3, var=.12, seed=k+9)
+    @market_item(3)
+    def _(b):    # 붕어빵
+        def fish(x, z, yaw=0., col=(.86, .58, .24)):
+            b.sphere((x, .03, z), (.075, .03, .04), col, sub=1, nz=.03, fq=12, flat=.25, var=.1, seed=x*30)
+            b.sphere((x-.065, .026, z), (.03, .02, .028), col, sub=1, var=.1)
+            b.prism([(x-.09, z-.003), (x-.145, z+.035), (x-.145, z-.035)], .005, .026, (.78, .48, .18), var=.1)
+            b.sphere((x+.04, .052, z+.015), .006, (.1, .06, .04), sub=0, ao=0)
+            for g in range(3): b.box((x-.01+g*.012, .058, z), (.003, .003, .05), (.66, .38, .12), var=0, ao=0)
+        for r in range(3):
+            for k in range(8): fish(-.2+r*.2+(k % 2)*.02, -1.45+k*.08, 0)
+        b.box((0, .006, 0), (.64, .012, .84), (.86, .86, .88), var=.03, ao=.02)
+        for r in range(4):
+            for k in range(6): fish(-.22+r*.15, -.34+k*.13, 0, (.9, .64, .28) if (r+k) % 3 else (.8, .5, .2))
+        b.lathe((0, 0, 1.1), [(0, 0), (.1, 0), (.14, .11), (.11, .14)][:3], (.88, .78, .58), segs=12, var=.05)
+        b.lathe((0, 0, 1.1), [(.14, .11), (.0, .11)], (.9, .8, .6), segs=12, var=.03, ao=0)
+        for k in range(7): b.sphere((-.06+(k % 3)*.05, .13+(k//3)*.03, 1.1+((k % 3)-1)*.04), (.06, .022, .03), (.88, .6, .26), sub=1, var=.08, seed=k)
+        b.box((.1, .02, 1.4), (.2, .04, .14), (.82, .72, .5), var=.08)
+    @market_item(4)
+    def _(b):    # 떡볶이
+        pot(b, 0, 0, .33, .08, col=(.72, .73, .76), liq=(.78, .12, .05), handles=True)
+        for k, (x, z) in enumerate(scatter(0, 0, .24, 16, .045)):
+            b.cyl((x, .06, z), .0125, .0125, .06, (.92, .34, .18), segs=7, axis='x', yaw=rnd.random()*3.1, var=.12, ao=.05, seed=k)
+        for k, (x, z) in enumerate(scatter(0, 0, .22, 4, .1)):
+            yaw = rnd.random()*6; pts = [(x+.03*math.cos(yaw+a), z+.03*math.sin(yaw+a)) for a in (0, 2.1, 4.2)]
+            b.prism(pts, .06, .068, (.88, .7, .4), var=.08)
+        for x, z in scatter(0, 0, .2, 2, .1): b.sphere((x, .066, z), (.026, .014, .022), (.98, .96, .9), sub=1, var=.04)
+        b.tube([(.28, .08, .05), (.36, .26, .06), (.4, .22, .06)], .007, (.7, .7, .72), segs=5); b.lathe((.4, .2, .06), [(.0, .0), (.03, .02), (0, .035)][::-1], (.7, .7, .72), segs=10)
+        for zz in (-1.1, 1.1):
+            for k in range(5): cup_paper(b, -.2+(k % 3)*.14, zz-.1+(k//3)*.14, h=.08)
+            if zz > 0:
+                for k in range(3): stick(b, -.15+k*.15, zz+.3, .22, 0, .0)
+    @market_item(5)
+    def _(b):    # 물떡
+        pot(b, 0, 0, .3, .2, liq=(.78, .62, .36))
+        for k, (x, z) in enumerate(scatter(0, 0, .2, 8, .09)):
+            stick(b, x, z, .34, rnd.uniform(-.03, .03), .01)
+            for g in range(3): b.cyl((x+.002*g, .08+g*.07, z), .013, .013, .06, (.95, .93, .88), segs=7, var=.05, ao=.05, alpha=1.0)
+        b.cyl((.0, .06, -1.1), .028, .028, .12, (.18, .1, .07), segs=10, var=.03)
+        b.cyl((.0, .135, -1.1), .012, .012, .03, (.85, .85, .85), segs=8)
+        b.lathe((0, 0, -.8), [(0, 0), (.06, 0), (.075, .03), (.0, .03)][:3], (.9, .9, .92), segs=12, var=.03)
+        b.lathe((0, 0, -.8), [(.075, .03), (.0, .03)], (.2, .1, .06), segs=12, var=.04, ao=0)
+        b.tube([(.1, .02, -.8), (.16, .1, -.8), (.2, .08, -.8)], .004, (.7, .55, .3), segs=4); b.box((.2, .075, -.8), (.05, .02, .03), (.88, .85, .8), var=.05)
+        for zz in (1.1,):
+            for k in range(6):
+                x = -.22+(k % 3)*.2; stick(b, x, zz-.2+(k//3)*.35, .3, .0, .0)
+                for g in range(3): b.cyl((x, .09+g*.07, zz-.2+(k//3)*.35), .013, .013, .06, (.95, .93, .88), segs=7, var=.05)
+    @market_item(6)
+    def _(b):    # 달고나
+        for zz in (-1.1, 0, 1.1):
+            b.box((0, .006, zz), (.64, .012, .84), (.86, .86, .88), var=.03, ao=.02)
+        for r in range(3):
+            for c in range(4):
+                x = -.2+(r)*.2; z = -1.5+c*.2; k = r*4+c
+                b.cyl((x, .02, z), .052, .052, .014, (.76, .46, .15), segs=14, var=.1, seed=k)
+                b.cyl((x, .029, z), .05, .05, .003, (.86, .56, .2), segs=14, var=.06, ao=0)
+                if k % 3 == 0: b.sphere((x, .031, z), (.026, .002, .026), (.62, .34, .1), sub=1, var=.0, ao=0)      # 찍은 모양
+                elif k % 3 == 1:
+                    for a in range(5): b.box((x+.018*math.cos(a*1.257), .031, z+.018*math.sin(a*1.257)), (.012, .002, .012), (.62, .34, .1), yaw=a, var=0, ao=0)
+                else: b.box((x, .031, z), (.034, .002, .034), (.62, .34, .1), var=0, ao=0)
+                stick(b, x+.05, z+.02, .09, .03, .026) if k % 4 == 0 else None
+        for k in range(5):
+            b.lathe((-.15+(k % 3)*.15, 0, .1+(k//3)*.22), [(0, 0), (.035, 0), (.04, .016), (0, .016)], (.7, .7, .74), segs=12, var=.04)
+            b.cyl((-.15+(k % 3)*.15, .02, .1+(k//3)*.22), .03, .03, .006, (.9, .66, .3), segs=10, var=.1)
+        pot(b, .0, 1.1, .11, .06, col=(.68, .69, .72), liq=(.95, .7, .22), handles=False)
+        b.cyl((.2, .015, 1.1+.3), .05, .05, .02, (.9, .66, .3), segs=10)
+        b.tube([(.0, .06, 1.1-.3), (.1, .1, 1.1-.38), (.2, .11, 1.1-.4)], .005, (.62, .42, .24), segs=4)
+    @market_item(7)
+    def _(b):    # 식혜
+        b.lathe((0, 0, 0), [(0, 0), (.12, 0), (.17, .12), (.18, .25), (.14, .35), (.1, .39), (.1, .41)], (.9, .93, .96), segs=22, alpha=.3, var=.02, ao=.05)
+        b.lathe((0, 0, 0), [(.17, .01), (.172, .27), (.0, .27)], (.93, .90, .76), segs=18, var=.04, ao=0)
+        b.lathe((0, 0, 0), [(0, .01), (.11, .01), (.168, .12), (.172, .26)], (.93, .90, .76), segs=18, var=.04, ao=.08)
+        for x, z in scatter(0, 0, .12, 22, .03): b.sphere((x, rnd.uniform(.05, .26), z), (.007, .003, .005), (.98, .96, .9), sub=0, var=0, ao=0)
+        b.cyl((0, .43, 0), .11, .12, .04, (.42, .26, .15), segs=14, var=.08); b.sphere((0, .47, 0), .02, (.3, .18, .1), sub=1)
+        b.tube([(.17, .1, 0), (.22, .09, 0), (.24, .06, 0)], .008, (.8, .8, .82), segs=5)
+        for zz in (-1.1, 1.1):
+            b.box((0, .006, zz), (.62, .012, .82), (.86, .86, .88), var=.03, ao=.02)
+            for k in range(6):
+                x = -.2+(k % 3)*.2; z = zz-.18+(k//3)*.3
+                b.lathe((x, 0, z), [(0, .006), (.034, .006), (.04, .09), (.036, .09), (.032, .01), (0, .01)], (.9, .95, .97), segs=12, alpha=.35, var=.02, ao=.04)
+                b.lathe((x, 0, z), [(.032, .07), (.0, .07)], (.93, .90, .76), segs=10, var=.03, ao=0)
+                b.lathe((x, 0, z), [(0, .008), (.032, .01), (.034, .06), (.0, .06)][:3], (.93, .9, .76), segs=10, var=.03, ao=0)
+                b.box((x+.012, .092, z), (.012, .012, .012), (.94, .98, 1.0), yaw=k, alpha=.6, var=0, ao=0)
+    os.makedirs(OUT, exist_ok=True)
+    objs = []
+    for i in range(8):
+        b = B(f'm{i}'); MARKET[i](b); b.bake()
+        me = bpy.data.meshes.new(f'm{i}'); b.bm.to_mesh(me); b.bm.free()
+        o = bpy.data.objects.new(f'm{i}', me); bpy.context.scene.collection.objects.link(o); me.color_attributes.active_color = me.color_attributes['Col']
+        MAT = bpy.data.materials.get('food') or bpy.data.materials.new('food'); me.materials.append(MAT); objs.append(o)
+    for o in objs: o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=OUT + '/market.glb', export_format='GLB', use_selection=True, export_vertex_color='ACTIVE', export_materials='NONE', export_texcoords=False, export_apply=False, export_yup=True)
+    print('market.glb', os.path.getsize(OUT + '/market.glb'))
+    if RENDER:
+        sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.cycles.device = 'CPU'
+        sc.render.resolution_x = 520; sc.render.resolution_y = 300; sc.view_settings.view_transform = 'Standard'
+        sc.render.film_transparent = False
+        MAT.use_nodes = True; _n = MAT.node_tree.nodes; _l = MAT.node_tree.links; _bs = _n['Principled BSDF']; _bs.inputs['Roughness'].default_value = .6
+        _ca = _n.new('ShaderNodeVertexColor'); _ca.layer_name = 'Col'; _gm = _n.new('ShaderNodeGamma'); _gm.inputs['Gamma'].default_value = 2.2
+        _l.new(_ca.outputs['Alpha'], _bs.inputs['Alpha']); _l.new(_ca.outputs['Color'], _gm.inputs['Color']); _l.new(_gm.outputs['Color'], _bs.inputs['Base Color'])
+        w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs['Color'].default_value = (.25, .2, .15, 1)
+        sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.2; so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(30))
+        cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = 3.7; co = bpy.data.objects.new('cam', cam); sc.collection.objects.link(co); sc.camera = co
+        # 위에서 비스듬히, 손님 쪽(+x)에서: three(+x) = blender(+x)
+        co.location = G(2.2, 2.0, 0); tgt = G(0, .0, 0); co.rotation_euler = (tgt - co.location).to_track_quat('-Z', 'Y').to_euler()
+        os.makedirs(OUT + '/shots', exist_ok=True)
+        for i, o in enumerate(objs):
+            for oo in objs: oo.hide_render = oo is not o
+            sc.render.filepath = OUT + f'/shots/market_{i}.png'; bpy.ops.render.render(write_still=True)
+    sys.exit(0)
+
 # ================= 조립 · 내보내기 · 사진 =================
 def to_object(b, loc=(0, 0, 0)):
     b.bake()

@@ -68,8 +68,9 @@ const STALLS=[];
   for(let k=0;k<6;k++){const p=cBox(3,.05,.66,lam(k%2?0xf3ead6:cloths[i%4]),x-s*.35,2.92,z-1.65+k*.66);p.rotation.z=-s*.16;}
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.55),litSign(n,bg,fg,520,110,64));sg.position.set(x+s*1.02,2.42,z);sg.rotation.y=s*Math.PI/2;scene.add(sg);
   // 음식: 쟁반 위 작은 덩어리
+  if(NX.old||!THREE.GLTFLoader){   // 새 모형(market.js)이 못 오면 예전 덩어리
   const c=[0xd9a860,0xc88a3a,0x9a4a6a,0xc89048,0xd84a2a,0xf0e8d8,0xc87a20,0xe8dcb8][i],g=i%3===0?new THREE.CylinderGeometry(.09,.09,.3,8):i%3===1?new THREE.SphereGeometry(.13,8,6):new THREE.BoxGeometry(.24,.12,.16);
-  for(const dz of [-1.1,0,1.1]){cBox(.7,.04,.9,lam(0xb8bcc0),x,1.04,z+dz);for(let k=0;k<6;k++){const m=new THREE.Mesh(g,lam(c));m.position.set(x-.2+(k%2)*.4,1.15,z+dz-.28+(k>>1)*.28);m.rotation.set(0,rnd(0,3),i%3===0?1.57:0);scene.add(m);}}
+  for(const dz of [-1.1,0,1.1]){cBox(.7,.04,.9,lam(0xb8bcc0),x,1.04,z+dz);for(let k=0;k<6;k++){const m=new THREE.Mesh(g,lam(c));m.position.set(x-.2+(k%2)*.4,1.15,z+dz-.28+(k>>1)*.28);m.rotation.set(0,rnd(0,3),i%3===0?1.57:0);scene.add(m);}}}
   if(i%2===0)for(let k=0;k<3;k++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.12,.2),x:x+rnd(-.2,.2),z:z+rnd(-1,1),drift:rnd(-.2,.2),kind:0});
   STALLS.push({x:x+s*1.5,z,n,say,sx:x,s});
   if(i%2){guest(x-s*1.1,0,z,[0xffd6a5,0xb7e4c7,0xcdb4db,0xa2d2ff][i>>1],'jjim',i%4===1?'yang':null,s*Math.PI/2);}});

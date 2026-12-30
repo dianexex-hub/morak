@@ -48,6 +48,7 @@
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`, 색은 Blender에서 구움, 34m 밖은 가벼운 모형)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `food.js` | 식당 음식 모형: 쟁반 모형을 Blender `assets/food.glb`(`tools/food.py`)로 바꿔 끼움(메뉴 22종+옵션, 공용 부품 합치기·캐시), 메뉴판 사진 `assets/dine_menu.jpg` 불러오기(dine.js `DINE.mtDraw`로 다시 그림) |
 | `showcase.js` | 식당 입구 양옆 유리 음식 견본 진열장 둘(틀 `assets/showcase.glb`, 안 음식은 food.js 모형 재사용, 가격표·유리·충돌) |
+| `market.js` | 장터 노점 8칸 음식 Blender 모형(`assets/market.glb`, zones.js의 STALLS 위에 올림, 못 오면 zones.js의 예전 덩어리) |
 | `rocks.js` | 바위: 각진 돌을 Blender 바위 4종(`assets/rocks.glb`)으로 바꿔 끼움, 돌 없는 바깥 탕에 돌 테두리 |
 | `b1rework.js` | 지하 찜질방 정리(2026-12-26): 엘리베이터 벽 안, 계단 수건 게이트, 방 앉는 자리, 열기·소금 불빛·낮잠 연출, 바닥 질감, 천장 한지 등 |
 | `crowd.js` | 사람끼리 충돌: 나↔손님·NPC(`pushPeople`), NPC 비켜 서기(`npcAvoid`) |
