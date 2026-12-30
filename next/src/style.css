@@ -223,3 +223,11 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 /* 2026-12-09 다이앤: 알림 글씨가 너무 두꺼움 → 가는 본문 글꼴로 */
 .pop{font-family:var(--f-body)!important;font-weight:500!important}
 #notice{font-family:var(--f-body)!important;font-weight:500!important}
+
+/* 음성 채팅(시험) */
+#voiceBtn,#earBtn{position:fixed;left:14px;padding:7px 12px;font-size:12px;display:none;z-index:4}
+#voiceBtn{top:52px}#earBtn{top:88px}
+#voiceBtn.on,#earBtn.on{background:rgba(232,128,70,.75);border-color:rgba(255,255,255,.6)}
+#voiceBtn.talk{box-shadow:0 0 0 3px rgba(255,220,120,.9)}
+body.kiosk #voiceBtn,body.kiosk #earBtn{visibility:hidden}
+@media (max-width:600px){#voiceBtn,#earBtn{top:46px;padding:6px 10px;font-size:11px}#voiceBtn{left:12px}#earBtn{left:116px}}
