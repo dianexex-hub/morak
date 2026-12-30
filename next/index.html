@@ -4543,8 +4543,9 @@ const STALLS=[];
   for(let k=0;k<6;k++){const p=cBox(3,.05,.66,lam(k%2?0xf3ead6:cloths[i%4]),x-s*.35,2.92,z-1.65+k*.66);p.rotation.z=-s*.16;}
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.55),litSign(n,bg,fg,520,110,64));sg.position.set(x+s*1.02,2.42,z);sg.rotation.y=s*Math.PI/2;scene.add(sg);
   // 음식: 쟁반 위 작은 덩어리
+  if(NX.old||!THREE.GLTFLoader){   // 새 모형(market.js)이 못 오면 예전 덩어리
   const c=[0xd9a860,0xc88a3a,0x9a4a6a,0xc89048,0xd84a2a,0xf0e8d8,0xc87a20,0xe8dcb8][i],g=i%3===0?new THREE.CylinderGeometry(.09,.09,.3,8):i%3===1?new THREE.SphereGeometry(.13,8,6):new THREE.BoxGeometry(.24,.12,.16);
-  for(const dz of [-1.1,0,1.1]){cBox(.7,.04,.9,lam(0xb8bcc0),x,1.04,z+dz);for(let k=0;k<6;k++){const m=new THREE.Mesh(g,lam(c));m.position.set(x-.2+(k%2)*.4,1.15,z+dz-.28+(k>>1)*.28);m.rotation.set(0,rnd(0,3),i%3===0?1.57:0);scene.add(m);}}
+  for(const dz of [-1.1,0,1.1]){cBox(.7,.04,.9,lam(0xb8bcc0),x,1.04,z+dz);for(let k=0;k<6;k++){const m=new THREE.Mesh(g,lam(c));m.position.set(x-.2+(k%2)*.4,1.15,z+dz-.28+(k>>1)*.28);m.rotation.set(0,rnd(0,3),i%3===0?1.57:0);scene.add(m);}}}
   if(i%2===0)for(let k=0;k<3;k++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.12,.2),x:x+rnd(-.2,.2),z:z+rnd(-1,1),drift:rnd(-.2,.2),kind:0});
   STALLS.push({x:x+s*1.5,z,n,say,sx:x,s});
   if(i%2){guest(x-s*1.1,0,z,[0xffd6a5,0xb7e4c7,0xcdb4db,0xa2d2ff][i>>1],'jjim',i%4===1?'yang':null,s*Math.PI/2);}});
@@ -4570,6 +4571,21 @@ function zoneName(){const s=zoneShape(pos.x,pos.z);return s?ZNAME[s.n]:'노곤';
 function zoneSub(){const s=zoneShape(pos.x,pos.z),n=s&&s.n;if(n==='D'&&stallNear())return '노점이에요 · 하나 드셔 보세요';
  return n==='T'?'매 시 정각에 8분 공연이 열려요':n==='B'?'소나무 사이에 숨은 큰 탕':n==='C'?'큰 폭포 바로 앞까지 들어갈 수 있어요':n==='D'?'귤탕 · 바나나우유탕 · 노점 골목':'첫 탕은 바로 앞, 다른 구역은 전동차로';}
 function zonesFrame(){const S=!TRAIN.ride&&!MC.on&&!cur&&started?stallNear():null,b=$('stallBtn');b.classList.toggle('show',!!S);if(S&&ZP.last!==S){b.textContent=S.n+' 먹기';}ZP.last=S;}
+// ===== 🍢 장터 노점 음식: Blender market.glb (2026-12-30) =====
+// 노점 8칸(zones.js STALLS: 어묵·호떡·군고구마·붕어빵·떡볶이·물떡·달고나·식혜)의 음식. next/tools/food.py --market → assets/market.glb
+// 노점마다 덩어리 m0~m7(정점 색만, 쟁반·냄비·꼬치 포함). 로컬 원점=노점 가운데 카운터 윗면, 손님 쪽이 +x. 오른쪽 줄(s=-1)은 180도 돌려 놓음.
+if(!NX.old&&THREE.GLTFLoader){
+ const mat=new THREE.MeshLambertMaterial({vertexColors:true}),mat2=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.55,depthWrite:false});
+ new THREE.GLTFLoader().load('assets/market.glb',gl=>{
+  const node={};gl.scene.traverse(o=>{if(o.isMesh)node[o.name]=o;});
+  STALLS.forEach((st,i)=>{const n=node['m'+i];if(!n)return;
+   const g=n.geometry.clone(),c=g.attributes.color,cd=c.array instanceof Uint16Array?65535:c.array instanceof Uint8Array?255:1,A=new Float32Array(c.count*3);
+   for(let k=0;k<c.count;k++){A[k*3]=c.getX(k)/cd;A[k*3+1]=c.getY(k)/cd;A[k*3+2]=c.getZ(k)/cd;}
+   g.setAttribute('color',new THREE.BufferAttribute(A,3));
+   const m=new THREE.Mesh(g,mat);m.position.set(st.sx,1.02,st.z);m.rotation.y=st.s>0?0:Math.PI;m.scale.setScalar(1.3);m.userData.dyn=1;m.frustumCulled=false;scene.add(m);});
+  NX.loaded.push('market.glb');
+ },undefined,e=>console.warn('NEXT 장터 음식 모형 불러오기 실패',e));
+}
 // ===== 🔥 한증막 (2026-12-23 다이앤): 숲속 노천탕 옆 황토 돔. 달궈진 돌에 물을 부으면 「치이익」 =====
 const HJ={x:-47.5,z:-72.5,r:3.1,cool:0,puff:[],arm:0};
 {const toPool=Math.atan2(-64-HJ.z,-60-HJ.x); // 문은 큰 탕 쪽
