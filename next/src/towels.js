@@ -22,7 +22,7 @@
  for(let i=0;i<34;i++){const a=rnd(-.5,3.6),q=Math.sqrt(Math.random()),d=.75+q*.75;put(F,Math.cos(a)*d*1.05,Math.max(.0,.42*(1-q)*rnd(.4,1)),Math.sin(a)*d*.8+.1,rnd(-.25,.25)*(1-q),rnd(0,6.28),rnd(-.3,.3)*(1-q));}
  for(let i=0;i<6;i++){const a=rnd(0,3.1);put(R,Math.cos(a)*rnd(1.2,1.55),.085,.2+Math.sin(a)*rnd(.8,1.1),Math.PI/2,rnd(0,3),0);}
  const inst=(g,m,L,cols)=>{const im=new THREE.InstancedMesh(g,m,L.length);L.forEach((M,i)=>{im.setMatrixAt(i,M);im.setColorAt(i,cols[i]);});im.userData.dyn=1;im.frustumCulled=false;scene.add(im);};
- const fc=F.map(pick),rc=R.map(pick);inst(foldG,lam(0xffffff,{map:terry}),F,fc);inst(rollG,lam(0xffffff,{map:terry}),R,rc);inst(capG,lam(0xffffff,{map:swirl}),R,rc);
+ const fc=F.map(pick),rc=R.map(pick);const tm=lam(0xffffff,{map:terry});tm.defines={GRAIN_WEAVE:''};inst(foldG,tm,F,fc);inst(rollG,tm,R,rc);inst(capG,lam(0xffffff,{map:swirl}),R,rc);
  // 받침 평상 + 팻말
  cBox(1.95,.1,1.35,cWood,C.x,Y+.08,C.z);for(const x of [-.85,.85])cBox(.1,.06,1.3,cDark,C.x+x,Y+.03,C.z);
  cBox(.05,1.2,.05,cDark,C.x+1.12,Y+.6,C.z-.45);
