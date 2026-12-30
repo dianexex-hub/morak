@@ -76,6 +76,8 @@ const SCREEN=[],GATE=[],ROOFS=[];
   for(const l of [-7.8,-2.6,2.6,7.8]){at(2.45,1.5,l,st,.14,3,.14);const [x,z]=stnXZ(i,2.45,l);circles.push({x,z,r:.16,lv:0});}
   const tx=sign(i),sm=lam(0xffffff,{map:tx});sm.emissive.setHex(0x9a968c);sm.emissiveMap=tx;
   for(const l of [-5.2,5.2]){at(2.45,2.42,l,st,.05,.68,2.0);for(const k of [-1,1]){const [x,z]=stnXZ(i,2.45+k*.03,l),m=new THREE.Mesh(new THREE.PlaneGeometry(1.92,.6),sm);m.position.set(x,2.42,z);m.rotation.y=Math.atan2(nn[0]*k,nn[1]*k);scene.add(m);}}
+  {const rm=new THREE.MeshBasicMaterial({map:METRO.route(i),color:0xe8e8e0});at(2.45,2.34,0,st,.05,.82,3.1);for(const k of [-1,1])at(2.45,2.85,k*1.3,st,.04,.22,.04); // 노선도 판
+   for(const k of [-1,1]){const [x,z]=stnXZ(i,2.45+k*.03,0),m=new THREE.Mesh(new THREE.PlaneGeometry(3,.75),rm);m.position.set(x,2.34,z);m.rotation.y=Math.atan2(nn[0]*k,nn[1]*k);scene.add(m);}}
   const P=new THREE.PointLight(0xfff0d8,1,13,1.8),[px,pz]=stnXZ(i,2.45,0);P.position.set(px,2.6,pz);scene.add(P);
   // 건널목: 바닥 판 + 차단기(그 선로에 전동차가 다가오면 내려감)
   at(2.45,.075,PL.CROSS,deck,8.2,.11,1.4);
