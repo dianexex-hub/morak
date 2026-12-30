@@ -231,3 +231,15 @@ body.kiosk #bar,body.kiosk #chat,body.kiosk #chatBtn,body.kiosk #hud,body.kiosk 
 #voiceBtn.talk{box-shadow:0 0 0 3px rgba(255,220,120,.9)}
 body.kiosk #voiceBtn,body.kiosk #earBtn{visibility:hidden}
 @media (max-width:600px){#voiceBtn,#earBtn{top:46px;padding:6px 10px;font-size:11px}#voiceBtn{left:12px}#earBtn{left:116px}}
+/* 🔧 여기 고쳐줘 (fixbtn.js) */
+#fixBox{position:fixed;inset:0;z-index:30;background:rgba(8,10,20,.6);display:none;align-items:center;justify-content:center;padding:10px}
+#fixBox .fixCard{width:min(520px,100%);max-height:100%;overflow:auto;background:#1c2033;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;color:#fff;font:14px 'Noto Sans KR',sans-serif}
+#fixBox canvas{display:block;width:100%;border-radius:8px;cursor:crosshair}
+#fixBox input,#fixBox textarea{width:100%;box-sizing:border-box;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#11142a;color:#fff;padding:8px;font:16px 'Noto Sans KR',sans-serif;resize:none}
+#fixBox #fixOut{font-size:11px;opacity:.7}
+#fixBox .fixRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#fixBox small,#fixBox #fixMsg{opacity:.7;font-size:12px}
+#fixBox #fixOff{align-self:flex-start;font-size:11px;padding:5px 10px}
+body.kiosk #fixBox{display:none!important}
+#fixBox canvas{width:auto;max-width:100%;max-height:42vh;align-self:center;flex:0 0 auto}
+#fixBox canvas{margin:0 auto}
