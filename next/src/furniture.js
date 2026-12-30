@@ -29,8 +29,9 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/props.glb',gl=>
  if(!src.bench||!src.pos)return;
  const map=src.bench.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
  const mat=new THREE.MeshLambertMaterial({map,color:0xffffff}),list=[];
- const put=(k,x,y,z,ry,sx)=>{const m=new THREE.Mesh(src[k].geometry,mat);m.position.set(x,y,z);m.rotation.y=ry||0;if(sx)m.scale.x=sx;scene.add(m);list.push(m);};
+ const put=(k,x,y,z,ry,sx)=>{const m=new THREE.Mesh(src[k].geometry,mat);m.position.set(x,y,z);m.rotation.y=ry||0;if(sx)m.scale.x=sx;scene.add(m);list.push(m);return m;};
  (OLDF.desk||[]).forEach(f=>{f.old.forEach(o=>o.isObject3D&&scene.remove(o));put(f.k,f.x,1.1,f.z,Math.PI/2);});
  (OLDF.bench||[]).forEach(f=>{f.old.forEach(o=>scene.remove(o));const a0=f.alongX?f.x0:f.z0,a1=f.alongX?f.x1:f.z1,n=Math.max(1,Math.round((a1-a0)/1.3)),sp=(a1-a0)/n;for(let i=0;i<n;i++){const c=a0+sp*(i+.5);put('bench',f.alongX?c:f.x,f.y,f.alongX?f.z:c,f.ry,sp/1.3);}});
+ (OLDF.pys||[]).forEach(f=>{f.old.forEach(o=>scene.remove(o));const m=put('pyeongsang',f.x,f.y,f.z,0);m.scale.set(f.w,f.h/.4,f.d);});
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('props.glb');
 },undefined,e=>console.warn('NEXT 소품 불러오기 실패',e));

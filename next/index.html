@@ -1210,6 +1210,8 @@ const mirTex=canvasTex(256,128,(g)=>{const gr=g.createLinearGradient(0,0,256,128
 const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:46,mgr:{x:-10.7,z:36.5},st2:{x:-10.7,z:42.6}}; // 2026-12-27 데스크 7→13m, 직원 한 명 더(staff2.js)
 solid(-9.85,-9.25,0,1.02,33,46,oakM,1);solid(-9.95,-9.1,1.02,1.1,32.9,46.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
 const OLDF={sofa:[],table:[],chair:[]}; // 예전 코드 가구: furniture.js가 Blender 모형(furniture.glb)을 불러오면 빼고 바꿔 끼움
+// 평상(낮은 마루): 상자로 만들고 OLDF.pys에 기록 → furniture.js가 props.glb 평상으로 바꿔 끼움
+function pys(x0,x1,y0,h,z0,z1,mat){const m=solid(x0,x1,y0,y0+h,z0,z1,mat,1,0);m.userData.dyn=1;(OLDF.pys=OLDF.pys||[]).push({old:[m],x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,y:y0,h});return m;}
 {const backTex=bLogoTex(1024,320,true);
  plane(6.4,2.0,lam(0xffffff,{map:backTex}),-11.3,3.0,39.5,Math.PI/2); // 세로 나무 살(x -11.79±.045) 앞으로, 지배인 머리·이름표 위로 (2026-12-26)
  const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,45.7,shelf,1);
@@ -3709,7 +3711,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const saltM=lam(0xffffff,{map:saltT,emissive:0x3a1a14});
  cBox(19.4,2.8,.1,saltM,-5.2,cFY+1.4,-43.6);
  const sf=new THREE.Mesh(new THREE.PlaneGeometry(19.6,8.4),lam(0xf4d8d0));sf.rotation.x=-Math.PI/2;sf.position.set(-5.2,cFY+.02,-39.6);scene.add(sf);
- for(const x of [-11,-5,1]){solid(x-1.3,x+1.3,cFY,cFY+.35,-42.8,-40.6,cWoodL,1,0);seat(x-.6,-41.7,0,cFY+.35);seat(x+.6,-41.7,0,cFY+.35);}
+ for(const x of [-11,-5,1]){pys(x-1.3,x+1.3,cFY,.35,-42.8,-40.6,cWoodL);seat(x-.6,-41.7,0,cFY+.35);seat(x+.6,-41.7,0,cFY+.35);}
  const sl=new THREE.PointLight(0xff9a90,.7,14,1.6);sl.position.set(-5,cFY+2.4,-40);scene.add(sl);
  const s2=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.36),signMat('소금방','#8a3a4a','#fff0f0',320,84,44));s2.position.set(-6.67,CAMPUS.W.sauna.ZT-.5,-35.2);scene.add(s2);}
 // ---- 동쪽 채: 매점·쉼터. x 35~44, z -2~32 ----
@@ -3719,7 +3721,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const mb=new THREE.Mesh(new THREE.PlaneGeometry(3,.9),signMat('💃 울랄라! 스낵바 · 쉼터점','#ffd23a','#d0201a',900,240,62));mb.position.set(41.8,cFY+2.3,31.6);mb.rotation.y=Math.PI;scene.add(mb);
  for(const z of [3,8,20,25]){solid(38.6,40.6,cFY,cFY+.35,z-.6,z+.6,lam(0x6a4426),1,0);
   for(const [dx,ry] of [[-1.35,Math.PI/2],[1.35,-Math.PI/2]]){cBox(.7,.1,.7,lam(0xc0392b),39.6+dx,cFY+.05,z);seat(39.6+dx,z,ry);}}
- for(const z of [13.5]){solid(37,43,cFY,cFY+.4,z-1.2,z+1.2,cWoodL,1,0);for(const x of [38,40,42])seat(x,z,-Math.PI/2,cFY+.4);}}
+ for(const z of [13.5]){pys(37,43,cFY,.4,z-1.2,z+1.2,cWoodL);for(const x of [38,40,42])seat(x,z,-Math.PI/2,cFY+.4);}}
 // ---- 앉기 ----
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='sitBtn';b.textContent='🪑 앉기';$('peelBtn').after(b);
  b.onclick=()=>{if(SIT.on){SIT.on=null;b.textContent='🪑 앉기';return;}const s=campusSeat();if(!s)return;SIT.on=s;pos.x=s.x;pos.z=s.z;faceYaw=s.ry;b.textContent='🧍 일어나기';};
@@ -3779,7 +3781,7 @@ function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.
  for(const z of [-28,-16,-5]){const l=new THREE.PointLight(0xffd9a8,.6,9,1.8);l.position.set(-39.5,2.6,z);scene.add(l);}}
 {// 본채 뒤 서쪽(x -24~-12, z 52~76): 온돌 휴게실 — 평상·목침·좌식 상
  const pyM=lam(0xc8a878),pillow=lam(0x8a3a2a),tb=lam(0x6a4426);
- for(const [x,z] of [[-21.5,56],[-21.5,62],[-21.5,68],[-15.5,56],[-15.5,62]]){solid(x-1.2,x+1.2,0,.35,z-1.6,z+1.6,pyM,1,0);cBox(.5,.14,.22,pillow,x,.42,z-1.2);seat(x-.5,z+.4,0,.35);seat(x+.5,z+.4,0,.35);}
+ for(const [x,z] of [[-21.5,56],[-21.5,62],[-21.5,68],[-15.5,56],[-15.5,62]]){pys(x-1.2,x+1.2,0,.35,z-1.6,z+1.6,pyM);cBox(.5,.14,.22,pillow,x,.42,z-1.2);seat(x-.5,z+.4,0,.35);seat(x+.5,z+.4,0,.35);}
  for(const [x,z] of [[-15.5,69.5]]){solid(x-.7,x+.7,0,.38,z-.5,z+.5,tb,1,0);for(const dx of [-1.1,1.1]){cBox(.6,.08,.6,lam(0xc0392b),x+dx,.04,z);seat(x+dx,z,dx<0?Math.PI/2:-Math.PI/2);}}
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2,.42),signMat('온돌 휴게실','#5a3a1e','#ffe6b8',520,110,56));sg.position.set(-18,2.95,52.18);scene.add(sg);
  const l=new THREE.PointLight(0xffc890,.9,16,1.6);l.position.set(-18,3,63);scene.add(l);}
@@ -4014,7 +4016,7 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
  for(let i=0;i<4;i++)solid(11,11.7,1+i*.035,1.03+i*.035,62.4+i*.04,63.2+i*.04,lam(i%2?0x6a4a3a:0x8a5a3a));
  plane(1.6,.4,signMat('퇴식구 · 잘 먹었습니다~','#2a2a30','#ffd9a0',520,130,44),11.84,2.3,63.5,-Math.PI/2);
  // 평상 2개 (좌식)
- for(const x of [-9,9]){solid(x-1,x+1,0,.42,68.4,70.8,lam(0x8a6a3a),1,0);solid(x-.45,x+.45,.42,.72,69.1,70.1,lam(0x5a3a22));
+ for(const x of [-9,9]){pys(x-1,x+1,0,.42,68.4,70.8,lam(0x8a6a3a));solid(x-.45,x+.45,.42,.72,69.1,70.1,lam(0x5a3a22));
   for(const [dx,dz] of [[-.7,0],[.7,0]])DINE.seats.push({x:x+dx,z:69.6+dz,y:.42,ry:dx<0?Math.PI/2:-Math.PI/2,low:1});}
  // 테이블 의자 자리 (building.js 테이블 x -7·0·7, z 57.5·64, 의자 x±1.2)
  for(const x of [-7,0,7])for(const z of [57.5,64])for(const dx of [-1.2,1.2])DINE.seats.push({x:x+dx,z,y:.46,ry:dx<0?Math.PI/2:-Math.PI/2});
@@ -5576,9 +5578,10 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/props.glb',gl=>
  if(!src.bench||!src.pos)return;
  const map=src.bench.material.map;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());map.encoding=THREE.sRGBEncoding;
  const mat=new THREE.MeshLambertMaterial({map,color:0xffffff}),list=[];
- const put=(k,x,y,z,ry,sx)=>{const m=new THREE.Mesh(src[k].geometry,mat);m.position.set(x,y,z);m.rotation.y=ry||0;if(sx)m.scale.x=sx;scene.add(m);list.push(m);};
+ const put=(k,x,y,z,ry,sx)=>{const m=new THREE.Mesh(src[k].geometry,mat);m.position.set(x,y,z);m.rotation.y=ry||0;if(sx)m.scale.x=sx;scene.add(m);list.push(m);return m;};
  (OLDF.desk||[]).forEach(f=>{f.old.forEach(o=>o.isObject3D&&scene.remove(o));put(f.k,f.x,1.1,f.z,Math.PI/2);});
  (OLDF.bench||[]).forEach(f=>{f.old.forEach(o=>scene.remove(o));const a0=f.alongX?f.x0:f.z0,a1=f.alongX?f.x1:f.z1,n=Math.max(1,Math.round((a1-a0)/1.3)),sp=(a1-a0)/n;for(let i=0;i<n;i++){const c=a0+sp*(i+.5);put('bench',f.alongX?c:f.x,f.y,f.alongX?f.z:c,f.ry,sp/1.3);}});
+ (OLDF.pys||[]).forEach(f=>{f.old.forEach(o=>scene.remove(o));const m=put('pyeongsang',f.x,f.y,f.z,0);m.scale.set(f.w,f.h/.4,f.d);});
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('props.glb');
 },undefined,e=>console.warn('NEXT 소품 불러오기 실패',e));
 // ===== 🛝🍊 슬라이드: Blender 모형 (2026-12-26) =====

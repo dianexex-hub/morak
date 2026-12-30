@@ -1,5 +1,6 @@
 # 노곤 프런트 데스크 소품 4종 + 탈의실 벤치 한 토막 (Blender 5.3) → next/assets/props.glb
 # pos(결제 단말기) · reader(카드 단말기) · bell(황동 호출 종) · lamp(데스크 스탠드) · bench(길이 1.3m 한 토막, 이어 붙여 씀)
+# · pyeongsang(평상: 1×1m·높이 .4m 단위 모형, 게임에서 가로·세로·높이를 늘려 씀. 널은 x 방향)
 # 정면은 three +z, 바닥 z=0. 한 장 그림(3×2칸: 황동 · 검은 플라스틱 · 흰 플라스틱 · 화면 · 연한 나무 · 천 갓)을 같이 써서 물건마다 1번에 그림.
 # 실행: python next/tools/props.py -- /경로/out
 import bpy, bmesh, sys, os, math
@@ -93,6 +94,16 @@ for sx in (-1, 1):
     parts.append(rbox('wood', (.05, .06, .10), P(sx*.57, 0, .36), .012, 2))
 parts.append(rbox('wood', (1.1, .05, .05), P(0, 0, .12), .012, 2))
 join(parts, 'bench')
+# --- 평상 단위 모형 (1×1, 높이 .4): 널판 10장 + 테두리 + 안쪽으로 들어간 옆판 ---
+parts = []
+for i in range(10):
+    parts.append(rbox('wood', (1.0, .092, .045), P(0, -.455+i*.1011, .3775), .012, 2))
+for sf in (-1, 1): parts.append(rbox('wood', (1.0, .05, .07), P(0, sf*.475, .345), .012, 2))
+for sx in (-1, 1): parts.append(rbox('wood', (.05, .96, .06), P(sx*.475, 0, .34), .012, 2))
+for sx in (-1, 1):
+    for sf in (-1, 1): parts.append(rbox('wood', (.09, .09, .31), P(sx*.43, sf*.43, .155), .012, 2))
+parts.append(rbox('wood', (.86, .05, .05), P(0, 0, .2), .01, 2)); parts.append(rbox('wood', (.05, .86, .05), P(0, 0, .2), .01, 2))
+join(parts, 'pyeongsang')
 bpy.ops.object.select_all(action='SELECT')
 out = os.path.join(OUT, 'props.glb')
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_image_format='JPEG', export_image_quality=88)
