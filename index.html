@@ -360,7 +360,7 @@ window.dispatchEvent(new Event('net-ready'));
 <script>
 (function(){
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
-const VERSION='6.5',BUILD_TIME='2026.12.27 22:03';
+const VERSION='6.6',BUILD_TIME='2026.12.30 12:56';
 const $=id=>document.getElementById(id);
 const coarse=matchMedia('(pointer:coarse)').matches;
 $('hint').innerHTML=(coarse?'왼쪽 화면을 밀어 걷고, 오른쪽을 밀어 둘러보세요':'WASD로 걷고, 마우스를 끌어 둘러보세요')+'<br>로비에서 시작해요 · 탕은 서쪽 한옥 탈의실을 거쳐 가요';
@@ -1191,6 +1191,8 @@ const OLDF={sofa:[],table:[],chair:[]}; // 예전 코드 가구: furniture.js가
 {const backTex=bLogoTex(1024,320,true);
  plane(6.4,2.0,lam(0xffffff,{map:backTex}),-11.3,3.0,39.5,Math.PI/2); // 세로 나무 살(x -11.79±.045) 앞으로, 지배인 머리·이름표 위로 (2026-12-26)
  const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,45.7,shelf,1);
+ // 선반 위 접은 수건 더미(지배인·직원이 뒤돌아 빼서 줌, 2026-12-30 다이앤)
+ {const tw=[lam(0xfbf6ea),lam(0xd9ebe2)],st=lam(0xe88046);for(let k=0;k<12;k++){const z=33.9+k*1.03,n=4+(k*5%4);for(let i=0;i<n;i++){const o=new THREE.Mesh(new THREE.BoxGeometry(.34,.075,.46),tw[i%2]);o.position.set(-11.6,1.35+.0375+i*.078,z+(i%2?.012:-.012));scene.add(o);const t=new THREE.Mesh(new THREE.BoxGeometry(.345,.018,.465),st);t.position.copy(o.position);scene.add(t);}}}
  const towelR=lam(0x9a2a30),towelG=lam(0x4a4e55);for(let k=0;k<12;k++)for(let r=0;r<2;r++)solid(-11.75,-11.42,.08+r*.66,.55+r*.66,33.5+k*1.03,34.3+k*1.03,(k+r)%2?towelR:towelG);
  OLDF.desk=[];const dk=(m,k,x,z)=>{m.userData.dyn=1;OLDF.desk.push({old:[m],k,x,z});return m;}; // 데스크 소품: furniture.js가 props.glb로 바꿔 끼움
  dk(solid(-9.75,-9.35,1.1,1.42,35.2,35.7,lam(0xf2f3f5)),'pos',-9.55,35.45);dk(solid(-9.7,-9.4,1.1,1.45,37.8,38.2,lam(0x2a2d31)),'reader',-9.55,38);
