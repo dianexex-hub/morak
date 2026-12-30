@@ -143,7 +143,7 @@ plane(1.4,.4,signMat('노곤 우걱우걱','#b85f14','#fff1dc',512,146,70),-3.5,
 const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
 function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry,w,y0:y0||0});g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
  b(w,.42,.85,0,.3,0);b(w,.55,.22,0,.72,-.34);b(.2,.32,.85,-w/2+.1,.6,0);b(.2,.32,.85,w/2-.1,.6,0);circles.push({x,z,r:Math.max(.6,w/2),lv});return g;}
-sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
+sofa(11.3,47.85,-Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
 const potM=lam(0xe8e2d6),plantM=lam(0x2f6a32,{flatShading:true});
 var NXPLANTS=[]; // 화분 자리(nx-load.js가 Blender 화분 식물로 바꿔 끼움)
 function potPlant(x,z,y0){const mk=[];const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.6,12),potM);p.position.set(x,(y0||0)+.3,z);scene.add(p);mk.push(p);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),plantM);l.position.set(x+rnd(-.15,.15),(y0||0)+.95+k*.32,z+rnd(-.15,.15));scene.add(l);mk.push(l);}NXPLANTS.push([x,z,y0||0,mk]);circles.push({x,z,r:.35,lv:y0?1:0});}

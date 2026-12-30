@@ -1280,7 +1280,7 @@ plane(1.4,.4,signMat('노곤 우걱우걱','#b85f14','#fff1dc',512,146,70),-3.5,
 const sofaM=lam(0xc9b79a),sofaLeg=lam(0x2a1e14);
 function sofa(x,z,ry,w,lv,y0){const g=new THREE.Group();OLDF.sofa.push({g,x,z,ry,w,y0:y0||0});g.position.set(x,y0||0,z);g.rotation.y=ry;scene.add(g);const b=(sx,sy,sz,px,py,pz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||sofaM);o.position.set(px,py,pz);g.add(o);};
  b(w,.42,.85,0,.3,0);b(w,.55,.22,0,.72,-.34);b(.2,.32,.85,-w/2+.1,.6,0);b(.2,.32,.85,w/2-.1,.6,0);circles.push({x,z,r:Math.max(.6,w/2),lv});return g;}
-sofa(-6.2,47.5,Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
+sofa(11.3,47.85,-Math.PI/2,2.4,0);sofa(6.2,47.5,-Math.PI/2,2.4,0);solid(-.9+0,.9,0,.42,46.9,47.9,lam(0x2a1e14),1,0);
 const potM=lam(0xe8e2d6),plantM=lam(0x2f6a32,{flatShading:true});
 var NXPLANTS=[]; // 화분 자리(nx-load.js가 Blender 화분 식물로 바꿔 끼움)
 function potPlant(x,z,y0){const mk=[];const p=new THREE.Mesh(new THREE.CylinderGeometry(.32,.25,.6,12),potM);p.position.set(x,(y0||0)+.3,z);scene.add(p);mk.push(p);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),plantM);l.position.set(x+rnd(-.15,.15),(y0||0)+.95+k*.32,z+rnd(-.15,.15));scene.add(l);mk.push(l);}NXPLANTS.push([x,z,y0||0,mk]);circles.push({x,z,r:.35,lv:y0?1:0});}
@@ -3983,7 +3983,7 @@ function frontFrame(dt,moving){const a=MGR.a,B=a.nx&&a.nx.hb,p=a.g.position,near
 // ===== 🚇 로비 노선도 줄 (2026-12-30, 다이앤: 지하철 노선 바닥 안내선) =====
 // 보라=탈의실(서쪽 문→유리 복도) · 주황=식당(우걱우걱) · 빨강=찜질방(지하 계단). 허브 원판 + 바닥 선(화살표) + 천장 노선도 표지.
 const LL={hub:[-6,44.5],cols:{p:'#7b4fb8',o:'#e8862a',r:'#d23a3a'},y:.03,ms:[]};
-LL.routes={p:[[-6,44.5],[-8.4,44.5],[-8.4,47.6],[-9.6,47.6],[-9.6,49.5],[-22.5,49.5],[-22.5,30.8],[-23.9,30.8]],o:[[-6,44.5],[-3.5,44.5],[-3.5,51.7]],r:[[-6,44.5],[-6,32.3],[9.4,32.3]]};
+LL.routes={p:[[-6,44.5],[-6,49.5],[-22.5,49.5],[-22.5,30.8],[-23.9,30.8]],o:[[-6,44.5],[-3.5,44.5],[-3.5,51.7]],r:[[-6,44.5],[-6,32.3],[9.4,32.3]]};
 function llArrowTex(col){return canvasTex(128,32,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(w*.38,h*.2);g.lineTo(w*.62,h*.5);g.lineTo(w*.38,h*.8);g.stroke();});}
 function llSeg(x0,z0,x1,z1,key){const L=Math.hypot(x1-x0,z1-z0),t=llArrowTex(LL.cols[key]);t.wrapS=THREE.RepeatWrapping;t.repeat.set(L/.9,1);
  const m=lam(0xffffff,{map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -5777,6 +5777,8 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('next/assets/furniture.
  OLDF.chair.forEach(f=>{f.old.forEach(o=>scene.remove(o));list.push(put('chair',f.x,0,f.z,f.ry));});
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('furniture.glb');
 },undefined,e=>console.warn('NEXT 가구 불러오기 실패',e));
+// 로비 1층 소파는 한 개에 세 자리씩 앉음
+OLDF.sofa.forEach(f=>{if(f.y0)return;const c=Math.cos(f.ry),s=Math.sin(f.ry);for(const u of [-.65,0,.65])SEATS.push({x:f.x+c*u+s*.26,z:f.z-s*u+c*.26,ry:f.ry,y:.24});});
 // ---- 2층 안마의자 5종 (2026-12-27): assets/massage.glb(next/tools/massage.py). 색은 예전 재질 색(c.cm·c.tm)을 그대로 입힘. 사라진 몸은 rest.js c.old ----
 if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('next/assets/massage.glb',gl=>{
  const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});

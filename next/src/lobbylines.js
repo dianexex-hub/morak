@@ -1,7 +1,7 @@
 // ===== 🚇 로비 노선도 줄 (2026-12-30, 다이앤: 지하철 노선 바닥 안내선) =====
 // 보라=탈의실(서쪽 문→유리 복도) · 주황=식당(우걱우걱) · 빨강=찜질방(지하 계단). 허브 원판 + 바닥 선(화살표) + 천장 노선도 표지.
 const LL={hub:[-6,44.5],cols:{p:'#7b4fb8',o:'#e8862a',r:'#d23a3a'},y:.03,ms:[]};
-LL.routes={p:[[-6,44.5],[-8.4,44.5],[-8.4,47.6],[-9.6,47.6],[-9.6,49.5],[-22.5,49.5],[-22.5,30.8],[-23.9,30.8]],o:[[-6,44.5],[-3.5,44.5],[-3.5,51.7]],r:[[-6,44.5],[-6,32.3],[9.4,32.3]]};
+LL.routes={p:[[-6,44.5],[-6,49.5],[-22.5,49.5],[-22.5,30.8],[-23.9,30.8]],o:[[-6,44.5],[-3.5,44.5],[-3.5,51.7]],r:[[-6,44.5],[-6,32.3],[9.4,32.3]]};
 function llArrowTex(col){return canvasTex(128,32,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(w*.38,h*.2);g.lineTo(w*.62,h*.5);g.lineTo(w*.38,h*.8);g.stroke();});}
 function llSeg(x0,z0,x1,z1,key){const L=Math.hypot(x1-x0,z1-z0),t=llArrowTex(LL.cols[key]);t.wrapS=THREE.RepeatWrapping;t.repeat.set(L/.9,1);
  const m=lam(0xffffff,{map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
