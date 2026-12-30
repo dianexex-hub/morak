@@ -28,11 +28,11 @@ const REST={dim:0,noise:null,lieT:0,bellDone:0,arc:null};
  plane(3,1,lam(0xffffff,{map:tagT}),23.68,UH+2.3,34,-Math.PI/2);
  const ped=lam(0xe9e4da),glowM=new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false});
  const C=[
-  {k:'cera',n:'🛏️ 세라빔',z:29.7,col:0xf3ecd8,trim:0xc8ccd2,dur:14,snd:'warm',start:['척추 정렬 중… 인생 정렬은 별도 상품입니다'],end:'등이 발그레~ 따끈하다'},
-  {k:'body',n:'🦾 바디수퍼바이저',z:32,col:0x1c1c1e,trim:0xd9b45a,dur:16,snd:'air',start:['「자세 확인했습니다.」','「어깨 힘 빼세요.」','「더 빼세요.」','코스 「인생 리셋」 → 지원하지 않는 코스입니다. 기본 코스로 진행합니다'],end:'온몸이 꾹— 풀렸다'},
-  {k:'zero',n:'🌌 제로G 오비터',z:34.3,col:0xf6f6f4,trim:0x9ad0f0,dur:14,snd:'none',start:['무중력 모드 ※ 중력은 그대로입니다'],end:'…잠깐 우주에 다녀왔다'},
-  {k:'leg',n:'🦶 레그 마에스트로',z:36.6,col:0x5a1a26,trim:0x2a1a14,dur:12,snd:'air',start:['꾹-꾹-쉬익… 종아리 코스'],end:'오늘 하루 수고한 다리에게 박수를 👏'},
-  {k:'citrus',n:'🍊 시트러스 시그니처',z:38.9,col:0xf08a24,trim:0xffffff,dur:12,snd:'warm',start:['No. 001 / 100 · (누가 앉아도 늘 001번)'],end:'귤향 김이 한 줄 피어오른다 🍊'},
+  {k:'cera',top:.62,n:'🛏️ 세라빔',z:29.7,col:0xf3ecd8,trim:0xc8ccd2,dur:14,snd:'warm',start:['척추 정렬 중… 인생 정렬은 별도 상품입니다'],end:'등이 발그레~ 따끈하다'},
+  {k:'body',top:.58,n:'🦾 바디수퍼바이저',z:32,col:0x1c1c1e,trim:0xd9b45a,dur:16,snd:'air',start:['「자세 확인했습니다.」','「어깨 힘 빼세요.」','「더 빼세요.」','코스 「인생 리셋」 → 지원하지 않는 코스입니다. 기본 코스로 진행합니다'],end:'온몸이 꾹— 풀렸다'},
+  {k:'zero',top:.56,n:'🌌 제로G 오비터',z:34.3,col:0xf6f6f4,trim:0x9ad0f0,dur:14,snd:'none',start:['무중력 모드 ※ 중력은 그대로입니다'],end:'…잠깐 우주에 다녀왔다'},
+  {k:'leg',top:.575,n:'🦶 레그 마에스트로',z:36.6,col:0x5a1a26,trim:0x2a1a14,dur:12,snd:'air',start:['꾹-꾹-쉬익… 종아리 코스'],end:'오늘 하루 수고한 다리에게 박수를 👏'},
+  {k:'citrus',top:.58,n:'🍊 시트러스 시그니처',z:38.9,col:0xf08a24,trim:0xffffff,dur:12,snd:'warm',start:['No. 001 / 100 · (누가 앉아도 늘 001번)'],end:'귤향 김이 한 줄 피어오른다 🍊'},
  ];
  C.forEach(c=>{const x=21.6,g=new THREE.Group();g.position.set(x,UH,c.z);g.rotation.y=-Math.PI/2;scene.add(g);c.g=g;
   const cm=lam(c.col),tm=lam(c.trim,c.k==='body'?{emissive:0x2a2208}:{});
@@ -84,7 +84,7 @@ function arcPlay(){const a=arcNear();if(!a||REST.arc)return;REST.arc={a,t:0};
  setTimeout(()=>{REST.arc=null;},a.k==='horse'?5200:2000);}
 // ---- 안마 (v4.js MASS를 이어 씀: 의자마다 코스·시간·소리) ----
 function massStart(c){MASS.on=true;MASS.t=c.dur;MASS.ch=c;MASS.say=0;pos.x=c.sx;pos.z=c.sz;faceYaw=c.f;popText(`${c.n} · 체험 시작 (${c.dur}초)`);}
-function massTick(dt){const c=MASS.ch;pos.x=c.sx;pos.z=c.sz;faceYaw=c.f;me.body.position.y=.25+Math.sin(TT*(c.k==='zero'?6:24))*.012;
+function massTick(dt){const c=MASS.ch;pos.x=c.sx;pos.z=c.sz;faceYaw=c.f; // 앉은 높이·떨림은 campus.js sitFix
  const el=c.dur-MASS.t,i=Math.floor(el/2.6);if(i<c.start.length&&i>=MASS.say){MASS.say=i+1;showSub(c.start[i],2500);if(c.k==='body')voice([['a',.12],['e',.1],['i',.14],['a',.3]],260,.1,0,false);}
  if(c.strip){c.strip.material.opacity=.8;c.strip.position.z=Math.sin(el*.9)*.7;}
  if(Math.random()<dt*1.2)massHum(c.snd==='none'?'warm':c.snd);}

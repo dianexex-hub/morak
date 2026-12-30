@@ -14,7 +14,7 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/furniture.glb',
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('furniture.glb');
 },undefined,e=>console.warn('NEXT 가구 불러오기 실패',e));
 // 로비 1층 소파는 한 개에 세 자리씩 앉음
-OLDF.sofa.forEach(f=>{if(f.y0)return;const c=Math.cos(f.ry),s=Math.sin(f.ry);for(const u of [-.65,0,.65])SEATS.push({x:f.x+c*u+s*.26,z:f.z-s*u+c*.26,ry:f.ry,y:.24});});
+OLDF.sofa.forEach(f=>{if(f.y0)return;const c=Math.cos(f.ry),s=Math.sin(f.ry);for(const u of [-.65,0,.65])SEATS.push({x:f.x+c*u+s*.26,z:f.z-s*u+c*.26,ry:f.ry,y:.24,top:.47});});
 // ---- 2층 안마의자 5종 (2026-12-27): assets/massage.glb(next/tools/massage.py). 색은 예전 재질 색(c.cm·c.tm)을 그대로 입힘. 사라진 몸은 rest.js c.old ----
 if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/massage.glb',gl=>{
  const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});

@@ -70,7 +70,7 @@ HALL.in.visible=false;scene.add(HALL.in);
  const spos=(R,s)=>{const x=HL.sx+R*Math.sin(s/R),z=HL.cz-R*Math.cos(s/R),arc=-s/R,foc=Math.atan2(HL.sx-x,68-z);return [x,z,arc+.7*(foc-arc)];};   // 호 위 자리: x, z, 바라보는 방향(줄의 법선에서 무대 가운데(73,68) 쪽으로 70% 돌림 — 양 끝 자리 고개 돌림을 줄임)
  for(let r=0;r<HL.rn;r++){const fy=HL.fy[r],Rs=HL.cz-HL.rz-r-.62;
   for(const [bs,n] of HL.blocks){
-   for(let i=0;i<n;i++){const [x,z,ry]=spos(Rs,bs+i*P+P/2);seats.push([x,fy,z,ry]);SEATS.push({x,z,ry,y:fy,hall:1});
+   for(let i=0;i<n;i++){const [x,z,ry]=spos(Rs,bs+i*P+P/2);seats.push([x,fy,z,ry]);SEATS.push({x,z,ry,y:fy,top:fy+.56,hall:1});
     const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),bx=x-Math.sin(ry)*.30,bz=z-Math.cos(ry)*.30,hx=.13,hz=.13; // 돌린 의자의 바깥 상자가 커져 줄 사이 길이 막혀 옆 덩어리 안쪽 86석에 못 갔음(2026-12-27): 작은 정사각 상자로
     boxes.push({x0:bx-hx,x1:bx+hx,z0:bz-hz,z1:bz+hz,lv:0});}   // 등받이 하나씩(앞뒤 줄 사이로는 지나다닐 수 있음)
    for(let i=0;i<=n;i++){const [x,z,ry]=spos(Rs,bs+i*P);arms.push([x,fy,z,ry]);}}}

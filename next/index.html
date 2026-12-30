@@ -3750,7 +3750,9 @@ function campusY(x,z){const hy=hallY(x,z);if(hy!==null)return hy;for(const w of 
 const cFY=CAMPUS.FY;
 const cBox=(w,h,d,m,x,y,z,ry)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;scene.add(o);return o;};
 const cFloor=(k,m)=>{const [x0,x1,z0,z1]=CAMPUS.W[k].box;const f=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),m);f.rotation.x=-Math.PI/2;f.position.set((x0+x1)/2,cFY+.01,(z0+z1)/2);scene.add(f);};
-const seat=(x,z,ry,y)=>SEATS.push({x,z,ry:ry||0,y:y===undefined?cFY:y});
+// 앉는 높이(2026-12-31): 앉은 자세의 엉덩이 밑면은 아바타 원점보다 SITB 위 → 화면의 몸은 (앉는 면 높이 top||y) - SITB 에 놓음. flat=바닥·평상(다리를 앞으로 폄), back=뒤로 당겨 앉음(m)
+const SITB=.2;
+const seat=(x,z,ry,y,o)=>SEATS.push(Object.assign({x,z,ry:ry||0,y:y===undefined?cFY:y},o));
 const cWood=lam(0x9a7656),cWoodL=lam(0xc8a878),cWhite=lam(0xfbf9f3),cMirror=new THREE.MeshBasicMaterial({color:0xd8e6ee}),cDark=lam(0x2a2d31),cTile=lam(0xffffff,{map:tileT});
 cFloor('change',maruMat);cFloor('snack',maruMat);cFloor('bath',cTile);
 // ---- 탈의실 (서쪽 큰 채: x -45~-35, z 0~34. 문: 북 z≈26.3 입구, 남 z≈4.6 게이트) ----
@@ -3759,14 +3761,14 @@ cFloor('change',maruMat);cFloor('snack',maruMat);cFloor('bath',cTile);
  const lockM=lam(0xffffff,{map:lockT});
  for(let z=9;z<=31;z+=1.1){solid(-44.85,-44.25,cFY,cFY+1.9,z-.54,z+.54,lockM,1,0);}
  for(const z of [14,15.1,16.2,17.3,18.4,19.5]){solid(-40.6,-39.4,cFY,cFY+1.6,z-.54,z+.54,lockM,1,0);}
- for(const x of [-42.2,-37.8]){const bn=solid(x-.22,x+.22,cFY,cFY+.42,13.6,19.9,cWood,1,0);bn.userData.dyn=1;OLDF.bench=OLDF.bench||[];OLDF.bench.push({old:[bn],x,z0:13.6,z1:19.9,y:cFY,ry:Math.PI/2});for(let z=14.2;z<=19.4;z+=1.3)seat(x,z,x<-40?Math.PI/2:-Math.PI/2);}
+ for(const x of [-42.2,-37.8]){const bn=solid(x-.22,x+.22,cFY,cFY+.42,13.6,19.9,cWood,1,0);bn.userData.dyn=1;OLDF.bench=OLDF.bench||[];OLDF.bench.push({old:[bn],x,z0:13.6,z1:19.9,y:cFY,ry:Math.PI/2});for(let z=14.2;z<=19.4;z+=1.3)seat(x,z,x<-40?Math.PI/2:-Math.PI/2,cFY,{top:cFY+.42});}
  // 화장대(북쪽 끝벽): 거울·드라이기·스킨로션·빗
  solid(-44.6,-38,cFY,cFY+.85,32.9,33.7,cWhite,1,0);
  const mir=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.1),cMirror);mir.position.set(-41.3,cFY+1.65,33.68);mir.rotation.y=Math.PI;scene.add(mir);
  for(let k=0;k<4;k++){const x=-43.8+k*1.6;
   const dr=cBox(.12,.22,.12,lam(0xe9ecef),x+.35,cFY+.96,33.2);const no=cBox(.08,.08,.2,lam(0xe9ecef),x+.35,cFY+1.05,33.05);
   cBox(.06,.16,.06,lam(0x9fd8ef),x-.3,cFY+.93,33.35);cBox(.06,.13,.06,lam(0xf29bbd),x-.2,cFY+.92,33.35); // 스킨·로션
-  seat(x,32.3,0);cBox(.4,.45,.4,lam(0xc0392b),x,cFY+.22,32.3);}
+  seat(x,32.3,0,cFY,{top:cFY+.445});cBox(.4,.45,.4,lam(0xc0392b),x,cFY+.22,32.3);}
  // 빗 통
  cBox(.16,.18,.16,lam(0x5fb8e6),-38.6,cFY+.94,33.3);for(let k=0;k<4;k++){const c=cBox(.03,.22,.015,cDark,-38.65+k*.035,cFY+1.08,33.3);c.rotation.z=(k-1.5)*.12;}
  const lab=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.3),signMat('화장대 · 드라이기 · 스킨 · 빗','#2a2d31','#ffe6b8',512,70,30));lab.position.set(-41.3,cFY+2.35,33.66);lab.rotation.y=Math.PI;scene.add(lab);
@@ -3812,7 +3814,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  // 사우나: 2단 나무 의자(뒷벽 쪽) + 난로
  const sw=lam(0xc8a06a);cFloor('sauna',lam(0xa67c52));
  solid(-34.6,-15.3,cFY,cFY+.45,-43.7,-42.6,sw,1,0);solid(-34.6,-15.3,cFY+.45,cFY+.9,-43.7,-43.1,sw,1,0);
- for(let x=-33.6;x<=-16.4;x+=1.4){seat(x,-42.25,0);}
+ for(let x=-33.6;x<=-16.4;x+=1.4){seat(x,-42.25,0,cFY,{top:cFY+.45,back:.3});}
  solid(-21,-19.4,cFY,cFY+.8,-37.2,-36.2,lam(0x3a3d42),1,0);for(let i=0;i<14;i++){const r=cBox(.18,.14,.18,lam(0x6d6761),-20.2+(Math.random()-.5),cFY+.88,-36.7+(Math.random()-.5)*.6,Math.random()*3);}
  const glow=new THREE.PointLight(0xff7a30,.8,8,2);glow.position.set(-20.2,cFY+1.2,-36.7);scene.add(glow);
  const s1=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.36),signMat('건식 사우나 90℃','#6a2a14','#ffe0b0',420,84,40));s1.position.set(-23.33,CAMPUS.W.sauna.ZT-.5,-35.2);scene.add(s1);
@@ -3821,7 +3823,7 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const saltM=lam(0xffffff,{map:saltT,emissive:0x3a1a14});
  cBox(19.4,2.8,.1,saltM,-5.2,cFY+1.4,-43.6);
  const sf=new THREE.Mesh(new THREE.PlaneGeometry(19.6,8.4),lam(0xf4d8d0));sf.rotation.x=-Math.PI/2;sf.position.set(-5.2,cFY+.02,-39.6);scene.add(sf);
- for(const x of [-11,-5,1]){pys(x-1.3,x+1.3,cFY,.35,-42.8,-40.6,cWoodL);seat(x-.6,-41.7,0,cFY+.35);seat(x+.6,-41.7,0,cFY+.35);}
+ for(const x of [-11,-5,1]){pys(x-1.3,x+1.3,cFY,.35,-42.8,-40.6,cWoodL);seat(x-.6,-41.7,0,cFY+.35,{flat:1});seat(x+.6,-41.7,0,cFY+.35,{flat:1});}
  const sl=new THREE.PointLight(0xff9a90,.7,14,1.6);sl.position.set(-5,cFY+2.4,-40);scene.add(sl);
  const s2=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.36),signMat('소금방','#8a3a4a','#fff0f0',320,84,44));s2.position.set(-6.67,CAMPUS.W.sauna.ZT-.5,-35.2);scene.add(s2);}
 // ---- 동쪽 채: 매점·쉼터. x 35~44, z -2~32 ----
@@ -3830,9 +3832,18 @@ INP.forEach(p=>{pools.push(p);if(!p.cold)for(let i=0;i<10;i++){const [x,z]=randI
  const fg=new THREE.Mesh(new THREE.PlaneGeometry(1,1.7),new THREE.MeshBasicMaterial({color:0xbfe8ff}));fg.position.set(42.25,cFY+1.05,26.8);fg.rotation.y=-Math.PI/2;scene.add(fg);
  const mb=new THREE.Mesh(new THREE.PlaneGeometry(3,.9),signMat('💃 울랄라! 스낵바 · 쉼터점','#ffd23a','#d0201a',900,240,62));mb.position.set(41.8,cFY+2.3,31.6);mb.rotation.y=Math.PI;scene.add(mb);
  for(const z of [3,8,20,25]){solid(38.6,40.6,cFY,cFY+.35,z-.6,z+.6,lam(0x6a4426),1,0);
-  for(const [dx,ry] of [[-1.35,Math.PI/2],[1.35,-Math.PI/2]]){cBox(.7,.1,.7,lam(0xc0392b),39.6+dx,cFY+.05,z);seat(39.6+dx,z,ry);}}
- for(const z of [13.5]){pys(37,43,cFY,.4,z-1.2,z+1.2,cWoodL);for(const x of [38,40,42])seat(x,z,-Math.PI/2,cFY+.4);}}
+  for(const [dx,ry] of [[-1.35,Math.PI/2],[1.35,-Math.PI/2]]){cBox(.7,.1,.7,lam(0xc0392b),39.6+dx,cFY+.05,z);seat(39.6+dx,z,ry,cFY,{top:cFY+.1,flat:1});}}
+ for(const z of [13.5]){pys(37,43,cFY,.4,z-1.2,z+1.2,cWoodL);for(const x of [38,40,42])seat(x,z,-Math.PI/2,cFY+.4,{flat:1});}}
 // ---- 앉기 ----
+// 매 프레임 마지막(카메라 앞)에 앉은 몸의 높이·다리를 맞춤: 의자·벤치·평상(SIT) · 식당 식사 · 안마의자
+function sitFix(){const s=SIT.on||(DINE.st==='eat'?DINE.seat:null);
+ if(s){const b=s.back||0;me.g.position.set(s.x-Math.sin(s.ry)*b,(s.top===undefined?s.y:s.top)-SITB,s.z-Math.cos(s.ry)*b);}
+ else if(MASS.on){const c=MASS.ch;me.g.position.y=UH+c.top-SITB+Math.sin(TT*(c.k==='zero'?6:24))*.012;me.body.position.y=me.nx?-NX_HD:0;}
+  // 전동차 긴 의자(윗면 .805)·직접 모는 칸의 운전석(.945)은 파묻히던 것
+ if(TRAIN.ride&&/^(shut|go|open)$/.test(TRAIN.ride.ph))me.g.position.y=.805-SITB;
+ if(MC.on&&MC.on.ph==='go')me.g.position.y=.945-SITB;
+ const flat=s?s.flat:MASS.on&&MASS.ch.k==='cera';
+ if(flat&&me.nx){me.legs.forEach(l=>l.rotation.x=-Math.PI/2);me.nx.shins.forEach(k=>k.rotation.x=0);}}
 {const b=document.createElement('button');b.className='btn hi ctx';b.id='sitBtn';b.textContent='🪑 앉기';$('peelBtn').after(b);
  b.onclick=()=>{if(SIT.on){SIT.on=null;b.textContent='🪑 앉기';return;}const s=campusSeat();if(!s)return;SIT.on=s;pos.x=s.x;pos.z=s.z;faceYaw=s.ry;b.textContent='🧍 일어나기';};
  const w=document.createElement('button');w.className='btn hi ctx';w.id='wipeBtn';w.textContent='🧺 수건으로 닦기';b.after(w);
@@ -3875,11 +3886,11 @@ const CNIGHT={paper:new THREE.MeshBasicMaterial({color:0xffd89a,transparent:true
 function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.4;if(CNIGHT.on!==on){CNIGHT.on=on;CNIGHT.lamps.forEach(l=>l.visible=on);}}
 // 가상 손님: 실내탕 샤워 2, 사우나 3, 소금방 2, 매점 2, 탈의실 화장대 1
 {const F=CAMPUS.FY,sit=()=>{const G=guests[guests.length-1];G.a.legs.forEach(l=>l.rotation.x=-1.45);G.a.arms.forEach(a=>a.rotation.x=-.4);};
- guest(-43.1,F,-29.45,0xffd6a5,'towel','towel',-Math.PI/2);sit();guest(-43.1,F,-23.3,0xcdb4db,'towel',null,-Math.PI/2);sit();
- guest(-30,F,-42.25,0xb7e4c7,'towel','towel',0);sit();guest(-25.8,F,-42.25,0xffd6a5,'towel',null,0);sit();guest(-21.6,F,-42.25,0xcdb4db,'towel','towel',0);sit();
- guest(-5.6,F+.35,-41.7,0xb7e4c7,'jjim','yang',0,'lie');guest(1.6,F+.35,-41.7,0xffd6a5,'jjim','yang',0);sit();
- guest(38.25,F,8,0xcdb4db,'jjim',null,Math.PI/2);sit();guest(40.95,F,20,0xb7e4c7,'jjim','yang',-Math.PI/2);sit();
- guest(-42.2,F,32.3,0xffd6a5,'clothes',null,0);sit();}
+ guest(-43.1,F-.03,-29.45,0xffd6a5,'towel','towel',-Math.PI/2);sit();guest(-43.1,F-.03,-23.3,0xcdb4db,'towel',null,-Math.PI/2);sit();
+ guest(-30,F+.1,-42.65,0xb7e4c7,'towel','towel',0);sit();guest(-25.8,F+.1,-42.65,0xffd6a5,'towel',null,0);sit();guest(-21.6,F+.1,-42.65,0xcdb4db,'towel','towel',0);sit();
+ guest(-5.6,F+.35,-41.7,0xb7e4c7,'jjim','yang',0,'lie');guest(1.6,F,-41.7,0xffd6a5,'jjim','yang',0);sit();guests[guests.length-1].a.legs.forEach(l=>l.rotation.x=-Math.PI/2);
+ guest(38.25,F-.25,8,0xcdb4db,'jjim',null,Math.PI/2);sit();guest(40.95,F-.25,20,0xb7e4c7,'jjim','yang',-Math.PI/2);sit();
+ guest(-42.2,F+.095,32.3,0xffd6a5,'clothes',null,0);sit();}
 
 // ===== 실내탕 꾸밈 · 온돌 휴게실 · 찻방 (2026-12-09) =====
 {// 실내탕(서쪽 작은 채): 앞벽 쪽 낮은 나무 칸막이, 바가지 선반, 수건 바구니, 탕 이용 안내, 따뜻한 등
@@ -3891,14 +3902,14 @@ function campusNight(){const nf=nightF;CNIGHT.paper.opacity=nf*.55;const on=nf>.
  for(const z of [-28,-16,-5]){const l=new THREE.PointLight(0xffd9a8,.6,9,1.8);l.position.set(-39.5,2.6,z);scene.add(l);}}
 {// 본채 뒤 서쪽(x -24~-12, z 52~76): 온돌 휴게실 — 평상·목침·좌식 상
  const pyM=lam(0xc8a878),pillow=lam(0x8a3a2a),tb=lam(0x6a4426);
- for(const [x,z] of [[-21.5,56],[-21.5,62],[-21.5,68],[-15.5,56],[-15.5,62]]){pys(x-1.2,x+1.2,0,.35,z-1.6,z+1.6,pyM);cBox(.5,.14,.22,pillow,x,.42,z-1.2);seat(x-.5,z+.4,0,.35);seat(x+.5,z+.4,0,.35);}
- for(const [x,z] of [[-15.5,69.5]]){solid(x-.7,x+.7,0,.38,z-.5,z+.5,tb,1,0);for(const dx of [-1.1,1.1]){cBox(.6,.08,.6,lam(0xc0392b),x+dx,.04,z);seat(x+dx,z,dx<0?Math.PI/2:-Math.PI/2);}}
+ for(const [x,z] of [[-21.5,56],[-21.5,62],[-21.5,68],[-15.5,56],[-15.5,62]]){pys(x-1.2,x+1.2,0,.35,z-1.6,z+1.6,pyM);cBox(.5,.14,.22,pillow,x,.42,z-1.2);seat(x-.5,z+.4,0,.35,{flat:1});seat(x+.5,z+.4,0,.35,{flat:1});}
+ for(const [x,z] of [[-15.5,69.5]]){solid(x-.7,x+.7,0,.38,z-.5,z+.5,tb,1,0);for(const dx of [-1.1,1.1]){cBox(.6,.08,.6,lam(0xc0392b),x+dx,.04,z);seat(x+dx,z,dx<0?Math.PI/2:-Math.PI/2,0,{y:cFY,top:.08,flat:1});}}
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2,.42),signMat('온돌 휴게실','#5a3a1e','#ffe6b8',520,110,56));sg.position.set(-18,2.95,52.18);scene.add(sg);
  const l=new THREE.PointLight(0xffc890,.9,16,1.6);l.position.set(-18,3,63);scene.add(l);}
 {// 본채 뒤 동쪽(x 12~24, z 52~76): 찻방 — 좌식 상·방석·다기·찻장
  const tb=lam(0x5a3a22),cush=lam(0x2f6e5a),cup=lam(0xf4efe2);
  for(const [x,z] of [[15.5,57],[20.5,57],[15.5,64],[20.5,64],[18,70.5]]){solid(x-.8,x+.8,0,.36,z-.55,z+.55,tb,1,0);
-  for(const dz of [-1,1]){cBox(.6,.08,.6,cush,x,.04,z+dz);seat(x,z+dz,dz<0?0:Math.PI);}
+  for(const dz of [-1,1]){cBox(.6,.08,.6,cush,x,.04,z+dz);seat(x,z+dz,dz<0?0:Math.PI,cFY,{top:.08,flat:1});}
   const pot=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),lam(0x8a5a3a));pot.position.set(x,.44,z);scene.add(pot);for(const dx of [-.3,.3]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.04,.035,.06,10),cup);c.position.set(x+dx,.39,z);scene.add(c);}}
  solid(23.1,23.7,0,1.9,55,73,lam(0x7a5236),1,0); // 찻장
  for(let i=0;i<24;i++){const j=new THREE.Mesh(new THREE.CylinderGeometry(.08,.07,.18,8),lam([0x2f6e5a,0xc9b48e,0x8a3a2a,0xf4efe2][i%4]));j.position.set(23.05,.5+(i%3)*.55,55.6+(i/3|0)*2.2);scene.add(j);}
@@ -4049,7 +4060,7 @@ const SHW={z:[...Array(7)].map((_,k)=>-31.5+k*2.05),x:-43.72,w:[],t:0,on:-1};
   // 턱 위 물건
   [[-.36,.17,0x6fb7a4],[-.27,.14,0xf2c9a0],[-.19,.12,0xe58fa5]].forEach(([d,h,c])=>{cyl(.034,h,lam(c),X+.1,Y+.57+h/2,z+d);cyl(.014,.035,lam(0xffffff),X+.1,Y+.585+h,z+d);});cBox(.07,.025,.1,lam(0xf6efc8),X+.12,Y+.585,z+.33);
   // 편백 의자(오목한 앉는 판 + 다리 판 둘)와 바가지
-  const sx=-43.1;cBox(.3,.045,.4,hin,sx,Y+.3,z);for(const d of [-.15,.15])cBox(.27,.28,.04,hin,sx,Y+.14,z+d);seat(sx,z,-Math.PI/2);SEATS[SEATS.length-1].shower=k;
+  const sx=-43.1;cBox(.3,.045,.4,hin,sx,Y+.3,z);for(const d of [-.15,.15])cBox(.27,.28,.04,hin,sx,Y+.14,z+d);seat(sx,z,-Math.PI/2,undefined,{top:cFY+.32,shower:k});
   const bo=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.15,18,1,true),finMat('wood',0xd9b27a,{side:THREE.DoubleSide}));bo.position.set(-42.72,Y+.085,z+.42);scene.add(bo);const wt=new THREE.Mesh(new THREE.CircleGeometry(.165,18),lam(0x9fd0d6));wt.rotation.x=-Math.PI/2;wt.position.set(-42.72,Y+.12,z+.42);scene.add(wt);
   for(const y of [.055,.125]){const t=new THREE.Mesh(new THREE.TorusGeometry(y>.1?.187:.166,.008,5,18),dark);t.rotation.x=Math.PI/2;t.position.set(-42.72,Y+y+.01,z+.42);scene.add(t);}
   // 물줄기(앉았을 때만)
@@ -4146,9 +4157,9 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
  plane(1.6,.4,signMat('퇴식구 · 잘 먹었습니다~','#2a2a30','#ffd9a0',520,130,44),11.84,2.3,63.5,-Math.PI/2);
  // 평상 2개 (좌식)
  for(const x of [-9,9]){pys(x-1,x+1,0,.42,68.4,70.8,lam(0x8a6a3a));solid(x-.45,x+.45,.42,.72,69.1,70.1,lam(0x5a3a22));
-  for(const [dx,dz] of [[-.7,0],[.7,0]])DINE.seats.push({x:x+dx,z:69.6+dz,y:.42,ry:dx<0?Math.PI/2:-Math.PI/2,low:1});}
+  for(const [dx,dz] of [[-.7,0],[.7,0]])DINE.seats.push({x:x+dx,z:69.6+dz,y:.42,ry:dx<0?Math.PI/2:-Math.PI/2,low:1,flat:1});}
  // 테이블 의자 자리 (building.js 테이블 x -7·0·7, z 57.5·64, 의자 x±1.2)
- for(const x of [-7,0,7])for(const z of [57.5,64])for(const dx of [-1.2,1.2])DINE.seats.push({x:x+dx,z,y:.46,ry:dx<0?Math.PI/2:-Math.PI/2});
+ for(const x of [-7,0,7])for(const z of [57.5,64])for(const dx of [-1.2,1.2])DINE.seats.push({x:x+dx,z,y:.51,ry:dx<0?Math.PI/2:-Math.PI/2});
  // 카운터 아주머니
  guest(-1.2,0,73.9,0xf0c8a0,'jjim',null,Math.PI);
  DINE.aunt={x:-1.2,z:73.9};}
@@ -4323,7 +4334,7 @@ function dineTrayPlace(mode){const g=D2.tray;if(!g)return;
   const dx=x-pos.x,dz=z-pos.z,dd=Math.hypot(dx,dz);let tx=0,tz=0;if(level===0&&dd<.62&&seg.k!=='sit'){const s=dd<1e-4?1:dd;tx=dx/s*(.62-dd);tz=dz/s*(.62-dd);}
   const k=Math.min(1,dt*8);d.ox+=(tx-d.ox)*k;d.oz+=(tz-d.oz)*k;
   g.position.x=x+d.ox;g.position.z=z+d.oz;g.rotation.y=ry;
-  if(seg.k==='sit'){g.position.y=.12;animWalk(a,false,dt);a.legs.forEach(l=>l.rotation.x=-Math.PI/2);a.arms[1].rotation.x=-1.5+Math.sin(TT*4+d.i)*.3;a.arms[0].rotation.x=-.6;}
+  if(seg.k==='sit'){g.position.y=d.seat.y-SITB;animWalk(a,false,dt);a.legs.forEach(l=>l.rotation.x=-Math.PI/2);a.arms[1].rotation.x=-1.5+Math.sin(TT*4+d.i)*.3;a.arms[0].rotation.x=-.6;}
   else{g.position.y=0;animWalk(a,moving,dt,7);}
   trayFor(d,seg.tray,seg);
   if(seg.k==='stand'&&seg.call)D2.cooking.push(d.num);
@@ -4594,11 +4605,11 @@ const REST={dim:0,noise:null,lieT:0,bellDone:0,arc:null};
  plane(3,1,lam(0xffffff,{map:tagT}),23.68,UH+2.3,34,-Math.PI/2);
  const ped=lam(0xe9e4da),glowM=new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.35,depthWrite:false});
  const C=[
-  {k:'cera',n:'🛏️ 세라빔',z:29.7,col:0xf3ecd8,trim:0xc8ccd2,dur:14,snd:'warm',start:['척추 정렬 중… 인생 정렬은 별도 상품입니다'],end:'등이 발그레~ 따끈하다'},
-  {k:'body',n:'🦾 바디수퍼바이저',z:32,col:0x1c1c1e,trim:0xd9b45a,dur:16,snd:'air',start:['「자세 확인했습니다.」','「어깨 힘 빼세요.」','「더 빼세요.」','코스 「인생 리셋」 → 지원하지 않는 코스입니다. 기본 코스로 진행합니다'],end:'온몸이 꾹— 풀렸다'},
-  {k:'zero',n:'🌌 제로G 오비터',z:34.3,col:0xf6f6f4,trim:0x9ad0f0,dur:14,snd:'none',start:['무중력 모드 ※ 중력은 그대로입니다'],end:'…잠깐 우주에 다녀왔다'},
-  {k:'leg',n:'🦶 레그 마에스트로',z:36.6,col:0x5a1a26,trim:0x2a1a14,dur:12,snd:'air',start:['꾹-꾹-쉬익… 종아리 코스'],end:'오늘 하루 수고한 다리에게 박수를 👏'},
-  {k:'citrus',n:'🍊 시트러스 시그니처',z:38.9,col:0xf08a24,trim:0xffffff,dur:12,snd:'warm',start:['No. 001 / 100 · (누가 앉아도 늘 001번)'],end:'귤향 김이 한 줄 피어오른다 🍊'},
+  {k:'cera',top:.62,n:'🛏️ 세라빔',z:29.7,col:0xf3ecd8,trim:0xc8ccd2,dur:14,snd:'warm',start:['척추 정렬 중… 인생 정렬은 별도 상품입니다'],end:'등이 발그레~ 따끈하다'},
+  {k:'body',top:.58,n:'🦾 바디수퍼바이저',z:32,col:0x1c1c1e,trim:0xd9b45a,dur:16,snd:'air',start:['「자세 확인했습니다.」','「어깨 힘 빼세요.」','「더 빼세요.」','코스 「인생 리셋」 → 지원하지 않는 코스입니다. 기본 코스로 진행합니다'],end:'온몸이 꾹— 풀렸다'},
+  {k:'zero',top:.56,n:'🌌 제로G 오비터',z:34.3,col:0xf6f6f4,trim:0x9ad0f0,dur:14,snd:'none',start:['무중력 모드 ※ 중력은 그대로입니다'],end:'…잠깐 우주에 다녀왔다'},
+  {k:'leg',top:.575,n:'🦶 레그 마에스트로',z:36.6,col:0x5a1a26,trim:0x2a1a14,dur:12,snd:'air',start:['꾹-꾹-쉬익… 종아리 코스'],end:'오늘 하루 수고한 다리에게 박수를 👏'},
+  {k:'citrus',top:.58,n:'🍊 시트러스 시그니처',z:38.9,col:0xf08a24,trim:0xffffff,dur:12,snd:'warm',start:['No. 001 / 100 · (누가 앉아도 늘 001번)'],end:'귤향 김이 한 줄 피어오른다 🍊'},
  ];
  C.forEach(c=>{const x=21.6,g=new THREE.Group();g.position.set(x,UH,c.z);g.rotation.y=-Math.PI/2;scene.add(g);c.g=g;
   const cm=lam(c.col),tm=lam(c.trim,c.k==='body'?{emissive:0x2a2208}:{});
@@ -4650,7 +4661,7 @@ function arcPlay(){const a=arcNear();if(!a||REST.arc)return;REST.arc={a,t:0};
  setTimeout(()=>{REST.arc=null;},a.k==='horse'?5200:2000);}
 // ---- 안마 (v4.js MASS를 이어 씀: 의자마다 코스·시간·소리) ----
 function massStart(c){MASS.on=true;MASS.t=c.dur;MASS.ch=c;MASS.say=0;pos.x=c.sx;pos.z=c.sz;faceYaw=c.f;popText(`${c.n} · 체험 시작 (${c.dur}초)`);}
-function massTick(dt){const c=MASS.ch;pos.x=c.sx;pos.z=c.sz;faceYaw=c.f;me.body.position.y=.25+Math.sin(TT*(c.k==='zero'?6:24))*.012;
+function massTick(dt){const c=MASS.ch;pos.x=c.sx;pos.z=c.sz;faceYaw=c.f; // 앉은 높이·떨림은 campus.js sitFix
  const el=c.dur-MASS.t,i=Math.floor(el/2.6);if(i<c.start.length&&i>=MASS.say){MASS.say=i+1;showSub(c.start[i],2500);if(c.k==='body')voice([['a',.12],['e',.1],['i',.14],['a',.3]],260,.1,0,false);}
  if(c.strip){c.strip.material.opacity=.8;c.strip.position.z=Math.sin(el*.9)*.7;}
  if(Math.random()<dt*1.2)massHum(c.snd==='none'?'warm':c.snd);}
@@ -4865,7 +4876,7 @@ function stallNear(){return level===0?STALLS.find(s=>Math.abs(pos.x-s.x)<1.4&&Ma
 {const py=lam(0xc8a878),tb=lam(0x6a4426),leg=lam(0x5a3a22),um=[lam(0xc8402a,{side:THREE.DoubleSide}),lam(0xf0e4cc,{side:THREE.DoubleSide}),lam(0x2f6e8a,{side:THREE.DoubleSide})];
  [2,10,18].forEach((z,i)=>{const x=61.3;solid(x-1.5,x+1.5,.18,.35,z-1.7,z+1.7,py,1,0);for(const a of [-1.3,1.3])for(const b of [-1.5,1.5])cBox(.14,.2,.14,leg,x+a,.1,z+b);
   cBox(1.1,.06,.8,tb,x,.62,z);cBox(.8,.24,.5,leg,x,.47,z);cBox(.07,2.7,.07,leg,x,1.7,z);const u=new THREE.Mesh(new THREE.ConeGeometry(2.1,.7,8,1,true),um[i]);u.position.set(x,3,z);scene.add(u);
-  for(const [a,b,ry] of [[-.95,0,Math.PI/2],[.95,0,-Math.PI/2],[0,-1.1,0],[0,1.1,Math.PI]])seat(x+a,z+b,ry,.35);});
+  for(const [a,b,ry] of [[-.95,0,Math.PI/2],[.95,0,-Math.PI/2],[0,-1.1,0],[0,1.1,Math.PI]])seat(x+a,z+b,ry,.35,{flat:1});});
  for(const x of [5.5,12.5]){const bn=solid(x-1.5,x+1.5,0,.42,24.2,24.7,leg,0,0);bn.userData.dyn=1;(OLDF.bench=OLDF.bench||[]).push({old:[bn],alongX:1,x0:x-1.5,x1:x+1.5,z:24.45,y:0,ry:0});for(const d of [-.9,0,.9])seat(x+d,24.45,Math.PI,.42);}}
 // 폭포 앞에 서면 물보라
 for(let i=0;i<10;i++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.25,.45),x:BIG.x+rnd(-3,3),z:-76,drift:rnd(-.8,.8),kind:1});
@@ -4915,7 +4926,7 @@ if(!NX.old){
   circles.push({x,z,r:.62,lv:0});
   for(let k=0;k<3;k++){const an=k*2.094+.5,sx=x+Math.cos(an)*.95,sz=z+Math.sin(an)*.95;
    const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.44,10),lam(k%2?0xb7633a:0xc98a4e));st.position.set(sx,.22,sz);scene.add(st);
-   seat(sx,sz,Math.atan2(x-sx,z-sz),.46);circles.push({x:sx,z:sz,r:.25,lv:0});}};
+   seat(sx,sz,Math.atan2(x-sx,z-sz),.46,{top:.44});circles.push({x:sx,z:sz,r:.25,lv:0});}};
  sunset(12,5,'#e0792a','#f5e8d0');sunset(-8,6.5,'#2c4d73','#f5e8d0');
 }
 // ===== 🍢 장터 노점 음식: Blender market.glb (2026-12-30) =====
@@ -4959,7 +4970,7 @@ const HJ={x:-47.5,z:-72.5,r:3.1,cool:0,puff:[],arm:0};
  const wt=new THREE.Mesh(new THREE.CircleGeometry(.26,16),lam(0x8fc4d0));wt.rotation.x=-Math.PI/2;wt.position.set(-.9,.34,1.15);g.add(wt);
  const la=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.6,8),dark);la.position.set(-.8,.55,1.15);la.rotation.z=-.5;g.add(la);
  // 앉는 자리(양옆 벽 앞, 가운데를 보고)
- for(const [lx,lz] of [[-.5,-2.2],[.8,-2.1],[-.2,2.25],[.9,2.1]]){const [x,z]=world(lx,lz);const [cx,cz]=world(lx*.5,0);const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.08,.6),lam(0x8a3a2a));m.position.set(lx,.07,lz);g.add(m);SEATS.push({x,z,ry:Math.atan2(cx-x,cz-z),y:0});}
+ for(const [lx,lz] of [[-.5,-2.2],[.8,-2.1],[-.2,2.25],[.9,2.1]]){const [x,z]=world(lx,lz);const [cx,cz]=world(lx*.5,0);const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.08,.6),lam(0x8a3a2a));m.position.set(lx,.07,lz);g.add(m);SEATS.push({x,z,ry:Math.atan2(cx-x,cz-z),y:0,top:.11,flat:1});}
  const glow=new THREE.PointLight(0xff7a30,1.3,9,1.8);glow.position.set(HJ.sx,1.6,HJ.sz);scene.add(glow);
  // 간판(문 위)
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.45),litSign('🔥 한증막','#6a2a14','#ffe0b0',440,116,62));sg.position.set(dx+.16,2.72,0);sg.rotation.y=Math.PI/2;g.add(sg);
@@ -5557,7 +5568,7 @@ HALL.in.visible=false;scene.add(HALL.in);
  const spos=(R,s)=>{const x=HL.sx+R*Math.sin(s/R),z=HL.cz-R*Math.cos(s/R),arc=-s/R,foc=Math.atan2(HL.sx-x,68-z);return [x,z,arc+.7*(foc-arc)];};   // 호 위 자리: x, z, 바라보는 방향(줄의 법선에서 무대 가운데(73,68) 쪽으로 70% 돌림 — 양 끝 자리 고개 돌림을 줄임)
  for(let r=0;r<HL.rn;r++){const fy=HL.fy[r],Rs=HL.cz-HL.rz-r-.62;
   for(const [bs,n] of HL.blocks){
-   for(let i=0;i<n;i++){const [x,z,ry]=spos(Rs,bs+i*P+P/2);seats.push([x,fy,z,ry]);SEATS.push({x,z,ry,y:fy,hall:1});
+   for(let i=0;i<n;i++){const [x,z,ry]=spos(Rs,bs+i*P+P/2);seats.push([x,fy,z,ry]);SEATS.push({x,z,ry,y:fy,top:fy+.56,hall:1});
     const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),bx=x-Math.sin(ry)*.30,bz=z-Math.cos(ry)*.30,hx=.13,hz=.13; // 돌린 의자의 바깥 상자가 커져 줄 사이 길이 막혀 옆 덩어리 안쪽 86석에 못 갔음(2026-12-27): 작은 정사각 상자로
     boxes.push({x0:bx-hx,x1:bx+hx,z0:bz-hz,z1:bz+hz,lv:0});}   // 등받이 하나씩(앞뒤 줄 사이로는 지나다닐 수 있음)
    for(let i=0;i<=n;i++){const [x,z,ry]=spos(Rs,bs+i*P);arms.push([x,fy,z,ry]);}}}
@@ -5778,7 +5789,7 @@ if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/furniture.glb',
  scene.updateMatrixWorld(true);mergeInto(list,scene);NX.loaded.push('furniture.glb');
 },undefined,e=>console.warn('NEXT 가구 불러오기 실패',e));
 // 로비 1층 소파는 한 개에 세 자리씩 앉음
-OLDF.sofa.forEach(f=>{if(f.y0)return;const c=Math.cos(f.ry),s=Math.sin(f.ry);for(const u of [-.65,0,.65])SEATS.push({x:f.x+c*u+s*.26,z:f.z-s*u+c*.26,ry:f.ry,y:.24});});
+OLDF.sofa.forEach(f=>{if(f.y0)return;const c=Math.cos(f.ry),s=Math.sin(f.ry);for(const u of [-.65,0,.65])SEATS.push({x:f.x+c*u+s*.26,z:f.z-s*u+c*.26,ry:f.ry,y:.24,top:.47});});
 // ---- 2층 안마의자 5종 (2026-12-27): assets/massage.glb(next/tools/massage.py). 색은 예전 재질 색(c.cm·c.tm)을 그대로 입힘. 사라진 몸은 rest.js c.old ----
 if(!NX.old&&THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/massage.glb',gl=>{
  const src={};gl.scene.traverse(o=>{if(o.isMesh)src[o.name]=o;});
@@ -5988,7 +5999,7 @@ function npcAvoid(dt){
 // ② 계단 아래 수건 게이트(찜질복으로 갈아입기) ③ 방마다 앉는 자리 ④ 열기·소금 불빛·눕기 어둡게 같은 몸 연출(점수 없음)
 // ⑤ 홀 바닥·방 바닥 질감, 천장 한지 등. 새 파일이라 loop.js의 b1Frame(dt) 한 줄로만 이어짐.
 const B1X={heat:0,note:{},dim:0,gateSide:null,prevLv:0,t:0};
-const b1Seat=(x,z,ry,h)=>SEATS.push({x,z,ry,y:Y1+(h||0),lv:-1});
+const b1Seat=(x,z,ry,h,o)=>SEATS.push(Object.assign({x,z,ry,y:Y1+(h||0),lv:-1},o));
 const b1Pink=lam(0xe9b0a6),b1Wood=lam(0x9a7656);
 // ---- 바닥 질감: 홀(온돌 장판 널), 방마다 ----
 function b1PlankTex(base,line,rep){return canvasTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
@@ -6019,14 +6030,14 @@ const B1G={x0:7.6,x1:11.7,zv0:41,zg:42.7,flaps:[]};
  plane(2.6,.5,signMat('🧺 수건 게이트 · 찜질복','#3a2a20','#ffd9a0',640,125,50),(B1G.x0+B1G.x1)/2,Y1+1.85,B1G.zg+.32,0);}
 // ---- 앉는 자리 ----
 { // TV 소파
- for(const dx of [-.9,0,.9])b1Seat(-7.5+dx,49.25,0,.1);
+ for(const dx of [-.9,0,.9])b1Seat(-7.5+dx,49.25,0,.1,{top:Y1+.47});
  // 소금방: 뒷벽 벤치
- solid(rC.x0+1,rC.x1-1,Y1,Y1+.42,28.3,29.1,b1Pink,0);for(const x of [-6.5,-4.8,-3.1])b1Seat(x,28.75,0,.4);
+ solid(rC.x0+1,rC.x1-1,Y1,Y1+.42,28.3,29.1,b1Pink,0);for(const x of [-6.5,-4.8,-3.1])b1Seat(x,28.75,0,.4,{top:Y1+.42});
  boxes.push({x0:rC.x0+1,x1:rC.x1-1,z0:28.3,z1:29.0,lv:-1});
  // 편백열방: 긴 벤치(이미 있음)에 앉기 — 통나무 쪽을 보고
- for(const x of [14.4,16.9,19.4,21.9])b1Seat(x,32.9,Math.PI,.4);
+ for(const x of [14.4,16.9,19.4,21.9])b1Seat(x,32.9,Math.PI,.4,{top:Y1+.42});
  // 사랑방: 방석 4개
- for(const [dx,dz] of [[-1.1,-.9],[1.1,-.9],[-1.1,.9],[1.1,.9]]){const x=rB.cx+dx,z=rB.cz+dz;b1Seat(x,z,Math.atan2(rB.cx-x,rB.cz-z),.1);}
+ for(const [dx,dz] of [[-1.1,-.9],[1.1,-.9],[-1.1,.9],[1.1,.9]]){const x=rB.cx+dx,z=rB.cz+dz;b1Seat(x,z,Math.atan2(rB.cx-x,rB.cz-z),.1,{flat:1});}
  // 옥보석방: 뒷벽 벤치
  for(const x of [-21,-19.2,-17.4,-15.6])b1Seat(x,BBZ1-T-.8,Math.PI,.3);
  // 습식사우나: 2단 벤치
@@ -6201,8 +6212,9 @@ function frame(now){
  me.g.position.set(pos.x,pos.y+sink,pos.z);
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
- me.soak=!!cur;campusFrame(dt);b1Frame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);hjFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
+ me.soak=!!cur||MASS.on;campusFrame(dt);b1Frame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);hjFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
  ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);coFrame(dt);seshFrame(dt);theatreFrame(dt);lightsFrame(dt);nxReliefFrame();animWalk(me,(moving&&!cur)||TRAIN.walking,dt);dine2Frame(dt);frontFrame(dt,moving);staffFrame(dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
+ sitFix();
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
  dirV.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));

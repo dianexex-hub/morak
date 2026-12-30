@@ -88,7 +88,7 @@ function stallNear(){return level===0?STALLS.find(s=>Math.abs(pos.x-s.x)<1.4&&Ma
 {const py=lam(0xc8a878),tb=lam(0x6a4426),leg=lam(0x5a3a22),um=[lam(0xc8402a,{side:THREE.DoubleSide}),lam(0xf0e4cc,{side:THREE.DoubleSide}),lam(0x2f6e8a,{side:THREE.DoubleSide})];
  [2,10,18].forEach((z,i)=>{const x=61.3;solid(x-1.5,x+1.5,.18,.35,z-1.7,z+1.7,py,1,0);for(const a of [-1.3,1.3])for(const b of [-1.5,1.5])cBox(.14,.2,.14,leg,x+a,.1,z+b);
   cBox(1.1,.06,.8,tb,x,.62,z);cBox(.8,.24,.5,leg,x,.47,z);cBox(.07,2.7,.07,leg,x,1.7,z);const u=new THREE.Mesh(new THREE.ConeGeometry(2.1,.7,8,1,true),um[i]);u.position.set(x,3,z);scene.add(u);
-  for(const [a,b,ry] of [[-.95,0,Math.PI/2],[.95,0,-Math.PI/2],[0,-1.1,0],[0,1.1,Math.PI]])seat(x+a,z+b,ry,.35);});
+  for(const [a,b,ry] of [[-.95,0,Math.PI/2],[.95,0,-Math.PI/2],[0,-1.1,0],[0,1.1,Math.PI]])seat(x+a,z+b,ry,.35,{flat:1});});
  for(const x of [5.5,12.5]){const bn=solid(x-1.5,x+1.5,0,.42,24.2,24.7,leg,0,0);bn.userData.dyn=1;(OLDF.bench=OLDF.bench||[]).push({old:[bn],alongX:1,x0:x-1.5,x1:x+1.5,z:24.45,y:0,ry:0});for(const d of [-.9,0,.9])seat(x+d,24.45,Math.PI,.42);}}
 // 폭포 앞에 서면 물보라
 for(let i=0;i<10;i++)steam.push({s:mkSprite(),life:Math.random(),sp:rnd(.25,.45),x:BIG.x+rnd(-3,3),z:-76,drift:rnd(-.8,.8),kind:1});

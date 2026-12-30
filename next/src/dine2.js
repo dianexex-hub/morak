@@ -104,7 +104,7 @@ function dineTrayPlace(mode){const g=D2.tray;if(!g)return;
   const dx=x-pos.x,dz=z-pos.z,dd=Math.hypot(dx,dz);let tx=0,tz=0;if(level===0&&dd<.62&&seg.k!=='sit'){const s=dd<1e-4?1:dd;tx=dx/s*(.62-dd);tz=dz/s*(.62-dd);}
   const k=Math.min(1,dt*8);d.ox+=(tx-d.ox)*k;d.oz+=(tz-d.oz)*k;
   g.position.x=x+d.ox;g.position.z=z+d.oz;g.rotation.y=ry;
-  if(seg.k==='sit'){g.position.y=.12;animWalk(a,false,dt);a.legs.forEach(l=>l.rotation.x=-Math.PI/2);a.arms[1].rotation.x=-1.5+Math.sin(TT*4+d.i)*.3;a.arms[0].rotation.x=-.6;}
+  if(seg.k==='sit'){g.position.y=d.seat.y-SITB;animWalk(a,false,dt);a.legs.forEach(l=>l.rotation.x=-Math.PI/2);a.arms[1].rotation.x=-1.5+Math.sin(TT*4+d.i)*.3;a.arms[0].rotation.x=-.6;}
   else{g.position.y=0;animWalk(a,moving,dt,7);}
   trayFor(d,seg.tray,seg);
   if(seg.k==='stand'&&seg.call)D2.cooking.push(d.num);

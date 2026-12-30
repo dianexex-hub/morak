@@ -3,7 +3,7 @@
 // ② 계단 아래 수건 게이트(찜질복으로 갈아입기) ③ 방마다 앉는 자리 ④ 열기·소금 불빛·눕기 어둡게 같은 몸 연출(점수 없음)
 // ⑤ 홀 바닥·방 바닥 질감, 천장 한지 등. 새 파일이라 loop.js의 b1Frame(dt) 한 줄로만 이어짐.
 const B1X={heat:0,note:{},dim:0,gateSide:null,prevLv:0,t:0};
-const b1Seat=(x,z,ry,h)=>SEATS.push({x,z,ry,y:Y1+(h||0),lv:-1});
+const b1Seat=(x,z,ry,h,o)=>SEATS.push(Object.assign({x,z,ry,y:Y1+(h||0),lv:-1},o));
 const b1Pink=lam(0xe9b0a6),b1Wood=lam(0x9a7656);
 // ---- 바닥 질감: 홀(온돌 장판 널), 방마다 ----
 function b1PlankTex(base,line,rep){return canvasTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
@@ -34,14 +34,14 @@ const B1G={x0:7.6,x1:11.7,zv0:41,zg:42.7,flaps:[]};
  plane(2.6,.5,signMat('🧺 수건 게이트 · 찜질복','#3a2a20','#ffd9a0',640,125,50),(B1G.x0+B1G.x1)/2,Y1+1.85,B1G.zg+.32,0);}
 // ---- 앉는 자리 ----
 { // TV 소파
- for(const dx of [-.9,0,.9])b1Seat(-7.5+dx,49.25,0,.1);
+ for(const dx of [-.9,0,.9])b1Seat(-7.5+dx,49.25,0,.1,{top:Y1+.47});
  // 소금방: 뒷벽 벤치
- solid(rC.x0+1,rC.x1-1,Y1,Y1+.42,28.3,29.1,b1Pink,0);for(const x of [-6.5,-4.8,-3.1])b1Seat(x,28.75,0,.4);
+ solid(rC.x0+1,rC.x1-1,Y1,Y1+.42,28.3,29.1,b1Pink,0);for(const x of [-6.5,-4.8,-3.1])b1Seat(x,28.75,0,.4,{top:Y1+.42});
  boxes.push({x0:rC.x0+1,x1:rC.x1-1,z0:28.3,z1:29.0,lv:-1});
  // 편백열방: 긴 벤치(이미 있음)에 앉기 — 통나무 쪽을 보고
- for(const x of [14.4,16.9,19.4,21.9])b1Seat(x,32.9,Math.PI,.4);
+ for(const x of [14.4,16.9,19.4,21.9])b1Seat(x,32.9,Math.PI,.4,{top:Y1+.42});
  // 사랑방: 방석 4개
- for(const [dx,dz] of [[-1.1,-.9],[1.1,-.9],[-1.1,.9],[1.1,.9]]){const x=rB.cx+dx,z=rB.cz+dz;b1Seat(x,z,Math.atan2(rB.cx-x,rB.cz-z),.1);}
+ for(const [dx,dz] of [[-1.1,-.9],[1.1,-.9],[-1.1,.9],[1.1,.9]]){const x=rB.cx+dx,z=rB.cz+dz;b1Seat(x,z,Math.atan2(rB.cx-x,rB.cz-z),.1,{flat:1});}
  // 옥보석방: 뒷벽 벤치
  for(const x of [-21,-19.2,-17.4,-15.6])b1Seat(x,BBZ1-T-.8,Math.PI,.3);
  // 습식사우나: 2단 벤치

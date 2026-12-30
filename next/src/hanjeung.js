@@ -24,7 +24,7 @@ const HJ={x:-47.5,z:-72.5,r:3.1,cool:0,puff:[],arm:0};
  const wt=new THREE.Mesh(new THREE.CircleGeometry(.26,16),lam(0x8fc4d0));wt.rotation.x=-Math.PI/2;wt.position.set(-.9,.34,1.15);g.add(wt);
  const la=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.6,8),dark);la.position.set(-.8,.55,1.15);la.rotation.z=-.5;g.add(la);
  // 앉는 자리(양옆 벽 앞, 가운데를 보고)
- for(const [lx,lz] of [[-.5,-2.2],[.8,-2.1],[-.2,2.25],[.9,2.1]]){const [x,z]=world(lx,lz);const [cx,cz]=world(lx*.5,0);const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.08,.6),lam(0x8a3a2a));m.position.set(lx,.07,lz);g.add(m);SEATS.push({x,z,ry:Math.atan2(cx-x,cz-z),y:0});}
+ for(const [lx,lz] of [[-.5,-2.2],[.8,-2.1],[-.2,2.25],[.9,2.1]]){const [x,z]=world(lx,lz);const [cx,cz]=world(lx*.5,0);const m=new THREE.Mesh(new THREE.BoxGeometry(.6,.08,.6),lam(0x8a3a2a));m.position.set(lx,.07,lz);g.add(m);SEATS.push({x,z,ry:Math.atan2(cx-x,cz-z),y:0,top:.11,flat:1});}
  const glow=new THREE.PointLight(0xff7a30,1.3,9,1.8);glow.position.set(HJ.sx,1.6,HJ.sz);scene.add(glow);
  // 간판(문 위)
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.45),litSign('🔥 한증막','#6a2a14','#ffe0b0',440,116,62));sg.position.set(dx+.16,2.72,0);sg.rotation.y=Math.PI/2;g.add(sg);

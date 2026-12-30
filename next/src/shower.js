@@ -25,7 +25,7 @@ const SHW={z:[...Array(7)].map((_,k)=>-31.5+k*2.05),x:-43.72,w:[],t:0,on:-1};
   // 턱 위 물건
   [[-.36,.17,0x6fb7a4],[-.27,.14,0xf2c9a0],[-.19,.12,0xe58fa5]].forEach(([d,h,c])=>{cyl(.034,h,lam(c),X+.1,Y+.57+h/2,z+d);cyl(.014,.035,lam(0xffffff),X+.1,Y+.585+h,z+d);});cBox(.07,.025,.1,lam(0xf6efc8),X+.12,Y+.585,z+.33);
   // 편백 의자(오목한 앉는 판 + 다리 판 둘)와 바가지
-  const sx=-43.1;cBox(.3,.045,.4,hin,sx,Y+.3,z);for(const d of [-.15,.15])cBox(.27,.28,.04,hin,sx,Y+.14,z+d);seat(sx,z,-Math.PI/2);SEATS[SEATS.length-1].shower=k;
+  const sx=-43.1;cBox(.3,.045,.4,hin,sx,Y+.3,z);for(const d of [-.15,.15])cBox(.27,.28,.04,hin,sx,Y+.14,z+d);seat(sx,z,-Math.PI/2,undefined,{top:cFY+.32,shower:k});
   const bo=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.15,18,1,true),finMat('wood',0xd9b27a,{side:THREE.DoubleSide}));bo.position.set(-42.72,Y+.085,z+.42);scene.add(bo);const wt=new THREE.Mesh(new THREE.CircleGeometry(.165,18),lam(0x9fd0d6));wt.rotation.x=-Math.PI/2;wt.position.set(-42.72,Y+.12,z+.42);scene.add(wt);
   for(const y of [.055,.125]){const t=new THREE.Mesh(new THREE.TorusGeometry(y>.1?.187:.166,.008,5,18),dark);t.rotation.x=Math.PI/2;t.position.set(-42.72,Y+y+.01,z+.42);scene.add(t);}
   // 물줄기(앉았을 때만)

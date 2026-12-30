@@ -40,6 +40,6 @@ if(!NX.old){
   circles.push({x,z,r:.62,lv:0});
   for(let k=0;k<3;k++){const an=k*2.094+.5,sx=x+Math.cos(an)*.95,sz=z+Math.sin(an)*.95;
    const st=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.44,10),lam(k%2?0xb7633a:0xc98a4e));st.position.set(sx,.22,sz);scene.add(st);
-   seat(sx,sz,Math.atan2(x-sx,z-sz),.46);circles.push({x:sx,z:sz,r:.25,lv:0});}};
+   seat(sx,sz,Math.atan2(x-sx,z-sz),.46,{top:.44});circles.push({x:sx,z:sz,r:.25,lv:0});}};
  sunset(12,5,'#e0792a','#f5e8d0');sunset(-8,6.5,'#2c4d73','#f5e8d0');
 }
