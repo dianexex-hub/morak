@@ -9,7 +9,7 @@ METRO.ledTex=txt=>canvasTex(320,80,(g,w,h)=>{g.fillStyle='#0b0c0e';g.fillRect(0,
 METRO.led=['출발역','숲속역','폭포역','장터역'].map(METRO.ledTex);
 METRO.ledMat=new THREE.MeshBasicMaterial({map:METRO.led[0]});
 const MSEAT=[.42,.72]; // 직접 모는 칸의 운전석(왼쪽)
-function metroCar({L,doors,band,seat,cab,rev,tail}){const g=new THREE.Group(),q=new THREE.Group(),M=METRO,bd=lam(band),st=lam(seat,{emissive:0x140c08});if(rev)q.rotation.y=Math.PI;g.add(q);
+function metroCar({L,doors,band,seat,cab,rev,tail,mid,led}){const g=new THREE.Group(),q=new THREE.Group(),M=METRO,bd=lam(band),st=lam(seat,{emissive:0x140c08});if(rev)q.rotation.y=Math.PI;g.add(q);
  const glass=[],pane=(l,w,h,d,x,y,z,rx)=>{const k=new THREE.BoxGeometry(w,h,d);if(rx)k.rotateX(rx);k.translate(x,y,z);l.push(k);};
  const b=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||q).add(o);return o;};
  const rod=(r,l,m,x,y,z,ax,p)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,8),m);o.position.set(x,y,z);if(ax==='z')o.rotation.x=Math.PI/2;if(ax==='x')o.rotation.z=Math.PI/2;(p||q).add(o);return o;};
@@ -45,12 +45,14 @@ function metroCar({L,doors,band,seat,cab,rev,tail}){const g=new THREE.Group(),q=
   else N.add(nose([[-.02,1.12],[.345,1.12],[.16,2.3],[-.02,2.42]],M.mask,2.03));
   N.add(nose(cab==='drive'?[[-.02,2.2],[.17,2.2],[.13,2.42],[-.02,2.58]]:[[-.02,2.38],[.15,2.32],[.08,2.5],[-.02,2.6]],cab==='drive'?M.mask:M.metal,2.0));
   const d=new THREE.Mesh(new THREE.PlaneGeometry(cab==='drive'?.9:1.0,cab==='drive'?.19:.25),g.ledMat);d.position.set(0,cab==='drive'?2.31:2.12,H+(cab==='drive'?.165:.205));d.rotation.x=-.16;N.add(d);};
- const glass1=[],glass2=[];g.ledMat=cab==='drive'?(M.ledDrive=M.ledDrive||new THREE.MeshBasicMaterial({map:M.ledTex('직접 운전')})):M.ledMat;
- face(q,false);
+ const glass1=[],glass2=[];g.ledMat=cab==='drive'?(M.ledDrive=M.ledDrive||new THREE.MeshBasicMaterial({map:M.ledTex('직접 운전')})):(led||M.ledMat);
+ if(!mid)face(q,false);
+ const gang=flip=>{const N=new THREE.Group();if(flip)N.rotation.y=Math.PI;q.add(N);for(const x of [-.74,.74]){b(.52,2,.06,M.cream,x,1.42,-H+.03,N);b(.06,1.9,.2,M.dk,x*.72,1.4,-H-.08,N);}b(.96,.34,.06,M.cream,0,2.26,-H+.03,N);b(1.1,.06,.2,M.dk,0,2.3,-H-.08,N);b(1.0,.05,.26,M.dk,0,.4,-H-.1,N);};
  if(cab==='drive')face(q,true);
+ else if(mid){gang(false);gang(true);}
  else{ // 뒤쪽 끝: 옆 칸으로 이어지는 통로 / 앞쪽 끝: 운전실 벽 + 안내 화면
   for(const x of [-.74,.74]){b(.52,2,.06,M.cream,x,1.42,-H+.03);b(.06,1.9,.2,M.dk,x*.72,1.4,-H-.08);}b(.96,.34,.06,M.cream,0,2.26,-H+.03);b(1.1,.06,.2,M.dk,0,2.3,-H-.08);b(1.0,.05,.26,M.dk,0,.4,-H-.1);
-  b(1.96,2,.04,M.cream,0,1.42,H-.02);b(.7,1.5,.02,M.grey,0,1.2,H-.05);const s=new THREE.Mesh(new THREE.PlaneGeometry(.9,.225),M.ledMat);s.position.set(0,2.2,H-.05);s.rotation.y=Math.PI;q.add(s);}
+  b(1.96,2,.04,M.cream,0,1.42,H-.02);b(.7,1.5,.02,M.grey,0,1.2,H-.05);const s=new THREE.Mesh(new THREE.PlaneGeometry(.9,.225),g.ledMat);s.position.set(0,2.2,H-.05);s.rotation.y=Math.PI;q.add(s);}
  if(glass1.length){const all=glass1.concat(glass2.map(k=>k.rotateY(Math.PI)));glass.push(...all);}
  glassMesh(glass,q);
  if(cab==='drive'){// 운전대: 높인 바닥, 의자, 계기판, 손잡이

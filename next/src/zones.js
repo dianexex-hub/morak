@@ -41,20 +41,20 @@ float peM=1.-smoothstep(.12,.7,vEdge);diffuseColor.rgb=mix(diffuseColor.rgb,vec3
  solid(-6,14,.95,1.02,-4.45,-4.35,dk2);for(let x=-6;x<=14;x+=2)cBox(.09,1,.09,dk2,x,.5,-4.4);boxes.push({x0:-6,x1:14,z0:-4.5,z1:-4.3,lv:0});}
 // ---- 나무·석등·가로등 자리 ----
 [[-29.5,-9,1.1],[-28.6,8,1],[19.5,25,1.2],[30.5,8,1.1],[22,2.5,.9],[0,-26,1.5],[2.5,-24.2,1.1],[-44,-46.5,1.1],[-46.5,-85,1.3],[-73,-47.5,1.2],[-83,-79,1.2],[-89,-60,1.1],[-52,-43,1],[-69,-90,.9],[42.5,-73,1.1],[43,-49.5,1],[-11.5,-75,1.1],[26,-67.5,.9],[56.5,-35,1.2],[86,-22,1],[57,-28,1],[65,-35.5,1.1]].forEach(a=>maple(...a));
-[[-28.7,14,1],[-19.8,16.2,0],[-11,5,1],[26,14,1],[14.5,-.6,0],[-28.8,-2.6,1],[-28.8,-21,0],[-3.5,-23,0],[-48.5,-56,1],[-70.5,-55,1],[-60,-77.5,1],[-73.5,-69,0],[-6,-49.5,1],[13.5,-50.5,1],[24.5,-60,0],[56,-23.8,1],[67,-22.5,1],[82,-14,0]].forEach(a=>lantern(...a));
+[[-28.7,14,1],[-19.8,16.2,0],[-11,5,1],[26,14,1],[14.5,-.6,0],[-28.8,-2.6,1],[-28.8,-21,0],[-3.5,-23,0],[-48.5,-56,1],[-70.5,-55,1],[-60,-77.5,1],[-73.5,-69,0],[-6,-51.6,1],[13.5,-52.4,1],[24.5,-60,0],[56,-23.8,1],[67,-22.5,1],[82,-14,0]].forEach(a=>lantern(...a));
 [[-21,24.5],[-1,24.6],[24.5,8],[-31,-14],[-47,-68],[-86,-52],[-54,-90],[19.5,-62],[41,-62],[60,-31],[86,-9],[57,27]].forEach(a=>SLAMP.add(...a));
 var NXFOREST={}; // 숲 나무·대나무 자리(nx-load.js가 Blender 모형으로 바꿔 끼움: 예전 모양은 mesh 목록에 담아 둠)
 {// ---- 숲: 구역 안 큰 소나무(부딪힘) + 역 앞 대나무 ----
  const tr=lam(0x5a4030),gm=[lam(0x3f5f3c,{flatShading:true}),lam(0x4d6b40,{flatShading:true})],dmz=new THREE.Object3D();
- const T=[[-47,-49],[-52,-88],[-41.5,-73],[-68,-46.5],[-77,-52],[-86,-72],[-77,-84],[-90,-66],[-70.5,-76.5],[-48,-80],[-56,-46.5],[-84,-50.5],[-12.5,-49],[44,-68],[45,-56],[25,-76],[39.5,-77.5]];
+ const T=[[-47,-49],[-52,-88],[-41.5,-73],[-68,-46.5],[-77,-52],[-86,-72],[-77,-84],[-90,-66],[-70.5,-76.5],[-48,-80],[-56,-46.5],[-84,-50.5],[-12.5,-52],[44,-68],[45,-56],[25,-76],[39.5,-77.5]];
  const tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.34,5,8),tr,T.length),L=[0,1].map(k=>new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,8),gm[k],T.length*2));
  NXFOREST.T=[];T.forEach(([x,z],i)=>{const s=rnd(.85,1.25);NXFOREST.T.push([x,z,s]);dmz.rotation.set(0,rnd(0,6),0);dmz.position.set(x,2.5*s,z);dmz.scale.set(s,s,s);dmz.updateMatrix();tk.setMatrixAt(i,dmz.matrix);
   for(let k=0;k<4;k++){const r=(2.5-k*.48)*s;dmz.position.set(x,(3.5+k*1.35)*s,z);dmz.scale.set(r,2.2*s,r);dmz.rotation.y=rnd(0,6);dmz.updateMatrix();L[k%2].setMatrixAt(i*2+(k>>1),dmz.matrix);}
   circles.push({x,z,r:.5*s,lv:0});});
- const bam=[];for(let k=0;k<130;k++){const a=k%2?[-40,-61.2,4,1.6]:[-39.8,-46.9,4,1.5];bam.push([a[0]+rnd(-a[2],a[2]),a[1]+rnd(-a[3],a[3])]);}
+ const bam=[];for(let k=0;k<130;k++){const a=k%2?[-43,-61.2,2.6,1.6]:[-42.8,-46.9,2.6,1.5];bam.push([a[0]+rnd(-a[2],a[2]),a[1]+rnd(-a[3],a[3])]);}
  const bs=new THREE.InstancedMesh(new THREE.CylinderGeometry(.05,.06,6,6),lam(0x6f8f45),bam.length),bl=new THREE.InstancedMesh(new THREE.ConeGeometry(.2,1.5,4),lam(0x6d9448,{flatShading:true}),bam.length*4);
  bam.forEach(([x,z],i)=>{const h=rnd(.75,1.2);dmz.rotation.set(rnd(-.06,.06),rnd(0,6),rnd(-.06,.06));dmz.position.set(x,3*h,z);dmz.scale.set(1,h,1);dmz.updateMatrix();bs.setMatrixAt(i,dmz.matrix);for(let k=0;k<4;k++){const a=rnd(0,6.28);dmz.position.set(x+Math.cos(a)*.35,(3.2+k*.85)*h,z+Math.sin(a)*.35);dmz.rotation.set(Math.sin(a)*rnd(.7,1.2),0,-Math.cos(a)*rnd(.7,1.2));dmz.scale.setScalar(rnd(.8,1.2));dmz.updateMatrix();bl.setMatrixAt(i*4+k,dmz.matrix);}});
- boxes.push({x0:-44.2,x1:-35.8,z0:-63,z1:-59.4,lv:0},{x0:-44,x1:-35.6,z0:-48.6,z1:-45.2,lv:0});
+ boxes.push({x0:-46,x1:-40.2,z0:-63,z1:-59.4,lv:0},{x0:-45.8,x1:-40,z0:-48.6,z1:-45.2,lv:0});
  NXFOREST.bam=bam;NXFOREST.treeOld=[tk,...L];NXFOREST.bamOld=[bs,bl];
  for(const m of [tk,...L,bs,bl]){m.userData.dyn=1;m.frustumCulled=false;scene.add(m);}}
 // ---- 장터 노점 8칸(마주 보는 두 줄, 가운데 골목) ----

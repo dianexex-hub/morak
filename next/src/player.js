@@ -36,15 +36,20 @@ canvas.addEventListener('pointerdown',e=>{
  $('menu').classList.remove('show');if(document.activeElement===$('chatIn'))$('chatIn').blur();
  if(e.pointerType==='touch'&&e.clientX<innerWidth*.45&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;joyEl.style.display='block';joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px';knob.style.transform='';}
  else if(look.id===null){look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY;}
+ else if(e.pointerType==='touch'&&pinch.id===null){pinch.id=e.pointerId;pinch.x=e.clientX;pinch.y=e.clientY;pinch.d=Math.hypot(e.clientX-look.lx,e.clientY-look.ly);}
  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
 });
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy);if(l>50){dx*=50/l;dy*=50/l;}joy.x=dx/50;joy.y=dy/50;knob.style.transform=`translate(${dx}px,${dy}px)`;}
+ else if(pinch.id!==null&&(e.pointerId===look.id||e.pointerId===pinch.id)){if(e.pointerId===pinch.id){pinch.x=e.clientX;pinch.y=e.clientY;}else{look.lx=e.clientX;look.ly=e.clientY;}const d=Math.hypot(pinch.x-look.lx,pinch.y-look.ly);zoomBy((pinch.d-d)*.02);pinch.d=d;}
  else if(e.pointerId===look.id){const s=e.pointerType==='touch'?.007:.004;camYaw-=(e.clientX-look.lx)*s;camPitch+=(e.clientY-look.ly)*s;camPitch=Math.max(pitchMin(),Math.min(1.3,camPitch));look.lx=e.clientX;look.ly=e.clientY;}
 });
-const endP=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyEl.style.display='none';}if(e.pointerId===look.id)look.id=null;};
+const endP=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyEl.style.display='none';}if(e.pointerId===pinch.id)pinch.id=null;if(e.pointerId===look.id){look.id=null;pinch.id=null;}};
 canvas.addEventListener('pointerup',endP);canvas.addEventListener('pointercancel',endP);
-canvas.addEventListener('wheel',e=>{camDist=Math.max(2,Math.min(9,camDist+e.deltaY*.004));e.preventDefault();},{passive:false});
+const onTrain=()=>!!(TRAIN.ride||MC.on);
+function zoomBy(d){if(onTrain())TRAIN.zoom=Math.max(.8,Math.min(16,TRAIN.zoom+d*(TRAIN.zoom>4?1.8:1)));else camDist=Math.max(2,Math.min(9,camDist+d));}
+canvas.addEventListener('wheel',e=>{zoomBy(e.deltaY*(e.deltaMode===1?.13:.004));e.preventDefault();},{passive:false});
+const pinch={id:null,x:0,y:0,d:0}; // 휴대폰: 오른쪽에서 두 손가락 벌리기·오므리기
 // stairs: down to B1 (along z) and up to the 626호 landing (along x)
 const STAIRS=[
  {in:(x,z)=>x>SX0&&x<SX1&&z>SZ0&&z<SZ1,y:(x,z)=>-4*(z-SZ0)/(SZ1-SZ0),mid:-2,lo:-1,hi:0,canEnter:(p,lv)=>(lv===0&&p.z<=SZ0+.05)||(lv===-1&&p.z>=SZ1-.05),clamp:(x,z)=>[Math.max(SX0+.3,Math.min(SX1-.3,x)),z]},
@@ -55,7 +60,7 @@ const inBldg=(x,z)=>x>BX0+T&&x<BX1-T&&z>BZ0+T&&z<BZ1-T;
 const lvHit=(b)=>Array.isArray(b.lv)?b.lv.includes(level):b.lv===level;
 function collide(nx,nz){
  const R=.3;
- [nx,nz]=pushPeople(nx,nz);   // 사람끼리 충돌(crowd.js) — 벽보다 먼저 밀고, 벽 충돌이 마지막에 바로잡음
+ [nx,nz]=pushPeople(nx,nz);[nx,nz]=trainBlock(nx,nz);   // 사람끼리 충돌(crowd.js) — 벽보다 먼저 밀고, 벽 충돌이 마지막에 바로잡음
  for(const b of boxes){if(!lvHit(b))continue;
   if(nx>b.x0-R&&nx<b.x1+R&&nz>b.z0-R&&nz<b.z1+R){const pl=nx-(b.x0-R),pr=(b.x1+R)-nx,pt=nz-(b.z0-R),pb=(b.z1+R)-nz;const m=Math.min(pl,pr,pt,pb);if(m===pl)nx=b.x0-R;else if(m===pr)nx=b.x1+R;else if(m===pt)nz=b.z0-R;else nz=b.z1+R;}}
  for(const c of circles){if(c.lv!==level)continue;const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>0){const k=(c.r+R)/d;nx=c.x+dx*k;nz=c.z+dz*k;}}

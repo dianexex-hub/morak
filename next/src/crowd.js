@@ -10,6 +10,7 @@ function crowdList(){
  if(level===0)(typeof DINERS!=='undefined'?DINERS:[]).forEach(d=>{if(d.a.g.visible)L.push([d.a.g.position.x,d.a.g.position.z,CROWD_R,null]);});   // 우걱우걱 손님
  if(level===0&&typeof STAFF2!=='undefined')L.push([STAFF2.a.g.position.x,STAFF2.a.g.position.z,CROWD_R,null]);   // 프런트 직원
  guests.forEach(g=>{if(g.pose==='lie'||!g.a.g.visible)return;const q=g.a.g.position;if(lvOf(q.y)===level)L.push([q.x,q.z,CROWD_R,null]);});
+ if(level===0)PAX.forEach(p=>{if(p.a.g.visible)L.push([p.a.g.position.x,p.a.g.position.z,CROWD_R,null]);}); // 전동차 타고 내리는 손님
  return L;
 }
 function pushPeople(nx,nz){

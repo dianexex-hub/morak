@@ -56,12 +56,12 @@ function frame(now){
  if(lying){me.g.rotation.y=0;me.body.rotation.x+=(-Math.PI/2-me.body.rotation.x)*Math.min(1,dt*6);me.body.position.set(0,.36+(lying.dy||0),.3);}
  else{me.g.rotation.y=faceYaw;me.body.rotation.x+=(0-me.body.rotation.x)*Math.min(1,dt*8);me.body.position.set(0,0,0);}
  me.soak=!!cur;campusFrame(dt);b1Frame(dt);if(SIT.on)me.g.position.set(pos.x,pos.y,pos.z);showerFrame(dt);hjFrame(dt);bathPathFrame(dt); // 앉은 자리 높이(평상 등)는 campusFrame이 정함
- ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);coFrame(dt);seshFrame(dt);theatreFrame(dt);lightsFrame(dt);nxReliefFrame();animWalk(me,moving&&!cur,dt);dine2Frame(dt);frontFrame(dt,moving);staffFrame(dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
+ ramenFrame(dt);dineFrame(dt);restFrame(dt);bodyFrame(dt);coFrame(dt);seshFrame(dt);theatreFrame(dt);lightsFrame(dt);nxReliefFrame();animWalk(me,(moving&&!cur)||TRAIN.walking,dt);dine2Frame(dt);frontFrame(dt,moving);staffFrame(dt);if(!moving&&cur)me.body.position.y=Math.sin(TT*.9)*.02;qeFrame(dt);
  // ---- camera ----
  tgt.set(pos.x,pos.y+(lying?.5:(cur?.55:1.15)),pos.z);
  dirV.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
- ray.set(tgt,dirV);ray.far=camDist;const hits=ray.intersectObjects(blockers,false);
- const want=hits.length?Math.max(.5,hits[0].distance-.3):camDist;
+ const cd=TRAIN.ride||MC.on?TRAIN.zoom:camDist;ray.set(tgt,dirV);ray.far=cd;const hits=ray.intersectObjects(blockers,false);
+ const want=hits.length?Math.max(.5,hits[0].distance-.3):cd;
  camDistNow+=(want-camDistNow)*Math.min(1,dt*(want<camDistNow?20:4));
  camera.position.copy(tgt).addScaledVector(dirV,camDistNow);
  const minY=(onS?pos.y:levelY(level))+.25;if(camera.position.y<minY)camera.position.y=minY;
