@@ -61,7 +61,7 @@ function dineSeasonOk(s){if(!s)return true;const d=new Date(Date.now()+324e5),m=
  for(let i=0;i<4;i++)solid(11,11.7,1+i*.035,1.03+i*.035,62.4+i*.04,63.2+i*.04,lam(i%2?0x6a4a3a:0x8a5a3a));
  plane(1.6,.4,signMat('퇴식구 · 잘 먹었습니다~','#2a2a30','#ffd9a0',520,130,44),11.84,2.3,63.5,-Math.PI/2);
  // 평상 2개 (좌식)
- for(const x of [-9,9]){solid(x-1,x+1,0,.42,68.4,70.8,lam(0x8a6a3a),1,0);solid(x-.45,x+.45,.42,.72,69.1,70.1,lam(0x5a3a22));
+ for(const x of [-9,9]){pys(x-1,x+1,0,.42,68.4,70.8,lam(0x8a6a3a));solid(x-.45,x+.45,.42,.72,69.1,70.1,lam(0x5a3a22));
   for(const [dx,dz] of [[-.7,0],[.7,0]])DINE.seats.push({x:x+dx,z:69.6+dz,y:.42,ry:dx<0?Math.PI/2:-Math.PI/2,low:1});}
  // 테이블 의자 자리 (building.js 테이블 x -7·0·7, z 57.5·64, 의자 x±1.2)
  for(const x of [-7,0,7])for(const z of [57.5,64])for(const dx of [-1.2,1.2])DINE.seats.push({x:x+dx,z,y:.46,ry:dx<0?Math.PI/2:-Math.PI/2});

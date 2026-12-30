@@ -110,6 +110,8 @@ const mirTex=canvasTex(256,128,(g)=>{const gr=g.createLinearGradient(0,0,256,128
 const FRONT={x0:-11.85,x1:-9.15,z0:33,z1:46,mgr:{x:-10.7,z:36.5},st2:{x:-10.7,z:42.6}}; // 2026-12-27 데스크 7→13m, 직원 한 명 더(staff2.js)
 solid(-9.85,-9.25,0,1.02,33,46,oakM,1);solid(-9.95,-9.1,1.02,1.1,32.9,46.1,blackTopM);boxes.push({x0:FRONT.x0,x1:FRONT.x1,z0:FRONT.z0,z1:FRONT.z1,lv:0});
 const OLDF={sofa:[],table:[],chair:[]}; // 예전 코드 가구: furniture.js가 Blender 모형(furniture.glb)을 불러오면 빼고 바꿔 끼움
+// 평상(낮은 마루): 상자로 만들고 OLDF.pys에 기록 → furniture.js가 props.glb 평상으로 바꿔 끼움
+function pys(x0,x1,y0,h,z0,z1,mat){const m=solid(x0,x1,y0,y0+h,z0,z1,mat,1,0);m.userData.dyn=1;(OLDF.pys=OLDF.pys||[]).push({old:[m],x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,y:y0,h});return m;}
 {const backTex=bLogoTex(1024,320,true);
  plane(6.4,2.0,lam(0xffffff,{map:backTex}),-11.3,3.0,39.5,Math.PI/2); // 세로 나무 살(x -11.79±.045) 앞으로, 지배인 머리·이름표 위로 (2026-12-26)
  const shelf=lam(0xb8905a);solid(-11.84,-11.35,0,1.35,33.3,45.7,shelf,1);
